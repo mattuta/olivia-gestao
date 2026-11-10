@@ -1,0 +1,7 @@
+insumo,embalagem,qtd_embalagens,preco_total,observacao
+Café Estrada Real,Pacote,3,65.97,
+Açúcar cristal branco sachê 5g,Caixa,2,39.60,Planilha tinha 800 un = 2 caixas de 400 (confirmar)
+Copo de papel,Caixa (milheiro),1,294.50,
+Guardanapo papel 24x22 folha simples,Pacote,5,13.00,Planilha tinha 250 un = 5 pacotes de 50 (confirmar)
+Polvilho doce,Pacote,4,24.36,
+Palito para café,Pacote,1,17.40,SEEDER: pular enquanto a embalagem estiver pendente

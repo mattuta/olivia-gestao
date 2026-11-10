@@ -1,0 +1,71 @@
+# Roadmap por fases
+
+Cada fase termina com: testes passando, `pint` limpo, seeders atualizados e um commit.
+Use o skill `/implementar-fase N` para começar uma fase.
+
+## Fase 0 — Setup
+- Projeto Laravel + Filament + Pest + brick/math + Pint
+- Painel Filament em `/admin`, usuário inicial via seeder (credenciais no `.env`)
+- Locale `pt_BR`, timezone `America/Sao_Paulo`, formatação de moeda R$ (vírgula decimal)
+- Estrutura `app/Domain/Custos/` criada
+- **Pronto quando:** `php artisan test` roda e o painel abre.
+
+## Fase 1 — Insumos e compras
+- Migrations/models: categorias_insumo, insumos, **embalagens**, fornecedores, compras, compra_itens, configuracoes
+- `ConversorUnidade`, `CalculadoraEmbalagem` (conteúdo base, aninhamento, ciclo), `CalculadoraCustoInsumo` (puros, testados)
+- `SugestorEmbalagem` (lê "CX 400 UN", "PT 50 FL" do nome e sugere)
+- Resources Filament:
+  - Insumos, com relation manager de **Embalagens** (frase de conferência "1 Caixa = 400 Sachês = 400 un") e aviso para embalagem pendente
+  - Compras: repeater de itens com select insumo → select embalagem (padrão pré-selecionada), quantidade, toggle "preço total / preço por embalagem", e prévia "= 800 un a R$ 0,0495/un"
+- Seeder com `docs/dados-iniciais/insumos.csv`, `embalagens.csv` e `compras.csv`
+- **Pronto quando:** casos 1.x de `05-casos-de-teste.md` passam.
+
+## Fase 2 — Preparações (sub-receitas)
+- componentes (polimórfica), preparacoes
+- `CalculadoraFicha` para preparações (com sub-preparações e detecção de ciclo)
+- Resource com repeater de componentes (select pesquisável de insumo/preparação), rendimento, custo do lote ao vivo
+- **Pronto quando:** casos 2.x passam.
+
+## Fase 3 — Produtos (fichas de venda) e CMV individual
+- produtos, custos_adicionais
+- Quadro de resultado na tela: custo unitário, CMV %, preço sugerido, margem, markup, status vs. alvo, avisos de custo incompleto
+- Lista de produtos com colunas de CMV e badge vermelho quando acima do alvo
+- Ficha para impressão (PDF ou página print-friendly) no layout parecido com a planilha atual
+- Recalcular cascata quando uma compra muda o custo de um insumo (Observer/Job)
+- **Pronto quando:** caso 3.1 (café coado) bate com a planilha.
+
+## Fase 4 — CMV geral e simulações
+- periodos_venda, vendas_periodo (lançamento manual + importação CSV)
+- Página/Widget "Painel de CMV": CMV geral teórico, faturamento e custo do mix, ranking por CMV e por margem total
+- Simulador: aplicar variação % em um insumo (sem gravar) e ver impacto em cada ficha e no CMV geral
+- **Pronto quando:** caso 4.1 passa.
+
+## Fase 5 — Índices, metas e projeções (ver `06-indices-e-projecoes.md`)
+- Tabelas: contas_fixas (com vigência e recorrência), equipamentos, meios_pagamento, calendario_excecoes, metas/configurações financeiras
+- `CalculadoraIndices` pura: fixos do mês, MC %, ponto de equilíbrio, meta mensal/diária (simples e por peso), clientes/dia, payback
+- Telas: Configuração financeira, Painel do mês, Projeção 12 meses, Simulador de cenários
+- Seeder com o aluguel real (R$ 1.000 meses 1–6; R$ 1.200 meses 7–12); demais contas como exemplo para editar
+- **Pronto quando:** casos 5.x passam.
+
+## Fase 6 — Fechamento do dia e acompanhamento
+- fechamentos_diarios (+ por meio de pagamento, + vendas por produto opcional), producao_sobras
+- Tela "Hoje" mobile-first: meta do dia, quanto falta, lançamento do fechamento
+- Realizado × meta, projeção de fechamento, ticket médio real, perda real
+- Vendas por produto do fechamento alimentam o mix da fase 4 automaticamente
+- Pesos por dia da semana recalculados pelas médias reais
+
+## Fase 7 — Inteligência de cardápio e produção
+- Sugestão de produção do dia (média por dia da semana das últimas 4 semanas)
+- Curva ABC por margem e matriz de engenharia de cardápio
+- Comparativo por dia da semana e custo fixo por dia aberto
+
+## Fase 8 — Estoque e CMV real (opcional)
+- Movimentos de estoque a partir das compras (em unidades base via embalagens), baixas por produção, inventário físico contado por embalagem ("2 caixas + 37 sachês")
+- Política de custo média ponderada
+- CMV real do período e comparação com o teórico
+
+## Ideias depois
+- Histórico de custo por insumo (gráfico)
+- Alerta quando um insumo sobe mais que X%
+- Importar a planilha antiga direto
+- Cardápio público gerado das fichas ativas

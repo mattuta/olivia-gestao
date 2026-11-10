@@ -1,0 +1,97 @@
+# Casos de teste dourados
+
+Valores calculados com precisão total e conferidos contra a planilha atual (`FICHA_CAFÉ_COADO_100ml`).
+Comparar com escala 6 (custos) ou 4 (percentuais), arredondamento HALF_UP.
+Estes testes **nunca** podem ser removidos ou ter o valor esperado alterado sem aprovação explícita.
+
+## 1. Custo de insumo
+
+| Caso | Compra | Esperado (R$/unidade base) |
+|---|---|---|
+| 1.1 | Café Estrada Real: 3 Pacotes (500 g), R$ 65,97 | 0.043980 /g |
+| 1.2 | Açúcar sachê: 2 Caixas (Caixa = 400 Sachês, Sachê = 1 un), R$ 39,60 | 800 un; 0.049500 /un |
+| 1.3 | Copo de papel: 1 Caixa (1000 un), R$ 294,50 | 0.294500 /un |
+| 1.4 | Guardanapo: 5 Pacotes (50 un), R$ 13,00 | 250 un; 0.052000 /un |
+| 1.5 | Polvilho doce: 4 Pacotes (1 kg), R$ 24,36 | 0.006090 /g (testa conversão kg→g) |
+| 1.6 | Palito: embalagem "Pacote" sem conteúdo, nenhuma compra | custo 0 e flag `custo_incompleto = true` |
+| 1.7 | Compra com quantidade 0 | erro de validação (sem divisão por zero) |
+| 1.8 | Aninhado: Pacote = 50 un; Fardo = 10 Pacotes; compra 1 Fardo por R$ 55,00 | conteudo_base 500; 0.110000 /un |
+| 1.9 | Preço informado por embalagem: 2 Caixas de açúcar a R$ 19,80 cada | preco_total 39.60; 0.049500 /un |
+| 1.10 | Compra 1.2 feita; depois Caixa editada para 500 Sachês | compra antiga continua 800 un e 0.049500 /un |
+| 1.11 | Compra usando embalagem do palito sem conteúdo | erro de validação "embalagem sem conteúdo" |
+| 1.12 | Embalagem A contém B e B contém A | erro "ciclo de embalagens" |
+| 1.13 | Sugestão pelo nome: "Açúcar cristal branco sachê 5g … CX 400 UN" | sugere "Caixa = 400 un" |
+
+## 2. Preparação
+
+| Caso | Entrada | Esperado |
+|---|---|---|
+| 2.1 | Café coado (lote): 150 g de café; rendimento 2 l | custo_lote 6.597000; custo/ml 0.0032985 |
+| 2.2 | Preparação A usa B e B usa A | erro "ciclo de sub-receitas" |
+| 2.3 | Componente com fator de correção 1,25: 100 g de insumo a 0,010000/g | custo_linha 1.250000 |
+| 2.4 | Componente em ml num insumo em g, sem densidade | erro de unidade incompatível |
+
+## 3. Produto / CMV individual
+
+### 3.1 Café coado 100 ml (referência da planilha)
+Componentes:
+- 100 ml de **Café coado (lote)** → 0.329850
+- 1 un açúcar sachê → 0.049500
+- 1 un copo de papel → 0.294500
+- 1 un palito (sem compra) → 0.000000 + aviso
+- 1 un guardanapo → 0.052000
+- Custo adicional "água + energia" R$ 0,05 (entra no CMV)
+
+Preço de venda R$ 3,25; CMV alvo 0,25; taxas de venda 0.
+
+| Resultado | Esperado | Planilha mostrava |
+|---|---|---|
+| custo_unitario | 0.775850 | R$ 0,78 |
+| cmv_percentual | 0.2387 | 24% |
+| preco_sugerido | 3.1034 | R$ 3,10 |
+| margem_contrib | 2.474150 | — |
+| markup | 4.1890 | — |
+| status | ok (≤ alvo) | — |
+| custo_incompleto | true (palito) | — |
+
+### 3.2 Mesmo produto com taxas_venda_percentual = 0,03
+- margem_contrib = 2.376650 (CMV e preço sugerido não mudam)
+
+### 3.3 Cascata
+Registrar nova compra de café: 1 × 500 g por R$ 30,00 (política `ultima_compra`) →
+custo café 0.060000/g → lote 9.000000 → custo/ml 0.0045 → porção 0.450000 →
+custo_unitario do produto 3.1 = **0.896000**, cmv 0.2757 → status **acima do alvo**.
+
+## 4. CMV geral (mix)
+
+### 4.1
+Período com: Café coado 100 ml (caso 3.1) × 100 vendas; Produto teste (custo fixo 1,50, preço 5,00) × 50 vendas.
+- custo_total = 152.585000
+- faturamento_total = 575.000000
+- cmv_geral = 0.2654
+
+## 5. Índices e projeções
+Cenário de teste (valores fictícios, exceto o aluguel):
+- Contas fixas mês 1: aluguel 1.000; DAS 80; energia 250; água 80; internet 100; pró-labore 2.000
+- Equipamentos: 6.000 com vida útil de 60 meses → depreciação 100
+- CMV 0,30; perdas 0,03; meios de pagamento: Pix 50% / 0%, débito 30% / 1,5%, crédito 20% / 3,5%
+- Lucro desejado 1.500; ticket médio 18; investimento inicial 15.000
+
+| Caso | Esperado |
+|---|---|
+| 5.1 custos_fixos_mes (mês 1) | 3610.00 |
+| 5.2 taxa_media | 0.0115 |
+| 5.3 mc_pct | 0.6585 |
+| 5.4 ponto_equilibrio | 5482.16 |
+| 5.5 meta_mes | 7760.06 |
+| 5.6 meta_dia simples com 22 dias abertos | 352.73 |
+| 5.7 clientes_dia | 20 (19,6 arredondado para cima) |
+| 5.8 meta_dia por peso: mês com 4 de cada ter, qua, qui, sex, sáb, dom; pesos ter–sex 1, sáb 2, dom 1,5 (Σ = 30) | ter 258.67; sáb 517.34; dom 388.00 |
+| 5.9 mês 7 (aluguel 1.200 pela vigência) | custos_fixos 3810.00; ponto_equilibrio 5785.88 |
+| 5.10 margem_seguranca com faturamento 6.500 (mês 1) | 0.1566 |
+| 5.11 lucro_projetado com faturamento 6.500 | 670.25 |
+| 5.12 payback com faturamento = meta_mes (lucro 1.500) | 10 meses |
+| 5.13 projecao_fechamento: 3.000 faturados em 10 dias abertos de 22 | 6600.00 |
+| 5.14 conta anual de 600 (alvará) | soma 50.00 por mês |
+| 5.15 conta "eventual" | não entra na meta nem no ponto de equilíbrio |
+| 5.16 lucro ≤ 0 | payback = "não se paga" (sem divisão por zero) |

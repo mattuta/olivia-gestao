@@ -1,0 +1,31 @@
+{
+  "preparacoes": [
+    {
+      "nome": "Café coado (lote)",
+      "rendimento_qtd": 2,
+      "rendimento_unidade": "l",
+      "componentes": [
+        { "tipo": "insumo", "nome": "Café Estrada Real", "quantidade": 150, "unidade": "g" }
+      ]
+    }
+  ],
+  "produtos": [
+    {
+      "nome": "Café coado 100 ml",
+      "categoria": "Bebidas quentes",
+      "porcao_descricao": "100 ml",
+      "preco_venda": 3.25,
+      "cmv_alvo": 0.25,
+      "componentes": [
+        { "tipo": "preparacao", "nome": "Café coado (lote)", "quantidade": 100, "unidade": "ml" },
+        { "tipo": "insumo", "nome": "Açúcar cristal branco sachê 5g", "quantidade": 1, "unidade": "un" },
+        { "tipo": "insumo", "nome": "Copo de papel", "quantidade": 1, "unidade": "un" },
+        { "tipo": "insumo", "nome": "Palito para café", "quantidade": 1, "unidade": "un" },
+        { "tipo": "insumo", "nome": "Guardanapo papel 24x22 folha simples", "quantidade": 1, "unidade": "un" }
+      ],
+      "custos_adicionais": [
+        { "descricao": "Água + energia", "valor": 0.05, "entra_no_cmv": true }
+      ]
+    }
+  ]
+}

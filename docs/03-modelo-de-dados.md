@@ -1,0 +1,89 @@
+# Modelo de dados (proposta — ajustar no plano da fase 1)
+
+## categorias_insumo
+- id, nome (Ingrediente, Embalagem, Descartável, Limpeza…)
+
+## insumos
+- id, nome, marca (nullable), categoria_insumo_id
+- unidade_base (`g` | `ml` | `un`)
+- densidade (decimal nullable — g/ml, fase futura)
+- custo_unitario_atual (decimal 14,6, cache — recalculável)
+- ativo (bool), observacoes
+- timestamps
+
+## fornecedores (simples, opcional no MVP)
+- id, nome, contato
+
+## compras
+- id, data, fornecedor_id (nullable), observacoes, timestamps
+
+## embalagens (apresentações de compra de um insumo)
+- id, insumo_id
+- nome ("Sachê", "Pacote", "Caixa", "Fardo", "Milheiro")
+- quantidade_contida (decimal 12,3, nullable enquanto pendente)
+- unidade_contida (`g`,`kg`,`ml`,`l`,`un`) — nullable; usado quando contém unidade base
+- embalagem_filha_id (nullable, FK embalagens do **mesmo** insumo) — usado quando contém outra embalagem
+- conteudo_base (decimal 14,3, cache recalculável)
+- padrao_compra (bool — pré-selecionada no formulário de compra)
+- ativo, timestamps
+- Restrição: exatamente um de `unidade_contida` / `embalagem_filha_id` preenchido.
+
+## compra_itens
+- id, compra_id, insumo_id, embalagem_id
+- qtd_embalagens (decimal 12,3)
+- conteudo_base_snapshot (decimal 14,3 — cópia do conteúdo da embalagem no momento da compra)
+- quantidade_total_base (decimal 14,3)
+- preco_total (decimal 12,2)
+- custo_unitario_base (decimal 14,6, calculado ao salvar)
+
+## preparacoes
+- id, nome, descricao, modo_preparo (text)
+- rendimento_qtd (decimal 12,3), rendimento_unidade
+- custo_lote (cache), custo_unitario_base (cache)
+- ativo, timestamps
+
+## produtos (fichas de venda)
+- id, nome, categoria (Bebidas quentes, Salgados, Doces…)
+- porcao_descricao (ex.: "100 ml", "1 fatia")
+- rendimento (decimal, padrão 1)
+- preco_venda (decimal 12,2), cmv_alvo (decimal 6,4)
+- custo_unitario (cache), cmv_percentual (cache)
+- modo_preparo / montagem (text), foto (nullable)
+- ativo, timestamps
+
+## componentes (polimórfica: dono = preparacao | produto; item = insumo | preparacao)
+- id
+- dono_type, dono_id
+- item_type, item_id
+- quantidade (decimal 12,3), unidade
+- fator_correcao (decimal 6,3, padrão 1)
+- ordem (int), observacao
+
+## custos_adicionais (por produto)
+- id, produto_id, descricao ("água + energia"), valor (decimal 12,4), entra_no_cmv (bool, padrão true)
+
+## periodos_venda / vendas_periodo (CMV geral teórico)
+- periodos_venda: id, nome, data_inicio, data_fim
+- vendas_periodo: id, periodo_venda_id, produto_id, quantidade
+
+## configuracoes (chave/valor)
+- politica_custo (`ultima_compra` | `media_ponderada`)
+- taxas_venda_percentual
+- cmv_alvo_padrao (ex.: 0.30)
+
+## Índices (fase 5)
+- contas_fixas: id, nome, categoria, valor, recorrencia (`mensal`|`anual`|`eventual`), vigencia_inicio, vigencia_fim (nullable), ativo
+- equipamentos: id, nome, valor_compra, data_aquisicao, vida_util_meses, entra_no_pe (bool)
+- meios_pagamento: id, nome, taxa_percentual, participacao_estimada (Σ = 1)
+- calendario_excecoes: id, data, aberto (bool), motivo
+- configuracoes (novas chaves): data_abertura, dias_funcionamento (json ex. [2,3,4,5,6,0]), pesos_dia (json), lucro_desejado_mensal, perdas_percentual, cmv_padrao, ticket_medio_estimado, investimento_inicial
+
+## Fechamento diário (fase 6)
+- fechamentos_diarios: id, data (unique), faturamento_total, num_vendas, horas_abertas, observacoes
+- fechamento_pagamentos: id, fechamento_id, meio_pagamento_id, valor
+- fechamento_vendas: id, fechamento_id, produto_id, quantidade (opcional)
+- producao_sobras: id, data, produto_id, produzido, sobra, destino (`descarte`|`consumo`|`reaproveitado`)
+
+## Fase estoque (fase 8)
+- movimentos_estoque (insumo_id, tipo entrada/saida/ajuste, quantidade_base, custo, data, origem)
+- inventarios + inventario_itens (contagem física por data)

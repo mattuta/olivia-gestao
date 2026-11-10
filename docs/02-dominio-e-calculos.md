@@ -1,0 +1,142 @@
+# Domínio e cálculos (fonte da verdade)
+
+Todas as contas usam `BigDecimal` com escala interna de **6 casas** (custos) e arredondamento `HALF_UP` apenas na exibição.
+
+## 1. Unidades
+
+| Unidade informada | Unidade base | Fator |
+|---|---|---|
+| g | g | 1 |
+| kg | g | 1000 |
+| ml | ml | 1 |
+| l | ml | 1000 |
+| un | un | 1 |
+
+Conversão entre grupos (g ↔ ml) só com densidade cadastrada no insumo (fase futura). Sem densidade → erro de validação.
+
+## 2. Embalagens de compra
+
+O problema da planilha: a quantidade era digitada "solta" (800 açúcares, 250 guardanapos) e não batia com a embalagem descrita ("CX 400 UN", "PT 50 FL"). Agora **o que se compra é sempre uma embalagem cadastrada**, e o sistema calcula quantas unidades base isso representa.
+
+Cada insumo tem uma ou mais **embalagens**. Uma embalagem contém:
+- **unidades base diretamente** (ex.: Pacote = 500 g; Sachê = 1 un), **ou**
+- **N unidades de outra embalagem do mesmo insumo** (ex.: Caixa = 400 sachês; Fardo = 10 pacotes).
+
+```
+conteudo_base(embalagem) =
+    se contém unidade base:   quantidade_contida × fator_unidade
+    se contém outra embalagem: quantidade_contida × conteudo_base(embalagem_filha)
+```
+
+Exemplos:
+
+| Insumo | Embalagens | Conteúdo base |
+|---|---|---|
+| Açúcar sachê 5 g | Sachê = 1 un; **Caixa = 400 sachês** | Caixa = 400 un |
+| Guardanapo 24x22 | **Pacote = 50 un** | 50 un |
+| Copo de papel | **Caixa (milheiro) = 1000 un** | 1000 un |
+| Palito para café | Pacote = **? un (pendente)** | — |
+| Café Estrada Real | **Pacote = 500 g** | 500 g |
+| Polvilho doce | **Pacote = 1 kg** | 1000 g |
+| Exemplo aninhado | Pacote = 50 un; **Fardo = 10 pacotes** | Fardo = 500 un |
+
+Regras:
+- Embalagem filha precisa ser do mesmo insumo; sem ciclos; profundidade máxima 3.
+- Embalagem sem conteúdo informado **não pode ser usada em compra** (validação no formulário). O insumo fica sem custo → aviso "custo incompleto" nas fichas.
+- O formulário de embalagem mostra a frase de conferência: *"1 Caixa = 400 Sachês = 400 un"*.
+- **Ajuda opcional:** ao cadastrar insumo, sugerir embalagem lendo o nome (regex para `CX|CAIXA|PT|PCT|PACOTE|FD|FARDO` + número + `UN|FL|G|KG|ML|L`). Ex.: "…CX 400 UN" → sugere "Caixa = 400 un". Só sugere; o usuário confirma.
+
+## 3. Custo do insumo (a partir da compra)
+
+O item de compra registra: **embalagem**, **quantidade de embalagens** e o preço, informado como **total** ou **por embalagem** (o formulário converte; grava sempre `preco_total`).
+
+```
+quantidade_total_base = qtd_embalagens × conteudo_base(embalagem)
+custo_unitario_base   = preco_total ÷ quantidade_total_base
+```
+
+O item de compra guarda uma **cópia** de `conteudo_base` no momento da compra. Se a embalagem for editada depois, compras antigas não mudam.
+
+Exemplos (planilha atual, já corrigida):
+- Café Estrada Real: 3 Pacotes (500 g), R$ 65,97 → 1500 g → **R$ 0,043980/g**
+- Açúcar sachê: 2 Caixas (400 un), R$ 39,60 → 800 un → **R$ 0,049500/un**
+- Copo de papel: 1 Caixa (1000 un), R$ 294,50 → **R$ 0,294500/un**
+- Guardanapo: 5 Pacotes (50 un), R$ 13,00 → 250 un → **R$ 0,052000/un**
+- Polvilho doce: 4 Pacotes (1 kg), R$ 24,36 → 4000 g → **R$ 0,006090/g**
+- Palito: R$ 17,40 por pacote — **sem custo até informar quantos palitos vêm no pacote**
+
+**Política de custo do insumo** (configuração global):
+- `ultima_compra` (padrão no MVP): custo da compra mais recente.
+- `media_ponderada` (fase do estoque): média ponderada pelo saldo em estoque.
+
+## 4. Componente de uma ficha
+
+Cada linha de uma preparação ou produto aponta para um **insumo** ou uma **preparação**.
+
+```
+qtd_base        = quantidade × fator_unidade
+qtd_bruta       = qtd_base × fator_correcao          (fator_correcao ≥ 1; padrão 1)
+custo_linha     = qtd_bruta × custo_unitario_base_do_componente
+```
+
+`fator_correcao` (FC) cobre perdas de limpeza/preparo (ex.: casca de fruta, FC 1,25). Opcional; padrão 1.
+
+## 5. Preparação (sub-receita, feita em lote)
+
+```
+custo_lote              = Σ custo_linha
+custo_unitario_base     = custo_lote ÷ rendimento_base        (R$/g, R$/ml ou R$/un)
+```
+
+Exemplo — **Café coado (lote)**: 150 g de café → rende 2 L (2000 ml)
+- custo_lote = 150 × 0,04398 = **R$ 6,597000**
+- custo por ml = 6,597 ÷ 2000 = **R$ 0,003299/ml** (exato: 0,0032985)
+
+Preparação pode ter outra preparação como componente (ex.: "calda" dentro de "bolo"). Ciclos são proibidos.
+
+## 6. Produto (ficha de venda)
+
+Composto de: preparações, insumos (incluindo embalagens/descartáveis) e **custos adicionais por unidade** (ex.: "água + energia", valor fixo em R$).
+
+```
+custo_unitario  = Σ custo_linha + Σ custos_adicionais (marcados como "entra no CMV")
+cmv_percentual  = custo_unitario ÷ preco_venda
+preco_sugerido  = custo_unitario ÷ cmv_alvo
+margem_contrib  = preco_venda − custo_unitario − (preco_venda × taxas_venda_percentual)
+markup          = preco_venda ÷ custo_unitario
+status          = ok se cmv_percentual ≤ cmv_alvo; senão "acima do alvo"
+```
+
+`taxas_venda_percentual` (taxa de maquininha etc.) é configuração global opcional (padrão 0) e **não** entra no CMV, só na margem.
+
+Produto também pode ter **rendimento > 1** quando a ficha de venda é feita por lote (ex.: 1 assadeira = 12 fatias de bolo); nesse caso `custo_unitario = (Σ componentes) ÷ rendimento + custos_adicionais`.
+
+## 7. CMV geral
+
+### 7.1 CMV teórico do período (pelo mix de vendas) — MVP
+Para um período com quantidades vendidas `q_i` de cada produto:
+```
+custo_total       = Σ (custo_unitario_i × q_i)
+faturamento_total = Σ (preco_venda_i × q_i)
+cmv_geral         = custo_total ÷ faturamento_total
+```
+Usa o custo **vigente na data do cálculo** (MVP). Fase futura: congelar custo por período.
+
+### 7.2 CMV do cardápio (sem mix)
+Média simples dos CMV% dos produtos ativos — só como indicador; deixar claro na tela que não é ponderado.
+
+### 7.3 CMV real (inventário) — fase do estoque
+```
+cmv_real_R$ = estoque_inicial_R$ + compras_periodo_R$ − estoque_final_R$
+cmv_real_%  = cmv_real_R$ ÷ faturamento_real_periodo
+```
+A diferença entre CMV real e teórico indica desperdício, porcionamento errado ou furo de estoque.
+
+## 8. Regras de qualidade de dados
+- Insumo sem compra → custo 0 + aviso "custo incompleto" na ficha (nunca erro/divisão por zero).
+- Compra com quantidade 0 → bloqueada na validação.
+- Compra só aceita embalagem com conteúdo informado; embalagem em uso não pode ser excluída (só desativada).
+- Rendimento 0 → bloqueado.
+- MC % ≤ 0 → ponto de equilíbrio "impossível" (mensagem clara, sem divisão por zero).
+- CMV alvo entre 0,05 e 0,95.
+- Ao mudar custo de insumo: recalcular cascata (insumo → preparações → preparações que usam preparações → produtos).

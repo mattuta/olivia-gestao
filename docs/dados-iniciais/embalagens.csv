@@ -1,0 +1,8 @@
+insumo,embalagem,quantidade_contida,unidade_contida,embalagem_filha,padrao_compra,observacao
+Café Estrada Real,Pacote,500,g,,sim,
+Açúcar cristal branco sachê 5g,Sachê,1,un,,nao,
+Açúcar cristal branco sachê 5g,Caixa,400,,Sachê,sim,Do nome: CX 400 UN
+Copo de papel,Caixa (milheiro),1000,un,,sim,
+Palito para café,Pacote,,un,,sim,PENDENTE: informar quantos palitos vêm no pacote
+Guardanapo papel 24x22 folha simples,Pacote,50,un,,sim,Do nome: PT 50 FL
+Polvilho doce,Pacote,1,kg,,sim,
