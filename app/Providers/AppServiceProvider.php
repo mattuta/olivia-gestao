@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Insumo;
 use App\Models\Preparacao;
+use App\Models\Produto;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
@@ -31,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
         Relation::morphMap([
             'insumo' => Insumo::class,
             'preparacao' => Preparacao::class,
+            'produto' => Produto::class,
         ]);
     }
 }

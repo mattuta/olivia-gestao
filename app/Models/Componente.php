@@ -11,15 +11,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
- * Linha de ficha. Dono: preparação (produto na fase 3). Item: insumo ou preparação.
+ * Linha de ficha. Dono: preparação ou produto. Item: insumo ou preparação.
  */
 #[Fillable(['dono_type', 'dono_id', 'item_type', 'item_id', 'quantidade', 'unidade', 'fator_correcao', 'ordem', 'observacao'])]
 class Componente extends Model
 {
     protected static function booted(): void
     {
-        static::saved(fn () => app(CustoFichaService::class)->recalcularPreparacoes());
-        static::deleted(fn () => app(CustoFichaService::class)->recalcularPreparacoes());
+        static::saved(fn () => app(CustoFichaService::class)->recalcularFichas());
+        static::deleted(fn () => app(CustoFichaService::class)->recalcularFichas());
     }
 
     protected function casts(): array

@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Models;
+
+use App\Domain\Custos\DadosProduto;
+use App\Domain\Custos\StatusCmv;
+use App\Services\CustoFichaService;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+
+/**
+ * Ficha de venda (item do cardápio).
+ */
+#[Fillable(['nome', 'categoria', 'porcao_descricao', 'rendimento', 'preco_venda', 'cmv_alvo', 'modo_preparo', 'foto', 'ativo'])]
+class Produto extends Model
+{
+    protected static function booted(): void
+    {
+        static::saved(function (Produto $produto) {
+            if ($produto->wasRecentlyCreated || $produto->wasChanged(['rendimento', 'preco_venda', 'cmv_alvo'])) {
+                app(CustoFichaService::class)->recalcularProdutos();
+            }
+        });
+
+        // Componentes são polimórficos (sem FK): remove junto
+        static::deleting(fn (Produto $produto) => $produto->componentes()->delete());
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'rendimento' => 'decimal:3',
+            'preco_venda' => 'decimal:2',
+            'cmv_alvo' => 'decimal:4',
+            'custo_unitario' => 'decimal:6',
+            'cmv_percentual' => 'decimal:4',
+            'status_cmv' => StatusCmv::class,
+            'custo_incompleto' => 'boolean',
+            'ativo' => 'boolean',
+        ];
+    }
+
+    /** @return MorphMany<Componente, $this> */
+    public function componentes(): MorphMany
+    {
+        return $this->morphMany(Componente::class, 'dono')->orderBy('ordem');
+    }
+
+    /** @return HasMany<CustoAdicional, $this> */
+    public function custosAdicionais(): HasMany
+    {
+        return $this->hasMany(CustoAdicional::class);
+    }
+
+    public function paraDados(): DadosProduto
+    {
+        return new DadosProduto(
+            id: $this->id,
+            nome: $this->nome,
+            rendimento: $this->rendimento ?? '1',
+            precoVenda: $this->preco_venda ?? '0',
+            cmvAlvo: $this->cmv_alvo,
+            componentes: $this->componentes->map(fn (Componente $componente) => $componente->paraDados())->all(),
+            custosAdicionais: $this->custosAdicionais->map(fn (CustoAdicional $adicional) => $adicional->paraDados())->all(),
+        );
+    }
+}

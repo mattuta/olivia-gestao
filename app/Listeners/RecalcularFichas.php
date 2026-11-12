@@ -6,14 +6,14 @@ use App\Events\CustoInsumoAlterado;
 use App\Services\CustoFichaService;
 
 /**
- * Cascata: insumo mudou de custo → preparações (inclusive as que usam outras preparações).
+ * Cascata: insumo mudou de custo → preparações (inclusive sub-receitas) → produtos.
  */
-class RecalcularPreparacoes
+class RecalcularFichas
 {
     public function __construct(private CustoFichaService $servico) {}
 
     public function handle(CustoInsumoAlterado $evento): void
     {
-        $this->servico->recalcularPreparacoes();
+        $this->servico->recalcularFichas();
     }
 }

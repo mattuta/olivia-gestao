@@ -4,10 +4,11 @@ namespace Database\Seeders;
 
 use App\Models\Insumo;
 use App\Models\Preparacao;
+use App\Models\Produto;
 use Illuminate\Database\Seeder;
 
 /**
- * Preparações de docs/dados-iniciais/fichas.json. Produtos entram na fase 3.
+ * Preparações e produtos de docs/dados-iniciais/fichas.json.
  */
 class FichasSeeder extends Seeder
 {
@@ -22,23 +23,50 @@ class FichasSeeder extends Seeder
                 'rendimento_unidade' => $dados['rendimento_unidade'],
             ]);
 
-            $preparacao->componentes()->delete();
+            $this->componentes($preparacao, $dados['componentes']);
+        }
 
-            foreach ($dados['componentes'] as $ordem => $componente) {
-                $item = match ($componente['tipo']) {
-                    'insumo' => Insumo::query()->where('nome', $componente['nome'])->firstOrFail(),
-                    'preparacao' => Preparacao::query()->where('nome', $componente['nome'])->firstOrFail(),
-                };
+        foreach ($fichas['produtos'] as $dados) {
+            $produto = Produto::query()->updateOrCreate(['nome' => $dados['nome']], [
+                'categoria' => $dados['categoria'] ?? null,
+                'porcao_descricao' => $dados['porcao_descricao'] ?? null,
+                'rendimento' => (string) ($dados['rendimento'] ?? 1),
+                'preco_venda' => (string) $dados['preco_venda'],
+                'cmv_alvo' => (string) $dados['cmv_alvo'],
+            ]);
 
-                $preparacao->componentes()->create([
-                    'item_type' => $item->getMorphClass(),
-                    'item_id' => $item->id,
-                    'quantidade' => (string) $componente['quantidade'],
-                    'unidade' => $componente['unidade'],
-                    'fator_correcao' => (string) ($componente['fator_correcao'] ?? 1),
-                    'ordem' => $ordem,
+            $this->componentes($produto, $dados['componentes']);
+
+            $produto->custosAdicionais()->delete();
+            foreach ($dados['custos_adicionais'] ?? [] as $adicional) {
+                $produto->custosAdicionais()->create([
+                    'descricao' => $adicional['descricao'],
+                    'valor' => (string) $adicional['valor'],
+                    'entra_no_cmv' => $adicional['entra_no_cmv'] ?? true,
                 ]);
             }
+        }
+    }
+
+    /** @param  list<array<string, mixed>>  $componentes */
+    private function componentes(Preparacao|Produto $dono, array $componentes): void
+    {
+        $dono->componentes()->delete();
+
+        foreach ($componentes as $ordem => $componente) {
+            $item = match ($componente['tipo']) {
+                'insumo' => Insumo::query()->where('nome', $componente['nome'])->firstOrFail(),
+                'preparacao' => Preparacao::query()->where('nome', $componente['nome'])->firstOrFail(),
+            };
+
+            $dono->componentes()->create([
+                'item_type' => $item->getMorphClass(),
+                'item_id' => $item->id,
+                'quantidade' => (string) $componente['quantidade'],
+                'unidade' => $componente['unidade'],
+                'fator_correcao' => (string) ($componente['fator_correcao'] ?? 1),
+                'ordem' => $ordem,
+            ]);
         }
     }
 }

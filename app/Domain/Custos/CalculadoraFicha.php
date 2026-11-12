@@ -7,11 +7,14 @@ use Brick\Math\RoundingMode;
 use InvalidArgumentException;
 
 /**
- * Custo de fichas (preparações em lote; produtos na fase 3).
+ * Custo de fichas: preparações (em lote) e produtos (fichas de venda).
  * custo_linha = quantidade × fator_unidade × fator_correcao × custo por unidade base do componente.
  */
 final class CalculadoraFicha
 {
+    /** Escala interna de razões (CMV %, markup); exibição arredonda. */
+    public const ESCALA_RAZAO = 10;
+
     /** @var array<int|string, ResultadoFicha> */
     private array $calculadas = [];
 
@@ -45,6 +48,73 @@ final class CalculadoraFicha
         $calculadora = new self($preparacoes, $insumos);
 
         return array_map(fn (DadosPreparacao $preparacao) => $calculadora->preparacao($preparacao->id, []), $preparacoes);
+    }
+
+    /**
+     * Ficha de venda: custo unitário, CMV %, preço sugerido, margem de contribuição e markup.
+     * Taxas de venda (maquininha) não entram no CMV, só na margem.
+     *
+     * @param  array<int|string, DadosPreparacao>  $preparacoes
+     * @param  array<int|string, DadosInsumoCusto>  $insumos
+     */
+    public static function calcularProduto(
+        DadosProduto $produto,
+        array $preparacoes,
+        array $insumos,
+        string $taxasVenda = '0',
+    ): ResultadoProduto {
+        $calculadora = new self($preparacoes, $insumos);
+
+        $rendimento = BigDecimal::of($produto->rendimento);
+
+        if (! $rendimento->isPositive()) {
+            throw CalculoInvalido::rendimentoInvalido($produto->nome);
+        }
+
+        $linhas = array_map(fn (DadosComponente $componente) => $calculadora->linha($componente, []), $produto->componentes);
+
+        $semCusto = [];
+        foreach ($linhas as $linha) {
+            $semCusto = [...$semCusto, ...$calculadora->semCustoDaLinha($linha)];
+        }
+
+        $custoComponentes = BigDecimal::sum('0.000000', ...array_map(fn (LinhaFicha $linha) => $linha->custoLinha, $linhas));
+        $custoAdicionais = BigDecimal::sum('0.0000', ...array_map(
+            fn (DadosCustoAdicional $adicional) => $adicional->valor,
+            array_filter($produto->custosAdicionais, fn (DadosCustoAdicional $adicional) => $adicional->entraNoCmv),
+        ));
+
+        $custoUnitario = $custoComponentes
+            ->dividedBy($rendimento, CalculadoraCustoInsumo::ESCALA_CUSTO, RoundingMode::HalfUp)
+            ->plus($custoAdicionais)
+            ->toScale(CalculadoraCustoInsumo::ESCALA_CUSTO, RoundingMode::HalfUp);
+
+        $preco = BigDecimal::of($produto->precoVenda);
+        $alvo = BigDecimal::of($produto->cmvAlvo);
+        $cmv = $preco->isPositive() ? $custoUnitario->dividedBy($preco, self::ESCALA_RAZAO, RoundingMode::HalfUp) : null;
+
+        return new ResultadoProduto(
+            linhas: $linhas,
+            custoComponentes: $custoComponentes,
+            custoAdicionais: $custoAdicionais,
+            custoUnitario: $custoUnitario,
+            precoVenda: $preco,
+            cmvAlvo: $alvo,
+            cmvPercentual: $cmv,
+            precoSugerido: $alvo->isPositive()
+                ? $custoUnitario->dividedBy($alvo, CalculadoraCustoInsumo::ESCALA_CUSTO, RoundingMode::HalfUp)
+                : null,
+            margemContribuicao: $preco->minus($custoUnitario)->minus($preco->multipliedBy($taxasVenda))
+                ->toScale(CalculadoraCustoInsumo::ESCALA_CUSTO, RoundingMode::HalfUp),
+            markup: $custoUnitario->isPositive() ? $preco->dividedBy($custoUnitario, self::ESCALA_RAZAO, RoundingMode::HalfUp) : null,
+            status: match (true) {
+                $cmv === null => StatusCmv::SemPreco,
+                $cmv->isLessThanOrEqualTo($alvo) => StatusCmv::Ok,
+                default => StatusCmv::AcimaDoAlvo,
+            },
+            incompleto: $semCusto !== [],
+            itensSemCusto: array_values(array_unique($semCusto)),
+        );
     }
 
     /** @param  list<int|string>  $pilha  preparações em cálculo (para detectar ciclo) */

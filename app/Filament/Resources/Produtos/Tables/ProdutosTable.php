@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Filament\Resources\Produtos\Tables;
+
+use App\Domain\Custos\StatusCmv;
+use App\Filament\Resources\Produtos\ProdutoResource;
+use App\Models\Produto;
+use App\Support\Formato;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Table;
+
+class ProdutosTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->defaultSort('nome')
+            ->columns([
+                TextColumn::make('nome')
+                    ->searchable()
+                    ->sortable()
+                    ->description(fn (Produto $record) => $record->porcao_descricao),
+                TextColumn::make('categoria')
+                    ->sortable()
+                    ->placeholder('—'),
+                TextColumn::make('preco_venda')
+                    ->label('Preço')
+                    ->sortable()
+                    ->state(fn (Produto $record) => Formato::moeda($record->preco_venda)),
+                TextColumn::make('custo_unitario')
+                    ->label('Custo')
+                    ->sortable()
+                    ->state(fn (Produto $record) => Formato::moeda($record->custo_unitario)),
+                TextColumn::make('cmv_percentual')
+                    ->label('CMV')
+                    ->sortable()
+                    ->state(fn (Produto $record) => $record->cmv_percentual === null ? '—' : Formato::percentual($record->cmv_percentual))
+                    ->badge()
+                    ->color(fn (Produto $record) => $record->status_cmv?->cor() ?? 'gray')
+                    ->tooltip(fn (Produto $record) => $record->status_cmv?->rotulo()),
+                TextColumn::make('cmv_alvo')
+                    ->label('Alvo')
+                    ->state(fn (Produto $record) => Formato::percentual($record->cmv_alvo)),
+                TextColumn::make('preco_sugerido')
+                    ->label('Preço sugerido')
+                    ->state(fn (Produto $record) => BigDecimal::of($record->cmv_alvo)->isPositive()
+                        ? Formato::moeda(BigDecimal::of($record->custo_unitario)->dividedBy($record->cmv_alvo, 6, RoundingMode::HalfUp))
+                        : '—'),
+                IconColumn::make('custo_incompleto')
+                    ->label('Incompleto')
+                    ->icon(fn (bool $state) => $state ? 'heroicon-o-exclamation-triangle' : null)
+                    ->color('warning')
+                    ->tooltip(fn (Produto $record) => $record->custo_incompleto ? 'Algum insumo sem custo (entra como R$ 0)' : null),
+                IconColumn::make('ativo')
+                    ->boolean()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                SelectFilter::make('categoria')
+                    ->options(fn () => Produto::query()->whereNotNull('categoria')->distinct()->orderBy('categoria')->pluck('categoria', 'categoria')->all()),
+                SelectFilter::make('status_cmv')
+                    ->label('Status do CMV')
+                    ->options(collect(StatusCmv::cases())->mapWithKeys(fn (StatusCmv $s) => [$s->value => $s->rotulo()])->all()),
+                TernaryFilter::make('custo_incompleto')
+                    ->label('Custo incompleto'),
+                TernaryFilter::make('ativo'),
+            ])
+            ->recordActions([
+                Action::make('imprimir')
+                    ->label('Ficha')
+                    ->icon('heroicon-o-printer')
+                    ->url(fn (Produto $record) => ProdutoResource::getUrl('imprimir', ['record' => $record]))
+                    ->openUrlInNewTab(),
+                EditAction::make(),
+                DeleteAction::make(),
+            ]);
+    }
+}

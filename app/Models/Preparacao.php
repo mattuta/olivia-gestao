@@ -19,7 +19,7 @@ class Preparacao extends Model
     {
         static::saved(function (Preparacao $preparacao) {
             if ($preparacao->wasRecentlyCreated || $preparacao->wasChanged(['rendimento_qtd', 'rendimento_unidade'])) {
-                app(CustoFichaService::class)->recalcularPreparacoes();
+                app(CustoFichaService::class)->recalcularFichas();
             }
         });
 

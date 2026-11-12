@@ -32,13 +32,16 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] `FichasSeeder` com as preparações de `fichas.json`
 - **Pronto quando:** casos 2.x passam. ✅
 
-## Fase 3 — Produtos (fichas de venda) e CMV individual
-- produtos, custos_adicionais
-- Quadro de resultado na tela: custo unitário, CMV %, preço sugerido, margem, markup, status vs. alvo, avisos de custo incompleto
-- Lista de produtos com colunas de CMV e badge vermelho quando acima do alvo
-- Ficha para impressão (PDF ou página print-friendly) no layout parecido com a planilha atual
-- Recalcular cascata quando uma compra muda o custo de um insumo (Observer/Job)
-- **Pronto quando:** caso 3.1 (café coado) bate com a planilha.
+## Fase 3 — Produtos (fichas de venda) e CMV individual ✅ (concluída em 2026-11-12)
+- [x] produtos, custos_adicionais (morph map ganha `produto`)
+- [x] `CalculadoraFicha::calcularProduto` → `ResultadoProduto` (custo unitário, CMV %, preço sugerido, margem com taxas de venda, markup, `StatusCmv`, itens sem custo); rendimento > 1 divide os componentes
+- [x] Quadro de resultado na tela (ao vivo): custo unitário, CMV %, preço sugerido, margem, markup, status vs. alvo, avisos de custo incompleto. CMV alvo digitado em % (5–95) e gravado como fração
+- [x] Lista de produtos com colunas de CMV (badge vermelho quando acima do alvo), alvo, preço sugerido e ícone de custo incompleto
+- [x] Ficha para impressão: página `/admin/produtos/{id}/ficha` (print-friendly, botão Imprimir)
+- [x] Cascata síncrona: compra → custo do insumo → `RecalcularFichas` (preparações em ordem → produtos); custo adicional, componente, preço/alvo/rendimento também recalculam. `custos:recalcular` cobre tudo
+- [x] Repeater de componentes compartilhado entre preparação e produto (`App\Filament\Fichas\ComponentesFicha`)
+- [x] `FichasSeeder` cria o produto "Café coado 100 ml" de `fichas.json`
+- **Pronto quando:** caso 3.1 (café coado) bate com a planilha. ✅ (0,775850 · 23,87% · preço sugerido 3,1034)
 
 ## Fase 4 — CMV geral e simulações
 - periodos_venda, vendas_periodo (lançamento manual + importação CSV)

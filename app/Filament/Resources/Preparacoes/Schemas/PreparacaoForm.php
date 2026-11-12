@@ -2,18 +2,13 @@
 
 namespace App\Filament\Resources\Preparacoes\Schemas;
 
-use App\Domain\Custos\DadosComponente;
 use App\Domain\Custos\DadosPreparacao;
 use App\Domain\Custos\ResultadoFicha;
-use App\Domain\Custos\TipoItem;
 use App\Domain\Custos\Unidade;
-use App\Models\Componente;
-use App\Models\Insumo;
-use App\Models\Preparacao;
+use App\Filament\Fichas\ComponentesFicha;
 use App\Services\CustoFichaService;
 use App\Support\Formato;
 use Closure;
-use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -22,7 +17,6 @@ use Filament\Resources\Pages\EditRecord;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Livewire\Component as Livewire;
 
@@ -62,17 +56,7 @@ class PreparacaoForm
                 Section::make('Componentes')
                     ->columnSpanFull()
                     ->schema([
-                        Repeater::make('componentes')
-                            ->hiddenLabel()
-                            ->relationship()
-                            ->orderColumn('ordem')
-                            ->defaultItems(0)
-                            ->addActionLabel('Adicionar componente')
-                            ->columns(12)
-                            ->mutateRelationshipDataBeforeCreateUsing(fn (array $data) => self::normalizarComponente($data))
-                            ->mutateRelationshipDataBeforeSaveUsing(fn (array $data) => self::normalizarComponente($data))
-                            ->rules([fn (Get $get, Livewire $livewire) => self::regraFicha($get, $livewire)])
-                            ->schema(self::camposComponente()),
+                        ComponentesFicha::repeater(fn (Get $get, Livewire $livewire) => self::regraFicha($get, $livewire)),
                     ]),
                 Section::make('Resultado')
                     ->columnSpanFull()
@@ -93,126 +77,7 @@ class PreparacaoForm
             ]);
     }
 
-    /** @return array<int, mixed> */
-    private static function camposComponente(): array
-    {
-        return [
-            Select::make('item')
-                ->label('Insumo ou preparação')
-                ->options(fn (Livewire $livewire) => self::opcoesItem(self::preparacaoAtual($livewire)))
-                ->searchable()
-                ->required()
-                ->live()
-                ->afterStateHydrated(fn (Select $component, ?Componente $record) => $record
-                    ? $component->state("{$record->item_type}:{$record->item_id}")
-                    : null)
-                ->afterStateUpdated(fn (Set $set, ?string $state) => $set('unidade', $state
-                    ? app(CustoFichaService::class)->unidadeBaseDoItem($state)?->value
-                    : null))
-                ->columnSpan(5),
-            TextInput::make('quantidade')
-                ->numeric()
-                ->required()
-                ->rules(['gt:0'])
-                ->live(onBlur: true)
-                ->columnSpan(2),
-            Select::make('unidade')
-                ->options(function (Get $get) {
-                    $base = filled($get('item')) ? app(CustoFichaService::class)->unidadeBaseDoItem($get('item')) : null;
-
-                    return collect($base ? Unidade::compativeisCom($base) : Unidade::cases())
-                        ->mapWithKeys(fn (Unidade $u) => [$u->value => $u->value]);
-                })
-                ->required()
-                ->live()
-                ->columnSpan(2),
-            TextInput::make('fator_correcao')
-                ->label('FC')
-                ->numeric()
-                ->default('1')
-                ->minValue(1)
-                ->live(onBlur: true)
-                ->hintIcon('heroicon-o-question-mark-circle', tooltip: 'Fator de correção: cobre perdas de limpeza/preparo (ex.: casca, 1,25). Padrão 1.')
-                ->columnSpan(1),
-            Text::make(fn (Get $get) => self::custoLinha($get))
-                ->columnSpan(2),
-            TextInput::make('observacao')
-                ->label('Observação')
-                ->maxLength(255)
-                ->columnSpanFull(),
-        ];
-    }
-
-    /** @return array<string, array<string, string>> */
-    public static function opcoesItem(?Preparacao $atual): array
-    {
-        $rotulo = fn (string $nome, Unidade $unidade, bool $ativo) => "{$nome} ({$unidade->value})".($ativo ? '' : ' — inativo');
-
-        return [
-            'Insumos' => Insumo::query()->orderBy('nome')->get()
-                ->mapWithKeys(fn (Insumo $insumo) => ["insumo:{$insumo->id}" => $rotulo($insumo->nome, $insumo->unidade_base, $insumo->ativo)])
-                ->all(),
-            'Preparações' => Preparacao::query()->orderBy('nome')
-                ->when($atual, fn ($query) => $query->whereKeyNot($atual->id))
-                ->get()
-                ->mapWithKeys(fn (Preparacao $preparacao) => ["preparacao:{$preparacao->id}" => $rotulo($preparacao->nome, $preparacao->rendimento_unidade->base(), $preparacao->ativo)])
-                ->all(),
-        ];
-    }
-
-    /** Separa "insumo:3" em item_type / item_id e aplica o FC padrão. */
-    public static function normalizarComponente(array $data): array
-    {
-        [$data['item_type'], $data['item_id']] = explode(':', $data['item'], 2);
-        unset($data['item']);
-
-        $data['fator_correcao'] = blank($data['fator_correcao'] ?? null) ? '1' : $data['fator_correcao'];
-
-        return $data;
-    }
-
-    /** @param  array<string, mixed>  $estado */
-    public static function componenteDoEstado(array $estado): ?DadosComponente
-    {
-        $tipo = TipoItem::tryFrom(explode(':', (string) ($estado['item'] ?? ''))[0]);
-        $unidade = Unidade::tryFrom((string) ($estado['unidade'] ?? ''));
-
-        if ($tipo === null || $unidade === null || ! is_numeric($estado['quantidade'] ?? null)) {
-            return null;
-        }
-
-        return new DadosComponente(
-            tipo: $tipo,
-            itemId: explode(':', $estado['item'], 2)[1],
-            quantidade: (string) $estado['quantidade'],
-            unidade: $unidade,
-            fatorCorrecao: is_numeric($estado['fator_correcao'] ?? null) ? (string) $estado['fator_correcao'] : '1',
-        );
-    }
-
-    private static function custoLinha(Get $get): ?string
-    {
-        $componente = self::componenteDoEstado([
-            'item' => $get('item'),
-            'quantidade' => $get('quantidade'),
-            'unidade' => $get('unidade'),
-            'fator_correcao' => $get('fator_correcao'),
-        ]);
-
-        if ($componente === null) {
-            return null;
-        }
-
-        $linha = app(CustoFichaService::class)->simularLinha($componente);
-
-        if (is_string($linha)) {
-            return $linha;
-        }
-
-        return Formato::moeda($linha->custoLinha, 4).($linha->incompleto ? ' (sem custo)' : '');
-    }
-
-    /** Estado do formulário inteiro como preparação do domínio (componentes incompletos ficam de fora). */
+    /** Estado do formulário inteiro como preparação do domínio. */
     private static function candidata(Get $get, Livewire $livewire): ?DadosPreparacao
     {
         $unidade = Unidade::tryFrom((string) $get('rendimento_unidade'));
@@ -221,18 +86,12 @@ class PreparacaoForm
             return null;
         }
 
-        $atual = self::preparacaoAtual($livewire);
-
         return new DadosPreparacao(
-            id: $atual?->id ?? 'nova',
+            id: $livewire instanceof EditRecord ? $livewire->getRecord()->getKey() : 'nova',
             nome: (string) ($get('nome') ?: 'Nova preparação'),
             rendimentoQtd: (string) $get('rendimento_qtd'),
             rendimentoUnidade: $unidade,
-            componentes: collect($get('componentes') ?? [])
-                ->map(fn (array $estado) => self::componenteDoEstado($estado))
-                ->filter()
-                ->values()
-                ->all(),
+            componentes: ComponentesFicha::doEstado($get),
         );
     }
 
@@ -281,10 +140,5 @@ class PreparacaoForm
                 $fail($erro);
             }
         };
-    }
-
-    private static function preparacaoAtual(Livewire $livewire): ?Preparacao
-    {
-        return $livewire instanceof EditRecord ? $livewire->getRecord() : null;
     }
 }

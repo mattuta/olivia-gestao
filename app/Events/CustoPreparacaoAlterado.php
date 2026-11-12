@@ -6,7 +6,7 @@ use App\Models\Preparacao;
 use Illuminate\Foundation\Events\Dispatchable;
 
 /**
- * Disparado quando o custo de uma preparação muda. Gancho para recalcular produtos (fase 3).
+ * Disparado quando o custo de uma preparação muda (os produtos são recalculados logo depois, em recalcularFichas).
  */
 class CustoPreparacaoAlterado
 {

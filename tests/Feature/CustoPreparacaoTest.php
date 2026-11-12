@@ -123,7 +123,7 @@ it('não exclui preparação ou insumo usados em ficha', function () {
     $outra->delete();
 
     expect(Preparacao::count())->toBe(1)
-        ->and(loteCafeCoado()->usos()->count())->toBe(0);
+        ->and(loteCafeCoado()->usos()->where('dono_type', 'preparacao')->count())->toBe(0); // segue usado pelo produto
 });
 
 it('recalcula preparações pelo comando', function () {
