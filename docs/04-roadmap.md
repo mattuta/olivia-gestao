@@ -23,11 +23,14 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] `InsumosSeeder` com `docs/dados-iniciais/insumos.csv`, `embalagens.csv` e `compras.csv` (compra do palito pulada enquanto a embalagem estiver pendente)
 - **Pronto quando:** casos 1.x de `05-casos-de-teste.md` passam. ✅
 
-## Fase 2 — Preparações (sub-receitas)
-- componentes (polimórfica), preparacoes
-- `CalculadoraFicha` para preparações (com sub-preparações e detecção de ciclo)
-- Resource com repeater de componentes (select pesquisável de insumo/preparação), rendimento, custo do lote ao vivo
-- **Pronto quando:** casos 2.x passam.
+## Fase 2 — Preparações (sub-receitas) ✅ (concluída em 2026-11-12)
+- [x] componentes (polimórfica, morph map `insumo`/`preparacao`), preparacoes
+- [x] `CalculadoraFicha` para preparações (sub-preparações aninhadas, detecção de ciclo, FC, unidade incompatível, propagação de "custo incompleto" com a lista dos insumos sem custo)
+- [x] `CustoFichaService`: caches da preparação, simulação do formulário sem gravar; listener `RecalcularPreparacoes` (cascata a partir de `CustoInsumoAlterado`) e evento `CustoPreparacaoAlterado` (gancho para produtos na fase 3); `custos:recalcular` inclui preparações
+- [x] Resource com repeater de componentes (select pesquisável agrupado insumo/preparação, unidade compatível, FC, custo da linha ao vivo), rendimento, quadro com custo do lote / custo por unidade e aviso de custo incompleto
+- [x] Preparação/insumo usados em ficha não podem ser excluídos (só desativados); unidade base do insumo fica fixa depois de usada
+- [x] `FichasSeeder` com as preparações de `fichas.json`
+- **Pronto quando:** casos 2.x passam. ✅
 
 ## Fase 3 — Produtos (fichas de venda) e CMV individual
 - produtos, custos_adicionais

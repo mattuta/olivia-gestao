@@ -13,9 +13,9 @@ class EditInsumo extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            // Insumo com compra fica no histórico: desative em vez de excluir
+            // Insumo com compra ou usado em ficha fica no histórico: desative em vez de excluir
             DeleteAction::make()
-                ->hidden(fn () => $this->record->compraItens()->exists()),
+                ->hidden(fn () => $this->record->compraItens()->exists() || $this->record->usadoEmFicha()),
         ];
     }
 }

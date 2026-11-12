@@ -3,15 +3,27 @@
 namespace App\Models;
 
 use App\Domain\Custos\DadosEmbalagem;
+use App\Domain\Custos\DadosInsumoCusto;
 use App\Domain\Custos\Unidade;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use LogicException;
 
 #[Fillable(['nome', 'marca', 'categoria_insumo_id', 'unidade_base', 'densidade', 'ativo', 'observacoes'])]
 class Insumo extends Model
 {
+    protected static function booted(): void
+    {
+        static::deleting(function (Insumo $insumo) {
+            if ($insumo->usadoEmFicha()) {
+                throw new LogicException("O insumo \"{$insumo->nome}\" é usado em fichas e não pode ser excluído; desative-o.");
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -38,6 +50,26 @@ class Insumo extends Model
     public function compraItens(): HasMany
     {
         return $this->hasMany(CompraItem::class);
+    }
+
+    /**
+     * Linhas de fichas que usam este insumo.
+     *
+     * @return MorphMany<Componente, $this>
+     */
+    public function usos(): MorphMany
+    {
+        return $this->morphMany(Componente::class, 'item');
+    }
+
+    public function usadoEmFicha(): bool
+    {
+        return $this->usos()->exists();
+    }
+
+    public function paraDadosCusto(): DadosInsumoCusto
+    {
+        return new DadosInsumoCusto($this->id, $this->nome, $this->unidade_base, $this->custo_unitario_atual);
     }
 
     /** Sem compra registrada: entra nas fichas como R$ 0 com aviso. */

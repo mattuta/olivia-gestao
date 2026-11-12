@@ -5,6 +5,8 @@
 > - `embalagens`: único por (`insumo_id`, `nome`); `conteudo_base` null = pendente; só uma `padrao_compra` por insumo (o model desmarca as outras).
 > - `compra_itens`: snapshot do conteúdo tirado ao criar o item ou trocar a embalagem; o model calcula `quantidade_total_base` e `custo_unitario_base` ao salvar. O formulário converte preço por embalagem → `preco_total`.
 > - "Última compra" = maior `compras.data`, desempate pelo maior `compras.id`; vários itens do mesmo insumo na mesma compra são somados (Σ preço ÷ Σ quantidade base).
+> - **Fase 2:** `preparacoes.custo_unitario_base` é `decimal(20,10)` (exceção à regra das 6 casas): o custo por ml de um lote (0,0032985) precisa de mais casas. Nos cálculos, a linha que usa preparação é `qtd_bruta × custo_lote ÷ rendimento_base`, dividindo por último e arredondando a 6 casas — assim 100 ml de café coado = 0,329850 (caso 3.1). Também há `preparacoes.custo_incompleto` (cache).
+> - `componentes.dono_type`/`item_type` usam os aliases do morph map (`insumo`, `preparacao`; `produto` na fase 3). Sem FK: a exclusão é bloqueada pelo model quando o item está em uso.
 > - `configuracoes` tem padrões em `Configuracao::PADROES` (`politica_custo = ultima_compra`, `taxas_venda_percentual = 0`, `cmv_alvo_padrao = 0.30`).
 
 ## categorias_insumo

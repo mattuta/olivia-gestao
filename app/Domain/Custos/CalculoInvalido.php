@@ -48,4 +48,24 @@ final class CalculoInvalido extends DomainException
     {
         return new self('O preço não pode ser negativo.');
     }
+
+    public static function cicloSubReceitas(string $nome): self
+    {
+        return new self("ciclo de sub-receitas: \"{$nome}\" acaba usando a si mesma.");
+    }
+
+    public static function rendimentoInvalido(string $nome): self
+    {
+        return new self("O rendimento de \"{$nome}\" deve ser maior que zero.");
+    }
+
+    public static function quantidadeComponenteInvalida(): self
+    {
+        return new self('A quantidade do componente deve ser maior que zero.');
+    }
+
+    public static function fatorCorrecaoInvalido(): self
+    {
+        return new self('O fator de correção deve ser maior ou igual a 1.');
+    }
 }

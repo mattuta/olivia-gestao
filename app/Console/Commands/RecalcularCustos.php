@@ -2,20 +2,22 @@
 
 namespace App\Console\Commands;
 
+use App\Services\CustoFichaService;
 use App\Services\CustoInsumoService;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('custos:recalcular')]
-#[Description('Recalcula conteúdo das embalagens e custo vigente de todos os insumos')]
+#[Description('Recalcula embalagens, custo vigente dos insumos e custo das preparações')]
 class RecalcularCustos extends Command
 {
-    public function handle(CustoInsumoService $servico): int
+    public function handle(CustoInsumoService $insumos, CustoFichaService $fichas): int
     {
-        $total = $servico->recalcularTudo();
+        $total = $insumos->recalcularTudo();
+        $fichas->recalcularPreparacoes();
 
-        $this->info("Custos recalculados: {$total} insumo(s).");
+        $this->info("Custos recalculados: {$total} insumo(s) e as preparações que dependem deles.");
 
         return self::SUCCESS;
     }

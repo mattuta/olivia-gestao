@@ -57,8 +57,8 @@ class InsumoForm
                             ->required()
                             ->live()
                             ->helperText('Unidade usada em todos os cálculos de custo (g, ml ou un).')
-                            ->disabled(fn (?Insumo $record) => $record?->embalagens()->exists() ?? false)
-                            ->hint(fn (?Insumo $record) => $record?->embalagens()->exists() ? 'Fixa: o insumo já tem embalagens' : null),
+                            ->disabled(fn (?Insumo $record) => $record !== null && ($record->embalagens()->exists() || $record->usadoEmFicha()))
+                            ->hint(fn (?Insumo $record) => $record !== null && ($record->embalagens()->exists() || $record->usadoEmFicha()) ? 'Fixa: o insumo já tem embalagens ou é usado em fichas' : null),
                         Toggle::make('ativo')
                             ->default(true)
                             ->inline(false),
