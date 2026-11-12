@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Services;
+
+use App\Domain\Custos\CalculadoraCustoInsumo;
+use App\Domain\Custos\CalculadoraEmbalagem;
+use App\Domain\Custos\CalculoInvalido;
+use App\Domain\Custos\CompraRegistrada;
+use App\Domain\Custos\DadosEmbalagem;
+use App\Events\CustoInsumoAlterado;
+use App\Models\CompraItem;
+use App\Models\Configuracao;
+use App\Models\Embalagem;
+use App\Models\Insumo;
+use Brick\Math\RoundingMode;
+
+/**
+ * Ponte entre os models e o domínio de custos: lê do banco, chama as calculadoras e grava os caches.
+ */
+class CustoInsumoService
+{
+    /** Recalcula o conteúdo base (cache) de todas as embalagens do insumo. */
+    public function recalcularEmbalagens(Insumo $insumo): void
+    {
+        $embalagens = $insumo->embalagens()->get();
+        $dados = $embalagens->mapWithKeys(fn (Embalagem $embalagem) => [$embalagem->id => $embalagem->paraDados()])->all();
+
+        foreach ($embalagens as $embalagem) {
+            $conteudo = CalculadoraEmbalagem::conteudoBase($embalagem->id, $dados, $insumo->unidade_base)
+                ?->toScale(3, RoundingMode::HalfUp);
+
+            $embalagem->conteudo_base = $conteudo === null ? null : (string) $conteudo;
+
+            if ($embalagem->isDirty('conteudo_base')) {
+                $embalagem->saveQuietly();
+            }
+        }
+    }
+
+    /**
+     * Valida uma embalagem nova ou editada contra as demais do insumo (ciclo, profundidade, unidade).
+     * Devolve a mensagem de erro, ou null se estiver tudo certo.
+     */
+    public function validarEmbalagem(Insumo $insumo, DadosEmbalagem $candidata): ?string
+    {
+        $dados = $insumo->dadosEmbalagens();
+        $dados[$candidata->id] = $candidata;
+
+        try {
+            foreach (array_keys($dados) as $id) {
+                CalculadoraEmbalagem::conteudoBase($id, $dados, $insumo->unidade_base);
+            }
+        } catch (CalculoInvalido $erro) {
+            return $erro->getMessage();
+        }
+
+        return null;
+    }
+
+    /** Frase de conferência para uma embalagem ainda não salva (prévia do formulário). */
+    public function fraseConferencia(Insumo $insumo, DadosEmbalagem $candidata): ?string
+    {
+        $dados = $insumo->dadosEmbalagens();
+        $dados[$candidata->id] = $candidata;
+
+        try {
+            return CalculadoraEmbalagem::fraseConferencia($candidata->id, $dados, $insumo->unidade_base);
+        } catch (CalculoInvalido) {
+            return null;
+        }
+    }
+
+    /**
+     * Preenche snapshot do conteúdo, quantidade total e custo unitário do item.
+     * O snapshot só é tirado ao criar o item ou trocar a embalagem: editar a embalagem depois não muda compras antigas.
+     */
+    public function prepararItem(CompraItem $item): void
+    {
+        if (! $item->exists || $item->isDirty('embalagem_id') || $item->conteudo_base_snapshot === null) {
+            $embalagem = Embalagem::findOrFail($item->embalagem_id);
+
+            if ($embalagem->insumo_id !== (int) $item->insumo_id) {
+                throw CalculoInvalido::embalagemDeOutroInsumo($embalagem->nome);
+            }
+
+            $item->conteudo_base_snapshot = $embalagem->conteudo_base;
+        }
+
+        $resultado = CalculadoraCustoInsumo::calcularItem($item->qtd_embalagens, $item->conteudo_base_snapshot, $item->preco_total);
+
+        $item->quantidade_total_base = (string) $resultado->quantidadeTotalBase->toScale(3, RoundingMode::HalfUp);
+        $item->preco_total = (string) $resultado->precoTotal;
+        $item->custo_unitario_base = (string) $resultado->custoUnitarioBase;
+    }
+
+    /** Atualiza o custo vigente (cache) do insumo e avisa a cascata se ele mudou. */
+    public function atualizarCustoInsumo(Insumo $insumo): void
+    {
+        $compras = $insumo->compraItens()
+            ->join('compras', 'compras.id', '=', 'compra_itens.compra_id')
+            ->toBase()
+            ->get(['compras.id as compra_id', 'compras.data', 'compra_itens.preco_total', 'compra_itens.quantidade_total_base'])
+            ->map(fn (object $linha) => new CompraRegistrada(
+                compraId: $linha->compra_id,
+                data: substr((string) $linha->data, 0, 10),
+                precoTotal: (string) $linha->preco_total,
+                quantidadeTotalBase: (string) $linha->quantidade_total_base,
+            ));
+
+        $custo = CalculadoraCustoInsumo::custoVigente($compras, Configuracao::politicaCusto());
+
+        $insumo->custo_unitario_atual = $custo->incompleto ? null : (string) $custo->custoUnitarioBase;
+
+        if ($insumo->isDirty('custo_unitario_atual')) {
+            $insumo->saveQuietly();
+            CustoInsumoAlterado::dispatch($insumo);
+        }
+    }
+
+    /** Refaz todos os caches de custo (comando custos:recalcular). */
+    public function recalcularTudo(): int
+    {
+        $insumos = Insumo::all();
+
+        foreach ($insumos as $insumo) {
+            $this->recalcularEmbalagens($insumo);
+            $this->atualizarCustoInsumo($insumo);
+        }
+
+        return $insumos->count();
+    }
+}

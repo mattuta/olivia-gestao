@@ -27,6 +27,14 @@ final class Formato
         return self::numero(BigDecimal::of($fracao)->multipliedBy(100), $casas).'%';
     }
 
+    /** Quantidade sem zeros à direita: 400.000 → "400"; 1500 → "1.500"; 1.5 → "1,5". */
+    public static function quantidade(BigNumber|int|string $valor): string
+    {
+        $valor = BigDecimal::of($valor)->strippedOfTrailingZeros();
+
+        return self::numero($valor, max(0, $valor->getScale()));
+    }
+
     public static function numero(BigNumber|int|string $valor, int $casas = 2): string
     {
         $arredondado = BigDecimal::of($valor)->toScale($casas, RoundingMode::HalfUp);

@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Filament\Resources\Insumos\Pages;
+
+use App\Filament\Resources\Insumos\InsumoResource;
+use Filament\Actions\DeleteAction;
+use Filament\Resources\Pages\EditRecord;
+
+class EditInsumo extends EditRecord
+{
+    protected static string $resource = InsumoResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            // Insumo com compra fica no histórico: desative em vez de excluir
+            DeleteAction::make()
+                ->hidden(fn () => $this->record->compraItens()->exists()),
+        ];
+    }
+}

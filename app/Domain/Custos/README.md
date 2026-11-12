@@ -8,4 +8,6 @@ Regras de custo, unidades e CMV (`docs/02-dominio-e-calculos.md`) vivem aqui, co
 - arredondamento só na exibição (`App\Support\Formato`);
 - toda classe nasce com teste Pest em `tests/Unit/Domain/Custos/`.
 
-Previstas na fase 1: `ConversorUnidade`, `CalculadoraEmbalagem`, `CalculadoraCustoInsumo`, `SugestorEmbalagem`.
+Fase 1: `Unidade`, `ConversorUnidade`, `CalculadoraEmbalagem`, `CalculadoraCustoInsumo`, `SugestorEmbalagem`
+(DTOs `DadosEmbalagem`, `CompraRegistrada`, `ResultadoItemCompra`, `CustoInsumo`, `SugestaoEmbalagem`; erros em `CalculoInvalido`).
+A ponte com o banco fica em `App\Services\CustoInsumoService`.

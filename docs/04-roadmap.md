@@ -11,15 +11,17 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - **Pronto quando:** `php artisan test` roda e o painel abre.
 - Requisito: PHP **≥ 8.4.1** (dependências do Symfony 8.1).
 
-## Fase 1 — Insumos e compras
-- Migrations/models: categorias_insumo, insumos, **embalagens**, fornecedores, compras, compra_itens, configuracoes
-- `ConversorUnidade`, `CalculadoraEmbalagem` (conteúdo base, aninhamento, ciclo), `CalculadoraCustoInsumo` (puros, testados)
-- `SugestorEmbalagem` (lê "CX 400 UN", "PT 50 FL" do nome e sugere)
-- Resources Filament:
-  - Insumos, com relation manager de **Embalagens** (frase de conferência "1 Caixa = 400 Sachês = 400 un") e aviso para embalagem pendente
-  - Compras: repeater de itens com select insumo → select embalagem (padrão pré-selecionada), quantidade, toggle "preço total / preço por embalagem", e prévia "= 800 un a R$ 0,0495/un"
-- Seeder com `docs/dados-iniciais/insumos.csv`, `embalagens.csv` e `compras.csv`
-- **Pronto quando:** casos 1.x de `05-casos-de-teste.md` passam.
+## Fase 1 — Insumos e compras ✅ (concluída em 2026-11-12)
+- [x] Migrations/models: categorias_insumo, insumos, **embalagens**, fornecedores, compras, compra_itens, configuracoes
+- [x] `Unidade`, `ConversorUnidade`, `CalculadoraEmbalagem` (conteúdo base, aninhamento, ciclo, profundidade 3, frase de conferência), `CalculadoraCustoInsumo` (item de compra, preço por embalagem, custo vigente por `ultima_compra`) — puros, testados
+- [x] `SugestorEmbalagem` (lê "CX 400 UN", "PT 50 FL" do nome e sugere; no cadastro de insumo vira checkbox "criar a embalagem sugerida")
+- [x] `CustoInsumoService` liga models ↔ domínio: cache de `conteudo_base`, snapshot do item de compra, `custo_unitario_atual` do insumo; evento `CustoInsumoAlterado` como gancho da cascata (fases 2–3); comando `php artisan custos:recalcular`
+- [x] Resources Filament:
+  - Insumos, com relation manager de **Embalagens** (frase de conferência "1 Caixa = 400 Sachês = 400 un", aviso de pendente, validação de ciclo/unidade pelo domínio, exclusão só se não estiver em uso)
+  - Compras: repeater de itens com select insumo → select embalagem (padrão pré-selecionada, pendentes desabilitadas), quantidade, toggle "preço total / preço por embalagem", prévia "= 800 un a R$ 0,049500/un" e total da compra
+  - Fornecedor e categoria: criados pelo próprio select (sem tela própria)
+- [x] `InsumosSeeder` com `docs/dados-iniciais/insumos.csv`, `embalagens.csv` e `compras.csv` (compra do palito pulada enquanto a embalagem estiver pendente)
+- **Pronto quando:** casos 1.x de `05-casos-de-teste.md` passam. ✅
 
 ## Fase 2 — Preparações (sub-receitas)
 - componentes (polimórfica), preparacoes

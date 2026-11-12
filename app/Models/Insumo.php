@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Models;
+
+use App\Domain\Custos\DadosEmbalagem;
+use App\Domain\Custos\Unidade;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable(['nome', 'marca', 'categoria_insumo_id', 'unidade_base', 'densidade', 'ativo', 'observacoes'])]
+class Insumo extends Model
+{
+    protected function casts(): array
+    {
+        return [
+            'unidade_base' => Unidade::class,
+            'densidade' => 'decimal:4',
+            'custo_unitario_atual' => 'decimal:6',
+            'ativo' => 'boolean',
+        ];
+    }
+
+    /** @return BelongsTo<CategoriaInsumo, $this> */
+    public function categoria(): BelongsTo
+    {
+        return $this->belongsTo(CategoriaInsumo::class, 'categoria_insumo_id');
+    }
+
+    /** @return HasMany<Embalagem, $this> */
+    public function embalagens(): HasMany
+    {
+        return $this->hasMany(Embalagem::class);
+    }
+
+    /** @return HasMany<CompraItem, $this> */
+    public function compraItens(): HasMany
+    {
+        return $this->hasMany(CompraItem::class);
+    }
+
+    /** Sem compra registrada: entra nas fichas como R$ 0 com aviso. */
+    public function custoIncompleto(): bool
+    {
+        return $this->custo_unitario_atual === null;
+    }
+
+    /**
+     * Embalagens do insumo no formato do domínio, indexadas por id.
+     *
+     * @return array<int, DadosEmbalagem>
+     */
+    public function dadosEmbalagens(): array
+    {
+        return $this->embalagens()->get()
+            ->mapWithKeys(fn (Embalagem $embalagem) => [$embalagem->id => $embalagem->paraDados()])
+            ->all();
+    }
+}

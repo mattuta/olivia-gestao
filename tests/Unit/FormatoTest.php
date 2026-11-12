@@ -42,3 +42,13 @@ it('formata números com vírgula decimal', function () {
 it('aceita BigDecimal', function () {
     expect(Formato::moeda(BigDecimal::of('10')))->toBe('R$ 10,00');
 });
+
+it('formata quantidade sem zeros à direita', function (string $valor, string $esperado) {
+    expect(Formato::quantidade($valor))->toBe($esperado);
+})->with([
+    ['400.000', '400'],
+    ['1000.000', '1.000'],
+    ['1.500', '1,5'],
+    ['0.125', '0,125'],
+    ['0', '0'],
+]);

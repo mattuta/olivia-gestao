@@ -1,5 +1,12 @@
 # Modelo de dados (proposta — ajustar no plano da fase 1)
 
+> **Decisões da fase 1 (implementadas):**
+> - `insumos.nome` é único; `insumos.custo_unitario_atual` **null = custo incompleto** (sem compra válida). As fichas tratam null como R$ 0 + aviso.
+> - `embalagens`: único por (`insumo_id`, `nome`); `conteudo_base` null = pendente; só uma `padrao_compra` por insumo (o model desmarca as outras).
+> - `compra_itens`: snapshot do conteúdo tirado ao criar o item ou trocar a embalagem; o model calcula `quantidade_total_base` e `custo_unitario_base` ao salvar. O formulário converte preço por embalagem → `preco_total`.
+> - "Última compra" = maior `compras.data`, desempate pelo maior `compras.id`; vários itens do mesmo insumo na mesma compra são somados (Σ preço ÷ Σ quantidade base).
+> - `configuracoes` tem padrões em `Configuracao::PADROES` (`politica_custo = ultima_compra`, `taxas_venda_percentual = 0`, `cmv_alvo_padrao = 0.30`).
+
 ## categorias_insumo
 - id, nome (Ingrediente, Embalagem, Descartável, Limpeza…)
 
