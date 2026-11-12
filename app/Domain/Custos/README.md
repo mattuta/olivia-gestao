@@ -1,0 +1,11 @@
+# Domínio de custos
+
+Regras de custo, unidades e CMV (`docs/02-dominio-e-calculos.md`) vivem aqui, como **classes puras**:
+
+- recebem dados (escalares, `BigDecimal`, DTOs) e devolvem resultados (DTOs);
+- não usam Eloquent, Filament, facades nem banco: Models e Resources chamam estas classes, nunca o contrário;
+- toda conta usa `Brick\Math\BigDecimal` (escala interna de 6 casas para custos), nunca `float`;
+- arredondamento só na exibição (`App\Support\Formato`);
+- toda classe nasce com teste Pest em `tests/Unit/Domain/Custos/`.
+
+Previstas na fase 1: `ConversorUnidade`, `CalculadoraEmbalagem`, `CalculadoraCustoInsumo`, `SugestorEmbalagem`.

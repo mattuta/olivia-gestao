@@ -3,12 +3,13 @@
 Cada fase termina com: testes passando, `pint` limpo, seeders atualizados e um commit.
 Use o skill `/implementar-fase N` para começar uma fase.
 
-## Fase 0 — Setup
-- Projeto Laravel + Filament + Pest + brick/math + Pint
-- Painel Filament em `/admin`, usuário inicial via seeder (credenciais no `.env`)
-- Locale `pt_BR`, timezone `America/Sao_Paulo`, formatação de moeda R$ (vírgula decimal)
-- Estrutura `app/Domain/Custos/` criada
+## Fase 0 — Setup ✅ (concluída em 2026-11-10)
+- [x] Projeto Laravel 13 + Filament 5 + Pest 4 + brick/math 1.0 + Pint
+- [x] Painel Filament em `/admin`, usuário inicial via `UsuarioAdminSeeder` (`ADMIN_NAME/EMAIL/PASSWORD` no `.env`, lidos por `config/olivia.php`)
+- [x] Locale `pt_BR` (traduções em `lang/pt_BR/`), timezone `America/Sao_Paulo`, formatação R$ via `App\Support\Formato` (BigDecimal, HALF_UP só na exibição) e `Number::useLocale('pt_BR')` para colunas do Filament
+- [x] Estrutura `app/Domain/Custos/` criada (README com as regras)
 - **Pronto quando:** `php artisan test` roda e o painel abre.
+- Requisito: PHP **≥ 8.4.1** (dependências do Symfony 8.1).
 
 ## Fase 1 — Insumos e compras
 - Migrations/models: categorias_insumo, insumos, **embalagens**, fornecedores, compras, compra_itens, configuracoes

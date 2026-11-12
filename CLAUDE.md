@@ -15,7 +15,8 @@ Idioma: interface, nomes de domínio e mensagens em **português do Brasil**. C�
 - `docs/dados-iniciais/` — dados reais da planilha atual (usar nos seeders)
 
 ## Stack
-- PHP 8.3+, **Laravel** (última versão estável), **Filament** (painel admin, última estável) + Livewire
+- PHP 8.4.1+, **Laravel** 13, **Filament** 5 (painel admin) + Livewire
+- Formatação de exibição (R$, %, números pt_BR): `App\Support\Formato`
 - Banco: **SQLite** no desenvolvimento e no início da produção (migrations compatíveis com MySQL)
 - Testes: **Pest**
 - Precisão numérica: **brick/math** (`BigDecimal`) em toda conta de custo. Nunca usar `float` para dinheiro ou custo.
