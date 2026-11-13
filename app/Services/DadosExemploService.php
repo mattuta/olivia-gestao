@@ -7,6 +7,7 @@ use App\Models\ContaFixa;
 use App\Models\Equipamento;
 use App\Models\FechamentoPagamento;
 use App\Models\MeioPagamento;
+use App\Models\RegistroAtividade;
 use Brick\Math\BigDecimal;
 use Database\Seeders\FinanceiroSeeder;
 use Illuminate\Support\Facades\DB;
@@ -112,6 +113,9 @@ class DadosExemploService
             }
         });
 
-        return array_map('count', $encontrados);
+        $removidos = array_map('count', $encontrados);
+        RegistroAtividade::registrar('acao', "Removeu os dados de exemplo: {$removidos['contas']} conta(s), {$removidos['equipamentos']} equipamento(s), {$removidos['meios']} meio(s) de pagamento, {$removidos['configuracoes']} configuração(ões)");
+
+        return $removidos;
     }
 }

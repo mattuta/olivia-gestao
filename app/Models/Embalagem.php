@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Domain\Custos\CalculadoraEmbalagem;
 use App\Domain\Custos\DadosEmbalagem;
 use App\Domain\Custos\Unidade;
+use App\Models\Concerns\RegistraAtividade;
 use App\Services\CustoInsumoService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -17,6 +18,8 @@ use LogicException;
 #[Fillable(['insumo_id', 'nome', 'quantidade_contida', 'unidade_contida', 'embalagem_filha_id', 'padrao_compra', 'ativo'])]
 class Embalagem extends Model
 {
+    use RegistraAtividade;
+
     protected static function booted(): void
     {
         static::saved(function (Embalagem $embalagem) {
@@ -105,5 +108,11 @@ class Embalagem extends Model
             unidadeContida: $this->unidade_contida,
             filhaId: $this->embalagem_filha_id,
         );
+    }
+
+    /** Como aparece no registro de ações. */
+    public function descricaoNoRegistro(): string
+    {
+        return 'Embalagem “'.$this->nome.'” de '.($this->insumo?->nome ?? 'insumo '.$this->insumo_id);
     }
 }

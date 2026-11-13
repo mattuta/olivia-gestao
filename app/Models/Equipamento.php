@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Indices\DadosEquipamento;
+use App\Models\Concerns\RegistraAtividade;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['nome', 'valor_compra', 'data_aquisicao', 'vida_util_meses', 'entra_no_pe', 'observacoes'])]
 class Equipamento extends Model
 {
+    use RegistraAtividade;
+
     protected function casts(): array
     {
         return [

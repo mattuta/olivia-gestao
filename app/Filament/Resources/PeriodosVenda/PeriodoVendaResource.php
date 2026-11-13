@@ -7,6 +7,7 @@ use App\Filament\Resources\PeriodosVenda\Pages\EditPeriodoVenda;
 use App\Filament\Resources\PeriodosVenda\Pages\ListPeriodosVenda;
 use App\Filament\Resources\PeriodosVenda\Schemas\PeriodoVendaForm;
 use App\Filament\Resources\PeriodosVenda\Tables\PeriodosVendaTable;
+use App\Filament\Support\SoDono;
 use App\Models\PeriodoVenda;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -17,6 +18,8 @@ use UnitEnum;
 
 class PeriodoVendaResource extends Resource
 {
+    use SoDono;
+
     protected static ?string $model = PeriodoVenda::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;

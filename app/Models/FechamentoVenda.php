@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraAtividade;
 use App\Services\AcompanhamentoService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['fechamento_diario_id', 'produto_id', 'quantidade'])]
 class FechamentoVenda extends Model
 {
+    use RegistraAtividade;
+
     protected static function booted(): void
     {
         $sincronizar = fn (FechamentoVenda $venda) => app(AcompanhamentoService::class)->sincronizarMix($venda->fechamento->data);
@@ -40,5 +43,11 @@ class FechamentoVenda extends Model
     public function produto(): BelongsTo
     {
         return $this->belongsTo(Produto::class);
+    }
+
+    /** Como aparece no registro de ações. */
+    public function descricaoNoRegistro(): string
+    {
+        return 'Venda do fechamento '.($this->fechamento?->data?->format('d/m/Y') ?? 'nº '.$this->fechamento_diario_id).': '.($this->produto?->nome ?? 'produto '.$this->produto_id);
     }
 }

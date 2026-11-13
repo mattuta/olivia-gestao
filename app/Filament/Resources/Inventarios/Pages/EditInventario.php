@@ -31,7 +31,7 @@ class EditInventario extends EditRecord
                 ->label('Fechar inventário')
                 ->icon(Heroicon::OutlinedLockClosed)
                 ->color('success')
-                ->visible(fn () => ! $this->record->fechado())
+                ->visible(fn () => ! $this->record->fechado() && auth()->user()->ehDono())
                 ->requiresConfirmation()
                 ->modalDescription('Salva a contagem, grava o custo de cada insumo nesta data e passa a valer no saldo e no CMV real. Para corrigir depois, é preciso reabrir.')
                 ->action(function () {
@@ -52,7 +52,7 @@ class EditInventario extends EditRecord
                 ->label('Reabrir')
                 ->icon(Heroicon::OutlinedLockOpen)
                 ->color('warning')
-                ->visible(fn () => $this->record->fechado())
+                ->visible(fn () => $this->record->fechado() && auth()->user()->ehDono())
                 ->requiresConfirmation()
                 ->modalDescription('O inventário sai do saldo e do CMV real até ser fechado de novo; o custo gravado é descartado e recalculado ao fechar.')
                 ->action(function () {
@@ -61,7 +61,7 @@ class EditInventario extends EditRecord
                     $this->redirect(InventarioResource::getUrl('edit', ['record' => $this->record]));
                 }),
             DeleteAction::make()
-                ->visible(fn () => ! $this->record->fechado()),
+                ->visible(fn () => ! $this->record->fechado() && auth()->user()->ehDono()),
         ];
     }
 

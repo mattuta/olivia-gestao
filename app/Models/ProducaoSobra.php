@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Domain\Indices\DadosSobra;
 use App\Domain\Indices\DestinoSobra;
+use App\Models\Concerns\RegistraAtividade;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['fechamento_diario_id', 'produto_id', 'produzido', 'sobra', 'destino', 'custo_unitario'])]
 class ProducaoSobra extends Model
 {
+    use RegistraAtividade;
+
     protected static function booted(): void
     {
         static::saving(function (ProducaoSobra $sobra) {
@@ -44,5 +47,11 @@ class ProducaoSobra extends Model
     public function paraDados(): DadosSobra
     {
         return new DadosSobra($this->produto->nome, (string) $this->sobra, (string) $this->custo_unitario, $this->destino);
+    }
+
+    /** Como aparece no registro de ações. */
+    public function descricaoNoRegistro(): string
+    {
+        return 'Produção/sobra do fechamento '.(FechamentoDiario::find($this->fechamento_diario_id)?->data?->format('d/m/Y') ?? 'nº '.$this->fechamento_diario_id).': '.($this->produto?->nome ?? 'produto '.$this->produto_id);
     }
 }

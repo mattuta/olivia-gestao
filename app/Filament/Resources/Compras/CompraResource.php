@@ -7,6 +7,7 @@ use App\Filament\Resources\Compras\Pages\EditCompra;
 use App\Filament\Resources\Compras\Pages\ListCompras;
 use App\Filament\Resources\Compras\Schemas\CompraForm;
 use App\Filament\Resources\Compras\Tables\ComprasTable;
+use App\Filament\Support\ExclusaoSoDono;
 use App\Models\Compra;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -16,6 +17,8 @@ use Filament\Tables\Table;
 
 class CompraResource extends Resource
 {
+    use ExclusaoSoDono;
+
     protected static ?string $model = Compra::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingCart;

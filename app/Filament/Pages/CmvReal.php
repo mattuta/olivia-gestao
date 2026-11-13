@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Estoque\StatusInventario;
+use App\Filament\Support\SoDono;
 use App\Models\Inventario;
 use App\Services\EstoqueService;
 use BackedEnum;
@@ -17,6 +18,8 @@ use UnitEnum;
  */
 class CmvReal extends Page
 {
+    use SoDono;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedScale;
 
     protected static string|UnitEnum|null $navigationGroup = 'Estoque';

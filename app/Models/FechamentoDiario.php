@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Indices\DadosFechamento;
+use App\Models\Concerns\RegistraAtividade;
 use App\Services\AcompanhamentoService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['data', 'faturamento_total', 'num_vendas', 'horas_abertas', 'observacoes'])]
 class FechamentoDiario extends Model
 {
+    use RegistraAtividade;
+
     protected static function booted(): void
     {
         // Mudou a data: refaz o mix do mês antigo e do novo

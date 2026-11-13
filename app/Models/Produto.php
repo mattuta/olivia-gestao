@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Domain\Custos\DadosProduto;
 use App\Domain\Custos\StatusCmv;
+use App\Models\Concerns\RegistraAtividade;
 use App\Services\CustoFichaService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -17,6 +18,8 @@ use LogicException;
 #[Fillable(['nome', 'categoria', 'porcao_descricao', 'rendimento', 'preco_venda', 'cmv_alvo', 'modo_preparo', 'foto', 'ativo', 'producao_antecipada'])]
 class Produto extends Model
 {
+    use RegistraAtividade;
+
     protected static function booted(): void
     {
         static::saved(function (Produto $produto) {

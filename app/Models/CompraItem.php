@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraAtividade;
 use App\Services\CustoInsumoService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['compra_id', 'insumo_id', 'embalagem_id', 'qtd_embalagens', 'preco_total'])]
 class CompraItem extends Model
 {
+    use RegistraAtividade;
+
     protected static function booted(): void
     {
         static::saving(fn (CompraItem $item) => app(CustoInsumoService::class)->prepararItem($item));
@@ -58,5 +61,11 @@ class CompraItem extends Model
     public function embalagem(): BelongsTo
     {
         return $this->belongsTo(Embalagem::class);
+    }
+
+    /** Como aparece no registro de ações. */
+    public function descricaoNoRegistro(): string
+    {
+        return 'Item da compra nº '.$this->compra_id.': '.($this->insumo?->nome ?? 'insumo '.$this->insumo_id);
     }
 }

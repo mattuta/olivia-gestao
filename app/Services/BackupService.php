@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\RegistroAtividade;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
@@ -42,6 +44,12 @@ class BackupService
 
         foreach (array_slice($this->listar(), self::MANTER) as $antigo) {
             File::delete($this->caminho($antigo['nome']));
+        }
+
+        // O registro nunca impede o backup (ex.: backup antes da migration que cria o registro)
+        try {
+            RegistroAtividade::registrar('acao', 'Backup do banco feito: '.basename($caminho));
+        } catch (QueryException) {
         }
 
         return $caminho;

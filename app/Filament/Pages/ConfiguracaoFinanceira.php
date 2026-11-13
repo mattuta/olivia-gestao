@@ -6,6 +6,7 @@ use App\Domain\Custos\PoliticaCusto;
 use App\Domain\Indices\Calendario;
 use App\Filament\Resources\MeiosPagamento\MeioPagamentoResource;
 use App\Filament\Support\CampoPercentual;
+use App\Filament\Support\SoDono;
 use App\Models\Configuracao;
 use App\Models\PeriodoVenda;
 use App\Services\AcompanhamentoService;
@@ -36,6 +37,8 @@ use UnitEnum;
  */
 class ConfiguracaoFinanceira extends Page
 {
+    use SoDono;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
     protected static string|UnitEnum|null $navigationGroup = 'Financeiro';

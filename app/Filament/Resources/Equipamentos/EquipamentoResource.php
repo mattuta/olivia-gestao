@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Equipamentos;
 
 use App\Domain\Indices\CalculadoraIndices;
 use App\Filament\Resources\Equipamentos\Pages\ManageEquipamentos;
+use App\Filament\Support\SoDono;
 use App\Models\Equipamento;
 use App\Support\Formato;
 use BackedEnum;
@@ -27,6 +28,8 @@ use UnitEnum;
 
 class EquipamentoResource extends Resource
 {
+    use SoDono;
+
     protected static ?string $model = Equipamento::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedWrenchScrewdriver;

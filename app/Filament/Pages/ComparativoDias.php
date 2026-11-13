@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\SoDono;
 use App\Services\CardapioService;
 use BackedEnum;
 use Filament\Pages\Page;
@@ -14,6 +15,8 @@ use UnitEnum;
  */
 class ComparativoDias extends Page
 {
+    use SoDono;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
     protected static string|UnitEnum|null $navigationGroup = 'Metas';

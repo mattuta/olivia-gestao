@@ -7,6 +7,7 @@ use App\Filament\Resources\Preparacoes\Pages\EditPreparacao;
 use App\Filament\Resources\Preparacoes\Pages\ListPreparacoes;
 use App\Filament\Resources\Preparacoes\Schemas\PreparacaoForm;
 use App\Filament\Resources\Preparacoes\Tables\PreparacoesTable;
+use App\Filament\Support\SoDono;
 use App\Models\Preparacao;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -16,6 +17,8 @@ use Filament\Tables\Table;
 
 class PreparacaoResource extends Resource
 {
+    use SoDono;
+
     protected static ?string $model = Preparacao::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBeaker;

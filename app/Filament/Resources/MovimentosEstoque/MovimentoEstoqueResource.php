@@ -5,6 +5,7 @@ namespace App\Filament\Resources\MovimentosEstoque;
 use App\Domain\Estoque\MotivoMovimento;
 use App\Domain\Estoque\TipoEvento;
 use App\Filament\Resources\MovimentosEstoque\Pages\ManageMovimentosEstoque;
+use App\Filament\Support\ExclusaoSoDono;
 use App\Models\Insumo;
 use App\Models\MovimentoEstoque;
 use App\Support\Formato;
@@ -30,6 +31,8 @@ use UnitEnum;
  */
 class MovimentoEstoqueResource extends Resource
 {
+    use ExclusaoSoDono;
+
     protected static ?string $model = MovimentoEstoque::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;

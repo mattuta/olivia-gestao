@@ -9,6 +9,7 @@ use App\Domain\Custos\CalculoInvalido;
 use App\Models\CardapioItem;
 use App\Models\CardapioSecao;
 use App\Models\Produto;
+use App\Models\RegistroAtividade;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Support\Facades\DB;
@@ -87,7 +88,8 @@ class PlanejamentoCardapioService
     /** Grava o rascunho inteiro (substitui o anterior). Valida antes: produto repetido não é salvo. */
     public function salvar(array $secoes): void
     {
-        $this->calcular($secoes);
+        $resultado = $this->calcular($secoes);
+        RegistroAtividade::registrar('acao', 'Salvou o rascunho do cardápio: '.count($resultado->secoes).' seção(ões), '.count($resultado->linhas()).' produto(s)');
 
         DB::transaction(function () use ($secoes) {
             CardapioSecao::query()->delete();
@@ -147,6 +149,8 @@ class PlanejamentoCardapioService
             Produto::query()->whereKey(array_keys($resultado->saem))->get()
                 ->each(fn (Produto $produto) => $produto->update(['ativo' => false]));
         });
+
+        RegistroAtividade::registrar('acao', "Aplicou o cardápio planejado: {$contagem['precos']} preço(s) alterado(s), {$contagem['ativados']} produto(s) ativado(s), {$contagem['desativados']} desativado(s)");
 
         return $contagem;
     }

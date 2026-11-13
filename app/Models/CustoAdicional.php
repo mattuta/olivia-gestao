@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Custos\DadosCustoAdicional;
+use App\Models\Concerns\RegistraAtividade;
 use App\Services\CustoFichaService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['produto_id', 'descricao', 'valor', 'entra_no_cmv'])]
 class CustoAdicional extends Model
 {
+    use RegistraAtividade;
+
     protected static function booted(): void
     {
         static::saved(fn () => app(CustoFichaService::class)->recalcularProdutos());
@@ -36,5 +39,11 @@ class CustoAdicional extends Model
     public function paraDados(): DadosCustoAdicional
     {
         return new DadosCustoAdicional($this->descricao, $this->valor, $this->entra_no_cmv ?? true);
+    }
+
+    /** Como aparece no registro de ações. */
+    public function descricaoNoRegistro(): string
+    {
+        return 'Custo adicional “'.$this->descricao.'” de '.($this->produto?->nome ?? 'produto '.$this->produto_id);
     }
 }

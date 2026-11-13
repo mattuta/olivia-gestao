@@ -17,6 +17,12 @@ class RealizadoMetaChart extends ChartWidget
 
     protected static ?int $sort = 3;
 
+    /** Totais do mês: só o dono. */
+    public static function canView(): bool
+    {
+        return auth()->user()?->ehDono() ?? false;
+    }
+
     protected int|string|array $columnSpan = ['default' => 1, 'lg' => 2];
 
     protected ?string $maxHeight = '280px';

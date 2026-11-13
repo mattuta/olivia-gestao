@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\SoDono;
 use App\Services\IndicesService;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -15,6 +16,8 @@ use UnitEnum;
  */
 class ProjecaoAnual extends Page
 {
+    use SoDono;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTableCells;
 
     protected static string|UnitEnum|null $navigationGroup = 'Metas';

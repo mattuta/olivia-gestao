@@ -4,6 +4,7 @@ namespace App\Filament\Resources\CalendarioExcecoes;
 
 use App\Domain\Indices\Calendario;
 use App\Filament\Resources\CalendarioExcecoes\Pages\ManageCalendarioExcecoes;
+use App\Filament\Support\SoDono;
 use App\Models\CalendarioExcecao;
 use BackedEnum;
 use Closure;
@@ -22,6 +23,8 @@ use UnitEnum;
 
 class CalendarioExcecaoResource extends Resource
 {
+    use SoDono;
+
     protected static ?string $model = CalendarioExcecao::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendar;

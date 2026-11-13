@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraAtividade;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['nome', 'data_inicio', 'data_fim', 'observacoes', 'automatico'])]
 class PeriodoVenda extends Model
 {
+    use RegistraAtividade;
+
     protected function casts(): array
     {
         return [

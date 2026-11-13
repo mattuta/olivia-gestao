@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Custos\CalculoInvalido;
+use App\Filament\Support\SoDono;
 use App\Models\Produto;
 use App\Services\PlanejamentoCardapioService;
 use App\Support\Formato;
@@ -25,6 +26,8 @@ use LogicException;
  */
 class PlanejarCardapio extends Page
 {
+    use SoDono;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQueueList;
 
     protected static ?string $navigationLabel = 'Planejar cardápio';

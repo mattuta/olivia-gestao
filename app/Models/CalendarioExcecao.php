@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraAtividade;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['data', 'aberto', 'motivo'])]
 class CalendarioExcecao extends Model
 {
+    use RegistraAtividade;
+
     protected function casts(): array
     {
         return [

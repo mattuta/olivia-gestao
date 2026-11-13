@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Estoque\StatusInventario;
+use App\Models\Concerns\RegistraAtividade;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +15,8 @@ use LogicException;
 #[Fillable(['data', 'observacoes'])]
 class Inventario extends Model
 {
+    use RegistraAtividade;
+
     protected $attributes = [
         'status' => 'aberto',
     ];

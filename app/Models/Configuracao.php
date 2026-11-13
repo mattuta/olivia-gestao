@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Custos\PoliticaCusto;
+use App\Models\Concerns\RegistraAtividade;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['chave', 'valor'])]
 class Configuracao extends Model
 {
+    use RegistraAtividade;
+
     public const POLITICA_CUSTO = 'politica_custo';
 
     public const TAXAS_VENDA_PERCENTUAL = 'taxas_venda_percentual';

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\PagamentosContas;
 
 use App\Filament\Resources\PagamentosContas\Pages\ManagePagamentosContas;
+use App\Filament\Support\SoDono;
 use App\Models\PagamentoConta;
 use App\Support\Formato;
 use BackedEnum;
@@ -25,6 +26,8 @@ use UnitEnum;
  */
 class PagamentoContaResource extends Resource
 {
+    use SoDono;
+
     protected static ?string $model = PagamentoConta::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedReceiptPercent;

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\SoDono;
 use App\Services\BackupService;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -17,6 +18,8 @@ use UnitEnum;
  */
 class Backups extends Page
 {
+    use SoDono;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
     protected static string|UnitEnum|null $navigationGroup = 'Sistema';

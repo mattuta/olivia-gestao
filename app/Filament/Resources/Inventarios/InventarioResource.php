@@ -7,6 +7,7 @@ use App\Filament\Resources\Inventarios\Pages\EditInventario;
 use App\Filament\Resources\Inventarios\Pages\ListInventarios;
 use App\Filament\Resources\Inventarios\Schemas\InventarioForm;
 use App\Filament\Resources\Inventarios\Tables\InventariosTable;
+use App\Filament\Support\ExclusaoSoDono;
 use App\Models\Inventario;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -17,6 +18,8 @@ use UnitEnum;
 
 class InventarioResource extends Resource
 {
+    use ExclusaoSoDono;
+
     protected static ?string $model = Inventario::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;

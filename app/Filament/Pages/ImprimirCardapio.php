@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Custos\CalculoInvalido;
+use App\Filament\Support\SoDono;
 use App\Services\PlanejamentoCardapioService;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
@@ -13,6 +14,8 @@ use Filament\Support\Icons\Heroicon;
  */
 class ImprimirCardapio extends Page
 {
+    use SoDono;
+
     protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $title = 'Cardápio planejado';

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Domain\Custos\DadosEmbalagem;
 use App\Domain\Custos\DadosInsumoCusto;
 use App\Domain\Custos\Unidade;
+use App\Models\Concerns\RegistraAtividade;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,8 @@ use LogicException;
 #[Fillable(['nome', 'marca', 'categoria_insumo_id', 'unidade_base', 'densidade', 'ativo', 'observacoes'])]
 class Insumo extends Model
 {
+    use RegistraAtividade;
+
     protected static function booted(): void
     {
         static::deleting(function (Insumo $insumo) {

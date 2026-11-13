@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Cardapio\ClassificacaoCardapio;
+use App\Filament\Support\SoDono;
 use App\Models\PeriodoVenda;
 use App\Services\CardapioService;
 use BackedEnum;
@@ -16,6 +17,8 @@ use UnitEnum;
  */
 class EngenhariaCardapio extends Page
 {
+    use SoDono;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
     protected static string|UnitEnum|null $navigationGroup = 'CMV geral';

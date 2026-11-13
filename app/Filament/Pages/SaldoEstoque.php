@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\SoDono;
 use App\Models\Configuracao;
 use App\Models\Insumo;
 use App\Services\EstoqueService;
@@ -17,6 +18,8 @@ use UnitEnum;
  */
 class SaldoEstoque extends Page
 {
+    use SoDono;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
     protected static string|UnitEnum|null $navigationGroup = 'Estoque';

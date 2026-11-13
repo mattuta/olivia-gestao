@@ -8,6 +8,7 @@ use App\Filament\Resources\Produtos\Pages\ImprimirProduto;
 use App\Filament\Resources\Produtos\Pages\ListProdutos;
 use App\Filament\Resources\Produtos\Schemas\ProdutoForm;
 use App\Filament\Resources\Produtos\Tables\ProdutosTable;
+use App\Filament\Support\SoDono;
 use App\Models\Produto;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -17,6 +18,8 @@ use Filament\Tables\Table;
 
 class ProdutoResource extends Resource
 {
+    use SoDono;
+
     protected static ?string $model = Produto::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;

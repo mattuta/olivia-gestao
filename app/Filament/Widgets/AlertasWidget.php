@@ -29,6 +29,12 @@ class AlertasWidget extends Widget
 
     protected static ?int $sort = 4;
 
+    /** Custos, contas e configuração: só o dono. */
+    public static function canView(): bool
+    {
+        return auth()->user()?->ehDono() ?? false;
+    }
+
     protected function getViewData(): array
     {
         $mes = app(AcompanhamentoService::class)->hoje()['mes'];

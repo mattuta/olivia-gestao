@@ -15,6 +15,12 @@ class MesWidget extends StatsOverviewWidget
 {
     protected static ?int $sort = 2;
 
+    /** Totais do mês: só o dono. */
+    public static function canView(): bool
+    {
+        return auth()->user()?->ehDono() ?? false;
+    }
+
     protected function getHeading(): ?string
     {
         return Formato::mes(today()).' até agora';

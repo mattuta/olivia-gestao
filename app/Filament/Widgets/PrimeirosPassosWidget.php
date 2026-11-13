@@ -29,7 +29,7 @@ class PrimeirosPassosWidget extends Widget implements HasActions, HasSchemas
 
     public static function canView(): bool
     {
-        return ! app(PrimeirosPassosService::class)->concluido();
+        return (auth()->user()?->ehDono() ?? false) && ! app(PrimeirosPassosService::class)->concluido();
     }
 
     public function removerExemploAction(): Action

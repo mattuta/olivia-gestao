@@ -8,6 +8,7 @@ use App\Filament\Resources\Insumos\Pages\ListInsumos;
 use App\Filament\Resources\Insumos\RelationManagers\EmbalagensRelationManager;
 use App\Filament\Resources\Insumos\Schemas\InsumoForm;
 use App\Filament\Resources\Insumos\Tables\InsumosTable;
+use App\Filament\Support\SoDono;
 use App\Models\Insumo;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -17,6 +18,8 @@ use Filament\Tables\Table;
 
 class InsumoResource extends Resource
 {
+    use SoDono;
+
     protected static ?string $model = Insumo::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;

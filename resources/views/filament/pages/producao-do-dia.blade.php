@@ -22,7 +22,7 @@
     <x-filament::section>
         @if ($sugestoes === [])
             Nenhum produto marcado como "Produzido antes de abrir". Marque na ficha do produto (ex.: pão de queijo, bolo).
-            <a href="{{ ProdutoResource::getUrl('index') }}" style="text-decoration: underline;">Ir para produtos</a>
+            @if (auth()->user()->ehDono())<a href="{{ ProdutoResource::getUrl('index') }}" style="text-decoration: underline;">Ir para produtos</a>@endif
         @else
             <div class="olv-rolagem">
                 <table class="olv-tabela">

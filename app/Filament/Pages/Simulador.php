@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\SoDono;
 use App\Models\Insumo;
 use App\Models\PeriodoVenda;
 use App\Services\CmvGeralService;
@@ -19,6 +20,8 @@ use UnitEnum;
  */
 class Simulador extends Page
 {
+    use SoDono;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBeaker;
 
     protected static string|UnitEnum|null $navigationGroup = 'CMV geral';

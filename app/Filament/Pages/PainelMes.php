@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Domain\Indices\CalculadoraIndices;
 use App\Domain\Indices\Calendario;
+use App\Filament\Support\SoDono;
 use App\Models\Configuracao;
 use App\Services\IndicesService;
 use App\Support\Formato;
@@ -21,6 +22,8 @@ use UnitEnum;
  */
 class PainelMes extends Page
 {
+    use SoDono;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPresentationChartLine;
 
     protected static string|UnitEnum|null $navigationGroup = 'Metas';

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Domain\Indices\DadosContaFixa;
 use App\Domain\Indices\DadosVencimentoConta;
 use App\Domain\Indices\Recorrencia;
+use App\Models\Concerns\RegistraAtividade;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,8 @@ use LogicException;
 #[Fillable(['nome', 'categoria', 'valor', 'recorrencia', 'vigencia_inicio', 'vigencia_fim', 'ativo', 'observacoes', 'dia_vencimento', 'mes_vencimento', 'dia_desconto', 'valor_com_desconto'])]
 class ContaFixa extends Model
 {
+    use RegistraAtividade;
+
     public const CATEGORIAS = ['Ocupação', 'Impostos', 'Utilidades', 'Pessoas', 'Serviços', 'Marketing', 'Manutenção', 'Outros'];
 
     protected function casts(): array

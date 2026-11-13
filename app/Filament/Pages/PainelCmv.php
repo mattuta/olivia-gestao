@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Domain\Custos\LinhaMix;
 use App\Domain\Custos\ResultadoCmvGeral;
+use App\Filament\Support\SoDono;
 use App\Models\PeriodoVenda;
 use App\Services\CmvGeralService;
 use BackedEnum;
@@ -18,6 +19,8 @@ use UnitEnum;
  */
 class PainelCmv extends Page
 {
+    use SoDono;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
     protected static string|UnitEnum|null $navigationGroup = 'CMV geral';

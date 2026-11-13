@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\SoDono;
 use App\Services\AcompanhamentoService;
 use App\Support\Formato;
 use BackedEnum;
@@ -16,6 +17,8 @@ use UnitEnum;
  */
 class Acompanhamento extends Page
 {
+    use SoDono;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
     protected static string|UnitEnum|null $navigationGroup = 'Dia a dia';

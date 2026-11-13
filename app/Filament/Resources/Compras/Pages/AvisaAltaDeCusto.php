@@ -12,6 +12,11 @@ trait AvisaAltaDeCusto
 {
     protected function avisarAltas(): void
     {
+        // O aviso fala de CMV dos produtos: só para o dono
+        if (! auth()->user()?->ehDono()) {
+            return;
+        }
+
         foreach (app(HistoricoCustoService::class)->altasDaCompra($this->record) as $alta) {
             Notification::make()
                 ->warning()

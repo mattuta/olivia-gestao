@@ -36,6 +36,8 @@ class FechamentoDiarioForm
                     ->schema([
                         DatePicker::make('data')
                             ->default(fn () => today())
+                            ->minDate(fn () => auth()->user()?->ehDono() ? null : today()->subDay())
+                            ->helperText(fn () => auth()->user()?->ehDono() ? null : 'Você pode lançar hoje ou ontem.')
                             ->required()
                             ->live()
                             ->rules([fn (?FechamentoDiario $record) => function (string $atributo, mixed $valor, Closure $falha) use ($record) {

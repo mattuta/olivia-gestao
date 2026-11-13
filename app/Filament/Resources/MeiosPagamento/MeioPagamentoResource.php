@@ -5,6 +5,7 @@ namespace App\Filament\Resources\MeiosPagamento;
 use App\Domain\Indices\CalculadoraIndices;
 use App\Filament\Resources\MeiosPagamento\Pages\ManageMeiosPagamento;
 use App\Filament\Support\CampoPercentual;
+use App\Filament\Support\SoDono;
 use App\Models\MeioPagamento;
 use App\Support\Formato;
 use BackedEnum;
@@ -22,6 +23,8 @@ use UnitEnum;
 
 class MeioPagamentoResource extends Resource
 {
+    use SoDono;
+
     protected static ?string $model = MeioPagamento::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCreditCard;

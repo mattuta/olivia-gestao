@@ -29,6 +29,7 @@ class InventariosTable
                     ->label('Insumos contados')
                     ->state(fn (Inventario $record) => $record->itens()->distinct()->count('insumo_id')),
                 TextColumn::make('valor')
+                    ->visible(fn () => auth()->user()?->ehDono())
                     ->label('Valor do estoque')
                     ->state(fn (Inventario $record) => $record->fechado()
                         ? Formato::moeda(BigDecimal::sum('0', ...array_column(app(EstoqueService::class)->totaisInventario($record), 'valor')))

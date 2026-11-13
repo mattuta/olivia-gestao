@@ -115,11 +115,15 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] **Sistema → Usuários** (todos com acesso completo) e página de Perfil para trocar a própria senha
 - [x] Uso local: `iniciar-olivia.bat` (backup, migrations, agendador e servidor na rede local para o celular) e `docs/07-uso-local.md`
 
+## Fase 13 — Perfis, colaborador e registro de ações ✅ (concluída em 2026-11-13)
+- [x] Perfis **dono** (tudo) e **colaborador** (dia a dia, sem custo, CMV, margem nem financeiro): menu e endereço direto bloqueados (`SoDono`)
+- [x] Colaborador: Início só com "Hoje"; fechamento só de hoje e ontem (os antigos nem aparecem); compras; contagem de inventário (não fecha nem reabre); entradas/saídas avulsas; produção do dia; **Receitas** (fichas sem custo, com modo de preparo). Excluir é só do dono
+- [x] Usuários com perfil e **ativo** (desativado não entra; o histórico fica); sempre sobra um dono ativo; quem já tem registro não é excluído, só desativado
+- [x] **Registro de ações** (`registros_atividade`, trait `RegistraAtividade` em 24 models, sem pacote): quem, quando, o quê, campos alterados (sem senha e sem caches de custo); entrada, saída e login que falhou; backup, limpeza do exemplo, rascunho e aplicação do cardápio. Só leitura, guardado para sempre; tela com filtros e "Histórico" de cada registro
 ## Fase final — Manual de uso
 - Manual do sistema para o dia a dia da cafeteria (a fazer no fim do projeto)
 
 ## Ideias depois
 - Publicar num servidor online (guia em `docs/07-uso-local.md`)
-- Permissões por perfil (dono × equipe só no dia a dia)
 - Planejamento: itens só como ideia (sem ficha) e mix estimado por dia com CMV geral e margem projetados
 - Cardápio público gerado das fichas ativas (não por enquanto)

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Domain\Custos\DadosPreparacao;
 use App\Domain\Custos\Unidade;
+use App\Models\Concerns\RegistraAtividade;
 use App\Services\CustoFichaService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -15,6 +16,8 @@ use LogicException;
 #[Fillable(['nome', 'descricao', 'modo_preparo', 'rendimento_qtd', 'rendimento_unidade', 'ativo'])]
 class Preparacao extends Model
 {
+    use RegistraAtividade;
+
     protected static function booted(): void
     {
         static::saved(function (Preparacao $preparacao) {

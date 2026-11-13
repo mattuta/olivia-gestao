@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Domain\Estoque\MotivoMovimento;
 use App\Domain\Estoque\TipoEvento;
+use App\Models\Concerns\RegistraAtividade;
 use App\Services\CustoInsumoService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -18,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['insumo_id', 'data', 'tipo', 'quantidade', 'motivo', 'observacoes'])]
 class MovimentoEstoque extends Model
 {
+    use RegistraAtividade;
+
     protected static function booted(): void
     {
         // Na média ponderada, o saldo pesa no custo médio da próxima compra
@@ -47,5 +50,11 @@ class MovimentoEstoque extends Model
     public function insumo(): BelongsTo
     {
         return $this->belongsTo(Insumo::class);
+    }
+
+    /** Como aparece no registro de ações. */
+    public function descricaoNoRegistro(): string
+    {
+        return 'Entrada/saída avulsa de '.($this->insumo?->nome ?? 'insumo '.$this->insumo_id).' em '.$this->data?->format('d/m/Y');
     }
 }

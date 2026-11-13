@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraAtividade;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['fechamento_diario_id', 'meio_pagamento_id', 'valor'])]
 class FechamentoPagamento extends Model
 {
+    use RegistraAtividade;
+
     protected function casts(): array
     {
         return [
@@ -22,5 +25,11 @@ class FechamentoPagamento extends Model
     public function meioPagamento(): BelongsTo
     {
         return $this->belongsTo(MeioPagamento::class);
+    }
+
+    /** Como aparece no registro de ações. */
+    public function descricaoNoRegistro(): string
+    {
+        return 'Pagamento do fechamento '.(FechamentoDiario::find($this->fechamento_diario_id)?->data?->format('d/m/Y') ?? 'nº '.$this->fechamento_diario_id).': '.(MeioPagamento::find($this->meio_pagamento_id)?->nome ?? 'meio '.$this->meio_pagamento_id);
     }
 }

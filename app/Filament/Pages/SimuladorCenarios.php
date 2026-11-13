@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Domain\Indices\Calendario;
 use App\Domain\Indices\Cenario;
+use App\Filament\Support\SoDono;
 use App\Services\IndicesService;
 use BackedEnum;
 use Brick\Math\BigDecimal;
@@ -19,6 +20,8 @@ use UnitEnum;
  */
 class SimuladorCenarios extends Page
 {
+    use SoDono;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedScale;
 
     protected static string|UnitEnum|null $navigationGroup = 'Metas';

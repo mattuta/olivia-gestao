@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraAtividade;
 use App\Services\CustoInsumoService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['data', 'fornecedor_id', 'observacoes'])]
 class Compra extends Model
 {
+    use RegistraAtividade;
+
     protected static function booted(): void
     {
         // A data define qual é a "última compra" de cada insumo

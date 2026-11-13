@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ContasFixas;
 
 use App\Domain\Indices\Recorrencia;
 use App\Filament\Resources\ContasFixas\Pages\ManageContasFixas;
+use App\Filament\Support\SoDono;
 use App\Models\ContaFixa;
 use App\Services\ContasPagarService;
 use App\Support\Formato;
@@ -30,6 +31,8 @@ use UnitEnum;
 
 class ContaFixaResource extends Resource
 {
+    use SoDono;
+
     protected static ?string $model = ContaFixa::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
