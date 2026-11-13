@@ -12,11 +12,12 @@ use App\Models\Configuracao;
 use App\Models\Insumo;
 use App\Models\Produto;
 use App\Services\AcompanhamentoService;
+use App\Services\HistoricoCustoService;
 use Carbon\CarbonImmutable;
 use Filament\Widgets\Widget;
 
 /**
- * O que precisa de atenção: dias sem fechamento, CMV acima do alvo, custo incompleto, configuração pendente.
+ * O que precisa de atenção: dias sem fechamento, CMV acima do alvo, insumo mais caro, custo incompleto, configuração pendente.
  */
 class AlertasWidget extends Widget
 {
@@ -44,6 +45,10 @@ class AlertasWidget extends Widget
 
         if ($acima = Produto::query()->where('ativo', true)->where('status_cmv', StatusCmv::AcimaDoAlvo)->count()) {
             $alertas[] = ["{$acima} produto(s) com CMV acima do alvo.", ProdutoResource::getUrl('index', ['filters' => ['status_cmv' => ['value' => StatusCmv::AcimaDoAlvo->value]]])];
+        }
+
+        foreach (app(HistoricoCustoService::class)->altasRecentes() as $alta) {
+            $alertas[] = [HistoricoCustoService::mensagem($alta), InsumoResource::getUrl('edit', ['record' => $alta['insumo']])];
         }
 
         if ($incompletos = Insumo::query()->where('ativo', true)->whereNull('custo_unitario_atual')->count()) {

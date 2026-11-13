@@ -111,3 +111,13 @@ Café: Pacote 500 g. Compra A = 3 Pacotes por R$ 65,97 (1500 g, 0,043980/g); com
 | 8.7 | Café coado 100 ml (lote 150 g → 2 L) explodido por unidade | café **7,5 g**; açúcar, copo 1 un cada; bolo de 12 fatias com 1 kg de laranja FC 1,25 → 104,1666666667 g/fatia (sem acumular arredondamento) |
 | 8.8 | 1500 g a 0,04398 → baixa de 150 g → compra 500 g por 30,00 | saldo esperado 1850 g; custo médio **0.047985** (pesa os 1500 g físicos); inventário de 1700 g → ajuste −150 g |
 | 8.9 | Inventário 20/11: café 1000 g; fechamento 22/11: 20 cafés vendidos + 2 descartados (+ 2 reaproveitados, ignorados); inventário 25/11: café 800 g | baixa 165 g (saldo esperado 835 g); real 200 g → desvio **+35 g = R$ 1,539300** |
+
+## 9. Histórico e alerta de custo
+
+Café: compra A (01/11) = 3 Pacotes (500 g) por R$ 65,97; B (10/11) = 2 Pacotes por R$ 50,00; C (15/11) = dois itens de 2 Pacotes, R$ 50,00 + R$ 39,94.
+
+| Caso | Cenário | Esperado |
+|---|---|---|
+| 9.1 | Variação de B sobre A | 0.043980 → 0.050000; variação **0.136880** (+13,7%); alerta com limite 10%, não com 15% |
+| 9.2 | C soma os dois itens | 2000 g; 89.94; **0.044970**; variação **−0.100600** (queda não alerta) |
+| 9.3 | Limite 0 (ou vazio); primeira compra | sem alerta; A sem variação |

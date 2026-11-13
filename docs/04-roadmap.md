@@ -86,8 +86,14 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] Baixa teórica pelas vendas: `ExplosorFicha` explode a ficha até os insumos (FC, rendimento, sub-preparações em cascata, fração exata); consumo do dia = vendido + sobras descartadas/consumidas. Saldo do estoque vira saldo **esperado**; o ajuste do inventário é o desvio. A média ponderada pesa só o saldo físico
 - [x] CMV real × teórico: consumo esperado pelas fichas e **desvio por insumo** (real − esperado, em quantidade, % e R$) para os insumos contados nos dois inventários; aviso de fichas que não puderam ser explodidas
 
+## Fase 9 — Histórico e alerta de custo ✅ (concluída em 2026-11-13)
+- [x] `HistoricoCusto` puro: custo de cada compra do insumo e variação sobre a compra anterior; `HistoricoCustoService` liga ao banco
+- [x] Tela do insumo: gráfico do custo por compra (R$/kg, R$/l ou R$/un), com o custo médio na política de média ponderada, e tabela das compras (fornecedor, embalagens, preço, variação)
+- [x] Alerta de alta acima de X% (Configuração financeira → Fichas técnicas, padrão 10%, 0 desliga): aviso ao salvar a compra e no painel inicial por 30 dias, com os produtos que passaram do CMV alvo por causa da alta
+- **Pronto quando:** casos 9.x passam. ✅
+
+## Fase 10 — Planejamento de cardápio (proposta, a detalhar)
+- Ferramenta interna para montar e planejar o cardápio a partir das fichas (sem cardápio público por enquanto)
+
 ## Ideias depois
-- Histórico de custo por insumo (gráfico)
-- Alerta quando um insumo sobe mais que X%
-- Importar a planilha antiga direto
-- Cardápio público gerado das fichas ativas
+- Cardápio público gerado das fichas ativas (não por enquanto)

@@ -42,4 +42,19 @@ final class SimuladorVariacao
 
         return $insumos;
     }
+
+    /**
+     * Troca o custo de um insumo por outro (ex.: o custo de antes de uma compra), sem gravar.
+     *
+     * @param  array<int|string, DadosInsumoCusto>  $insumos
+     * @return array<int|string, DadosInsumoCusto>
+     */
+    public static function substituir(array $insumos, int|string $insumoId, ?string $custo): array
+    {
+        $insumo = $insumos[$insumoId] ?? throw new InvalidArgumentException("Insumo {$insumoId} não informado.");
+
+        $insumos[$insumoId] = new DadosInsumoCusto($insumo->id, $insumo->nome, $insumo->unidadeBase, $custo);
+
+        return $insumos;
+    }
 }

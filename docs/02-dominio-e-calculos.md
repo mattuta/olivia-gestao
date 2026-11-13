@@ -187,3 +187,20 @@ Contas em fração exata (`BigRational`), arredondando a 10 casas por unidade; a
 Exemplo: Café coado 100 ml → 100 ml de um lote de 2 L com 150 g de café = **7,5 g** de café + 1 copo + 1 sachê + 1 palito + 1 guardanapo.
 
 As fichas usadas são as **vigentes** (como o CMV teórico do MVP). Ficha que não pode ser explodida aparece como aviso e não baixa nada.
+
+## 11. Histórico e alerta de alta do custo (fase 9)
+
+Cada **compra** de um insumo vira um ponto do histórico (itens do mesmo insumo na mesma compra somados, como na última compra):
+```
+custo_compra = Σ preco_total ÷ Σ quantidade_total_base          (6 casas, HALF_UP)
+variacao     = (custo_compra − custo_compra_anterior) ÷ custo_compra_anterior   (fração, 6 casas)
+```
+Ordem: data e id da compra. A primeira compra (ou anterior com custo 0) não tem variação.
+
+**Alerta de alta:** `variacao > alerta_alta_insumo` (configuração, padrão 0,10 = 10%; 0 desliga). Compara compra com compra, qualquer que seja a política de custo.
+- Ao salvar a compra: aviso para cada insumo da compra em alta.
+- No painel inicial: a **última** compra de cada insumo ativo, se for de até 30 dias atrás.
+- Impacto: produtos ativos que ficavam dentro do CMV alvo com o custo vigente na **véspera** da compra (pela política) e hoje estão acima.
+
+Exemplo: café 0,043980/g → compra de 1 Pacote (500 g) por R$ 30,00 = 0,060000/g → **+36,4%**; o Café coado 100 ml passa do CMV alvo.
+Na tela do insumo, custo por g/ml é exibido por kg/l (só exibição).

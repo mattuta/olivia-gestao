@@ -8,6 +8,8 @@ use Filament\Resources\Pages\EditRecord;
 
 class EditCompra extends EditRecord
 {
+    use AvisaAltaDeCusto;
+
     protected static string $resource = CompraResource::class;
 
     protected function getHeaderActions(): array
@@ -15,5 +17,10 @@ class EditCompra extends EditRecord
         return [
             DeleteAction::make(),
         ];
+    }
+
+    protected function afterSave(): void
+    {
+        $this->avisarAltas();
     }
 }

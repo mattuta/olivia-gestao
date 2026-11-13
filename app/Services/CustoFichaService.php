@@ -96,7 +96,30 @@ class CustoFichaService
     public function simularVariacaoInsumo(int $insumoId, string $variacao): array
     {
         [$preparacoes, $insumos] = $this->dados();
-        $simulados = SimuladorVariacao::aplicar($insumos, $insumoId, $variacao);
+
+        return $this->comparar($preparacoes, $insumos, SimuladorVariacao::aplicar($insumos, $insumoId, $variacao));
+    }
+
+    /**
+     * Recalcula os produtos ativos com outro custo para um insumo (ex.: o de antes de uma compra), sem gravar.
+     *
+     * @return array<int, array{produto: Produto, atual: ResultadoProduto, simulado: ResultadoProduto}>
+     */
+    public function simularCustoInsumo(int $insumoId, ?string $custo): array
+    {
+        [$preparacoes, $insumos] = $this->dados();
+
+        return $this->comparar($preparacoes, $insumos, SimuladorVariacao::substituir($insumos, $insumoId, $custo));
+    }
+
+    /**
+     * @param  array<int, DadosPreparacao>  $preparacoes
+     * @param  array<int, DadosInsumoCusto>  $insumos
+     * @param  array<int, DadosInsumoCusto>  $simulados
+     * @return array<int, array{produto: Produto, atual: ResultadoProduto, simulado: ResultadoProduto}>
+     */
+    private function comparar(array $preparacoes, array $insumos, array $simulados): array
+    {
         $taxas = $this->taxasVenda();
         $resultado = [];
 

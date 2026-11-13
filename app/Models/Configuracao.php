@@ -48,6 +48,9 @@ class Configuracao extends Model
     /** Margem de segurança da sugestão de produção (fração). */
     public const MARGEM_SEGURANCA_PRODUCAO = 'margem_seguranca_producao';
 
+    /** Alerta quando a compra de um insumo sai mais cara que a anterior acima deste limite (fração; 0 desliga). */
+    public const ALERTA_ALTA_INSUMO = 'alerta_alta_insumo';
+
     public const PADROES = [
         self::POLITICA_CUSTO => 'ultima_compra',
         self::TAXAS_VENDA_PERCENTUAL => '0',
@@ -63,6 +66,7 @@ class Configuracao extends Model
         self::TICKET_MEDIO_ESTIMADO => null,
         self::INVESTIMENTO_INICIAL => '0',
         self::MARGEM_SEGURANCA_PRODUCAO => '0.10',
+        self::ALERTA_ALTA_INSUMO => '0.10',
     ];
 
     public static function valor(string $chave): ?string

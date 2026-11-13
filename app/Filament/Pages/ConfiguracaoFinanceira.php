@@ -58,6 +58,7 @@ class ConfiguracaoFinanceira extends Page
         Configuracao::TAXAS_VENDA_PERCENTUAL,
         Configuracao::CMV_ALVO_PADRAO,
         Configuracao::MARGEM_SEGURANCA_PRODUCAO,
+        Configuracao::ALERTA_ALTA_INSUMO,
     ];
 
     private const SIMPLES = [
@@ -190,6 +191,12 @@ class ConfiguracaoFinanceira extends Page
                             ->helperText('Média ponderada usa o saldo em estoque (inventários, compras e saídas avulsas). Ao trocar, todas as fichas são recalculadas.')
                             ->selectablePlaceholder(false)
                             ->required(),
+                        CampoPercentual::make(Configuracao::ALERTA_ALTA_INSUMO)
+                            ->label('Avisar quando um insumo subir mais que')
+                            ->helperText('Compara cada compra com a anterior do mesmo insumo (aviso ao salvar a compra e no início por 30 dias). 0 desliga.')
+                            ->required()
+                            ->minValue(0)
+                            ->maxValue(1000),
                     ]),
             ]);
     }
