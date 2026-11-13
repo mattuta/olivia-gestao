@@ -10,6 +10,7 @@ use Brick\Math\RoundingMode;
 /**
  * CMV real pelo inventário (seção 7.3 de docs/02-dominio-e-calculos.md):
  * estoque inicial R$ + compras do período R$ − estoque final R$, dividido pelo faturamento real.
+ * Com a baixa teórica das vendas, compara o consumo real de cada insumo com o esperado pelas fichas.
  */
 final class CalculadoraCmvReal
 {
@@ -43,12 +44,31 @@ final class CalculadoraCmvReal
         $percentual = $faturamento->isPositive() ? $cmv->dividedBy($faturamento, $escala, RoundingMode::HalfUp) : null;
         $cmvTeorico = $cmvTeorico === null ? null : BigDecimal::of($cmvTeorico);
 
-        $linhas = array_map(fn (array $consumo) => new LinhaConsumo(
-            dados: $consumo[0],
-            consumoQuantidade: $consumo[1],
-            consumoValor: $consumo[2],
-            participacao: $cmv->isPositive() ? $consumo[2]->dividedBy($cmv, $escala, RoundingMode::HalfUp) : null,
-        ), $consumos);
+        $esperado = $desvio = null;
+
+        $linhas = array_map(function (array $consumo) use ($cmv, $escala, &$esperado, &$desvio) {
+            /** @var DadosConsumoInsumo $dados */
+            [$dados, $quantidade, $valor] = $consumo;
+            $desvioQuantidade = $desvioValor = null;
+
+            // Desvio só para quem foi contado nos dois inventários; os demais aparecem nos avisos de "não contado"
+            if ($dados->esperadoQuantidade !== null && $dados->contadoNoInicial && $dados->contadoNoFinal) {
+                $custo = BigDecimal::of($dados->custoReferencia ?? '0');
+                $desvioQuantidade = $quantidade->minus($dados->esperadoQuantidade);
+                $desvioValor = $desvioQuantidade->multipliedBy($custo)->toScale($escala, RoundingMode::HalfUp);
+                $esperado = ($esperado ?? BigDecimal::zero())->plus(BigDecimal::of($dados->esperadoQuantidade)->multipliedBy($custo)->toScale($escala, RoundingMode::HalfUp));
+                $desvio = ($desvio ?? BigDecimal::zero())->plus($desvioValor);
+            }
+
+            return new LinhaConsumo(
+                dados: $dados,
+                consumoQuantidade: $quantidade,
+                consumoValor: $valor,
+                participacao: $cmv->isPositive() ? $valor->dividedBy($cmv, $escala, RoundingMode::HalfUp) : null,
+                desvioQuantidade: $desvioQuantidade,
+                desvioValor: $desvioValor,
+            );
+        }, $consumos);
 
         usort($linhas, fn (LinhaConsumo $a, LinhaConsumo $b) => $b->consumoValor->compareTo($a->consumoValor));
 
@@ -62,6 +82,8 @@ final class CalculadoraCmvReal
             cmvTeorico: $cmvTeorico,
             diferenca: $percentual !== null && $cmvTeorico !== null ? $percentual->minus($cmvTeorico) : null,
             linhas: $linhas,
+            esperadoValor: $esperado,
+            desvioValor: $desvio,
         );
     }
 }

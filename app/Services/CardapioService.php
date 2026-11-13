@@ -127,7 +127,11 @@ class CardapioService
         ];
     }
 
-    private static function vendido(?FechamentoDiario $fechamento, int $produtoId): ?string
+    /**
+     * Vendido no fechamento: quantidade lançada; sem ela, produzido − sobra; com vendas de outros produtos, 0; sem dado, null.
+     * Também usado na baixa do estoque pelas vendas.
+     */
+    public static function vendido(?FechamentoDiario $fechamento, int $produtoId): ?string
     {
         if ($fechamento === null) {
             return null;

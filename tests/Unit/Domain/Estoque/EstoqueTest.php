@@ -150,3 +150,25 @@ it('avisa insumo não contado e consumo negativo, sem dividir por zero (caso 8.6
         ->and(array_map(fn ($l) => $l->dados->nome, $resultado->consumosNegativos()))->toBe(['Copo'])
         ->and((string) $resultado->linhas[1]->consumoQuantidade)->toBe('-40');
 });
+
+it('baixa pelas vendas reduz o saldo esperado sem mudar o peso da média ponderada (caso 8.8)', function () {
+    // 1500 g → baixa de 150 g (20 cafés × 7,5 g) → compra 500 g por 30,00: média pesa 1500 g físicos, saldo esperado 1850 g
+    $eventos = [
+        compraCafe('2026-11-01', '1500', '65.97'),
+        new EventoEstoque('2026-11-02', TipoEvento::Baixa, '150'),
+        compraCafe('2026-11-05', '500', '30.00'),
+    ];
+
+    $comBaixa = CalculadoraEstoque::processar($eventos);
+    $semBaixa = CalculadoraEstoque::processar([$eventos[0], $eventos[2]]);
+
+    // (1500 × 0,04398 + 30) ÷ 2000 = 0,047985
+    expect((string) $comBaixa->saldo)->toBe('1850')
+        ->and((string) $comBaixa->custoMedio)->toBe('0.047985')
+        ->and((string) $semBaixa->custoMedio)->toBe('0.047985');
+
+    // Inventário de 1700 g no dia 6: ajuste −150 g = desvio em relação às fichas
+    $posicao = CalculadoraEstoque::processar([...$eventos, new EventoEstoque('2026-11-06', TipoEvento::Contagem, '1700')]);
+
+    expect((string) $posicao->extrato[array_key_last($posicao->extrato)]->movimento)->toBe('-150');
+});

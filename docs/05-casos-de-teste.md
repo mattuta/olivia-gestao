@@ -108,3 +108,6 @@ Café: Pacote 500 g. Compra A = 3 Pacotes por R$ 65,97 (1500 g, 0,043980/g); com
 | 8.4 | Açúcar: inventário conta 2 Caixas (400) + 37 Sachês soltos, custo 0.049500 | 837 un; valor **41.431500**; editar a Caixa depois não muda a contagem |
 | 8.5 | Inicial: café 1000 g (43,98) + açúcar 837 un (41,4315); compra A no período; final: café 700 g (30,786) + açúcar 400 un (19,80); faturamento 400,00 | EI 85.411500; compras 65.97; EF 50.586000; **CMV real 100.795500**; **0.2520**; consumo café 1800 g / 79.164000 |
 | 8.6 | Insumo comprado e não contado no final; outro com final > inicial + compras; faturamento 0 | avisos "não contado" e "consumo negativo"; CMV % indefinido (sem divisão por zero) |
+| 8.7 | Café coado 100 ml (lote 150 g → 2 L) explodido por unidade | café **7,5 g**; açúcar, copo 1 un cada; bolo de 12 fatias com 1 kg de laranja FC 1,25 → 104,1666666667 g/fatia (sem acumular arredondamento) |
+| 8.8 | 1500 g a 0,04398 → baixa de 150 g → compra 500 g por 30,00 | saldo esperado 1850 g; custo médio **0.047985** (pesa os 1500 g físicos); inventário de 1700 g → ajuste −150 g |
+| 8.9 | Inventário 20/11: café 1000 g; fechamento 22/11: 20 cafés vendidos + 2 descartados (+ 2 reaproveitados, ignorados); inventário 25/11: café 800 g | baixa 165 g (saldo esperado 835 g); real 200 g → desvio **+35 g = R$ 1,539300** |

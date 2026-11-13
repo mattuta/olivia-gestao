@@ -13,7 +13,7 @@ use Livewire\Attributes\Url;
 use UnitEnum;
 
 /**
- * Saldo de hoje por insumo (último inventário fechado + compras + entradas − saídas avulsas) e extrato de um insumo.
+ * Saldo esperado de hoje por insumo (último inventário + compras + entradas − saídas avulsas − baixa pelas vendas) e extrato.
  */
 class SaldoEstoque extends Page
 {
@@ -46,6 +46,7 @@ class SaldoEstoque extends Page
             'negativos' => array_values(array_filter($saldos, fn (array $linha) => $linha['posicao']->negativo())),
             'semContagem' => count(array_filter($saldos, fn (array $linha) => $linha['posicao']->ultimaContagem === null)),
             'politica' => Configuracao::politicaCusto(),
+            'fichasComErro' => $servico->explosoes()['erros'],
             'insumoAtual' => $insumo,
             'extrato' => $insumo ? array_reverse($servico->posicao($insumo)->extrato) : [],
         ];

@@ -10,6 +10,8 @@ final readonly class ResultadoCmvReal
      * @param  ?BigDecimal  $cmvPercentual  null sem faturamento
      * @param  ?BigDecimal  $diferenca  CMV real − CMV teórico (fração); null sem um dos dois
      * @param  list<LinhaConsumo>  $linhas  maior consumo em R$ primeiro
+     * @param  ?BigDecimal  $esperadoValor  consumo esperado pelas fichas em R$ (insumos contados nos dois inventários); null sem baixa teórica
+     * @param  ?BigDecimal  $desvioValor  Σ desvios em R$ (real − esperado)
      */
     public function __construct(
         public BigDecimal $estoqueInicial,
@@ -21,7 +23,22 @@ final readonly class ResultadoCmvReal
         public ?BigDecimal $cmvTeorico,
         public ?BigDecimal $diferenca,
         public array $linhas,
+        public ?BigDecimal $esperadoValor = null,
+        public ?BigDecimal $desvioValor = null,
     ) {}
+
+    /**
+     * Maiores desvios em R$ (consumo real acima do esperado) primeiro.
+     *
+     * @return list<LinhaConsumo>
+     */
+    public function porDesvio(): array
+    {
+        $linhas = array_values(array_filter($this->linhas, fn (LinhaConsumo $linha) => $linha->desvioValor !== null));
+        usort($linhas, fn (LinhaConsumo $a, LinhaConsumo $b) => $b->desvioValor->compareTo($a->desvioValor));
+
+        return $linhas;
+    }
 
     /** @return list<LinhaConsumo> */
     public function naoContadosNoFinal(): array

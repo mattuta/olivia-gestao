@@ -187,8 +187,12 @@ class CustoFichaService
         };
     }
 
-    /** @return array{0: array<int, DadosPreparacao>, 1: array<int, DadosInsumoCusto>} */
-    private function dados(): array
+    /**
+     * Preparações e insumos no formato do domínio (também usados para explodir as fichas na baixa do estoque).
+     *
+     * @return array{0: array<int, DadosPreparacao>, 1: array<int, DadosInsumoCusto>}
+     */
+    public function dados(): array
     {
         $preparacoes = Preparacao::with('componentes')->get()
             ->mapWithKeys(fn (Preparacao $preparacao) => [$preparacao->id => $preparacao->paraDados()])

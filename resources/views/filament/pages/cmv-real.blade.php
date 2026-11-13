@@ -53,6 +53,16 @@
                 </div>
             </div>
 
+            @if ($resultado->esperadoValor)
+                <div class="olv-cards" style="margin-top: 12px;">
+                    <div class="olv-card"><span>Esperado pelas fichas (contados nos dois)</span><strong>{{ Formato::moeda($resultado->esperadoValor) }}</strong></div>
+                    <div class="olv-card">
+                        <span>Desvio (real − esperado)</span>
+                        <strong @class(['olv-acima' => $resultado->desvioValor->isPositive(), 'olv-ok' => ! $resultado->desvioValor->isPositive()])>{{ Formato::moeda($resultado->desvioValor) }}</strong>
+                    </div>
+                </div>
+            @endif
+
             @if ($resultado->faturamento->isZero())
                 <p class="olv-nota olv-acima">Nenhum fechamento do dia no período: sem faturamento não há CMV real %.</p>
             @endif
@@ -66,7 +76,7 @@
             @endif
         </x-filament::section>
 
-        @if ($resultado->naoContadosNoFinal() || $resultado->naoContadosNoInicial() || $resultado->consumosNegativos())
+        @if ($resultado->naoContadosNoFinal() || $resultado->naoContadosNoInicial() || $resultado->consumosNegativos() || $fichasComErro)
             <x-filament::section heading="Conferir">
                 <ul style="list-style: disc; padding-left: 1.25rem;">
                     @if ($lista = $resultado->naoContadosNoFinal())
@@ -78,7 +88,39 @@
                     @if ($lista = $resultado->consumosNegativos())
                         <li class="olv-acima"><strong>Sobrou mais do que havia + entrou</strong> (erro de contagem ou compra não lançada): {{ collect($lista)->map(fn ($l) => $l->dados->nome)->join(', ') }}.</li>
                     @endif
+                    @if ($fichasComErro)
+                        <li class="olv-acima"><strong>Fichas sem baixa</strong> (não puderam ser explodidas): {{ implode(' · ', $fichasComErro) }}.</li>
+                    @endif
                 </ul>
+            </x-filament::section>
+        @endif
+
+        @if ($resultado->esperadoValor)
+            <x-filament::section heading="Desvio por insumo" description="Consumo real (inventários + compras) × esperado pela baixa das vendas nas fichas, para os insumos contados nos dois inventários. Maior desvio em R$ primeiro.">
+                <div class="olv-rolagem">
+                    <table class="olv-tabela">
+                        <thead>
+                            <tr><th>Insumo</th><th class="num">Real</th><th class="num">Esperado</th><th class="num">Desvio</th><th class="num">Desvio %</th><th class="num">Desvio R$</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($resultado->porDesvio() as $linha)
+                                @php($esperado = \Brick\Math\BigDecimal::of($linha->dados->esperadoQuantidade))
+                                <tr>
+                                    <td>{{ $linha->dados->nome }}</td>
+                                    <td class="num">{{ Formato::quantidade($linha->consumoQuantidade) }} {{ $linha->dados->unidade }}</td>
+                                    <td class="num">{{ Formato::quantidade($esperado) }} {{ $linha->dados->unidade }}</td>
+                                    <td @class(['num', 'olv-acima' => $linha->desvioQuantidade->isPositive()])>{{ $linha->desvioQuantidade->isPositive() ? '+' : '' }}{{ Formato::quantidade($linha->desvioQuantidade) }}</td>
+                                    <td class="num">{{ $esperado->isPositive() ? Formato::percentual($linha->desvioQuantidade->dividedBy($esperado, 6, \Brick\Math\RoundingMode::HalfUp)) : '—' }}</td>
+                                    <td @class(['num', 'olv-acima' => $linha->desvioValor->isPositive()])>{{ Formato::moeda($linha->desvioValor) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <p class="olv-nota">
+                    Desvio positivo = saiu mais do que as fichas previam (desperdício, porção maior, perda ou consumo não lançados).
+                    Negativo = saiu menos (porção menor, venda por produto não lançada em algum dia, ou erro de contagem).
+                </p>
             </x-filament::section>
         @endif
 
@@ -104,7 +146,6 @@
                     </tbody>
                 </table>
             </div>
-            <p class="olv-nota">A comparação insumo a insumo com o consumo esperado pelas fichas depende da baixa pelas vendas (próxima etapa).</p>
         </x-filament::section>
     @endif
 </x-filament-panels::page>

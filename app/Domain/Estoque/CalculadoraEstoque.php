@@ -10,7 +10,7 @@ use Brick\Math\RoundingMode;
 
 /**
  * Saldo e custo médio de um insumo a partir dos eventos (seção 3 e 9 de docs/02-dominio-e-calculos.md).
- * Sem baixa por vendas: entre inventários o saldo só muda com compras e movimentos avulsos.
+ * Entre inventários, o saldo esperado cai com a baixa teórica das vendas; a contagem seguinte mostra o desvio.
  */
 final class CalculadoraEstoque
 {
@@ -18,6 +18,8 @@ final class CalculadoraEstoque
      * Processa os eventos em ordem (data; no mesmo dia, contagem por último; depois $ordem).
      * Média ponderada: compra com saldo positivo → (saldo × custo médio + valor) ÷ (saldo + quantidade);
      * com saldo ≤ 0 (ou sem custo ainda), o custo médio passa a ser o da compra.
+     * O peso da média é o saldo físico (sem a baixa teórica): a baixa depende das fichas, e o custo das fichas
+     * depende deste custo — assim o custo médio não muda quando uma ficha é editada.
      *
      * @param  iterable<EventoEstoque>  $eventos
      * @param  ?string  $ateData  ignora eventos depois desta data (Y-m-d), inclusive
@@ -35,7 +37,7 @@ final class CalculadoraEstoque
         usort($lista, fn (EventoEstoque $a, EventoEstoque $b) => [$a->data, $a->tipo->ordemNoDia(), $a->ordem]
             <=> [$b->data, $b->tipo->ordemNoDia(), $b->ordem]);
 
-        $saldo = BigDecimal::zero();
+        $saldo = $fisico = BigDecimal::zero();
         $custoMedio = null;
         $ultimaContagem = null;
         $extrato = [];
@@ -56,23 +58,30 @@ final class CalculadoraEstoque
                     }
 
                     $valor = BigDecimal::of($evento->valor ?? '0');
-                    $custoMedio = $saldo->isPositive() && $custoMedio !== null
-                        ? $saldo->multipliedBy($custoMedio)->plus($valor)
-                            ->dividedBy($saldo->plus($quantidade), CalculadoraCustoInsumo::ESCALA_CUSTO, RoundingMode::HalfUp)
+                    $custoMedio = $fisico->isPositive() && $custoMedio !== null
+                        ? $fisico->multipliedBy($custoMedio)->plus($valor)
+                            ->dividedBy($fisico->plus($quantidade), CalculadoraCustoInsumo::ESCALA_CUSTO, RoundingMode::HalfUp)
                         : $valor->dividedBy($quantidade, CalculadoraCustoInsumo::ESCALA_CUSTO, RoundingMode::HalfUp);
                     $saldo = $saldo->plus($quantidade);
+                    $fisico = $fisico->plus($quantidade);
                     break;
 
                 case TipoEvento::Entrada:
                     $saldo = $saldo->plus($quantidade);
+                    $fisico = $fisico->plus($quantidade);
                     break;
 
                 case TipoEvento::Saida:
                     $saldo = $saldo->minus($quantidade);
+                    $fisico = $fisico->minus($quantidade);
+                    break;
+
+                case TipoEvento::Baixa:
+                    $saldo = $saldo->minus($quantidade);
                     break;
 
                 case TipoEvento::Contagem:
-                    $saldo = $quantidade;
+                    $saldo = $fisico = $quantidade;
                     $ultimaContagem = $evento->data;
                     break;
             }

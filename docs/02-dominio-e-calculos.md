@@ -138,6 +138,7 @@ Entre um inventário **inicial** (dia D1) e um **final** (dia D2), ambos fechado
 - insumo não contado num dos inventários entra como 0 **com aviso**; consumo negativo (final > inicial + compras) é sinalizado (erro de contagem ou compra não lançada);
 - faturamento 0 → CMV real % indefinido (sem divisão por zero);
 - teórico do mesmo intervalo = mix das vendas por produto dos fechamentos (7.1); sem vendas por produto, não há comparação.
+- **desvio por insumo** (só para insumos contados nos dois inventários): `consumo_real − consumo_esperado` (baixa teórica do intervalo, seção 10), valorizado pelo custo gravado no inventário final (ou inicial, ou o vigente). Positivo = saiu mais do que as fichas previam.
 
 ## 8. Regras de qualidade de dados
 - Insumo sem compra → custo 0 + aviso "custo incompleto" na ficha (nunca erro/divisão por zero).
@@ -150,17 +151,39 @@ Entre um inventário **inicial** (dia D1) e um **final** (dia D2), ambos fechado
 
 ## 9. Estoque (fase 8)
 
-Sem baixa por vendas (por enquanto): o consumo só aparece no inventário seguinte. O saldo de um insumo é calculado, não guardado, a partir de:
+O saldo **esperado** de um insumo é calculado, não guardado, a partir de:
 
 | Evento | Efeito no saldo | Efeito no custo médio |
 |---|---|---|
 | Compra (item de compra) | + quantidade_total_base | `(saldo × custo_médio + preco_total) ÷ (saldo + quantidade)`; com saldo ≤ 0 ou sem custo, vira `preco_total ÷ quantidade` |
 | Entrada avulsa | + quantidade | não muda |
 | Saída avulsa (perda, consumo interno, doação) | − quantidade (pode ficar negativo → alerta) | não muda |
-| Inventário fechado | saldo = contado | não muda |
+| Baixa pelas vendas (seção 10) | − quantidade | não muda e **não pesa** na média |
+| Inventário fechado | saldo = contado (o ajuste é o desvio em relação ao esperado) | não muda |
 
 - Ordem: por data; no mesmo dia, o inventário vem **depois** de compras e movimentos (contagem no fim do dia).
 - Custo médio com 6 casas, `HALF_UP` a cada compra. Sem compra → "custo incompleto".
+- O peso da média é o **saldo físico** (sem a baixa teórica): a baixa depende das fichas, e o custo das fichas depende do custo do insumo. Assim editar uma ficha nunca muda o custo dos insumos.
 - Contagem por embalagem: `quantidade × conteúdo_base` (cópia do conteúdo da embalagem, como na compra); linha sem embalagem já está na unidade base. Várias linhas do mesmo insumo são somadas ("2 Caixas + 37 un = 837 un").
 - Valor do estoque = saldo × custo vigente; saldo ≤ 0 vale R$ 0.
 - Só inventário **fechado** entra no saldo e no CMV real. Ao fechar, grava o custo de cada insumo **na data do inventário** (pela política); reabrir descarta esse custo.
+
+## 10. Baixa teórica pelas vendas (fase 8)
+
+Para cada fechamento do dia, por produto:
+```
+consumido = vendido + Σ sobras com destino descarte ou consumo
+vendido   = quantidade lançada no fechamento; sem ela, produzido − sobra; sem dado, 0
+```
+Sobra **reaproveitada** não entra: é vendida (e contada) no dia seguinte.
+
+A ficha de venda é explodida até os insumos (por unidade vendida):
+```
+insumo direto:   qtd_base × FC ÷ rendimento_produto
+preparação:      fração_lote = qtd_base × FC ÷ rendimento_produto ÷ rendimento_base_preparação
+                 e cada componente da preparação entra × fração_lote (em cascata, ciclos proibidos)
+```
+Contas em fração exata (`BigRational`), arredondando a 10 casas por unidade; a baixa do dia por insumo = Σ consumido × consumo por unidade, arredondada a 3 casas.
+Exemplo: Café coado 100 ml → 100 ml de um lote de 2 L com 150 g de café = **7,5 g** de café + 1 copo + 1 sachê + 1 palito + 1 guardanapo.
+
+As fichas usadas são as **vigentes** (como o CMV teórico do MVP). Ficha que não pode ser explodida aparece como aviso e não baixa nada.

@@ -69,6 +69,7 @@ class CmvReal extends Page
             'resultado' => $calculo['resultado'] ?? null,
             'teorico' => $calculo['teorico'] ?? null,
             'fechamentos' => $calculo['fechamentos'] ?? 0,
+            'fichasComErro' => $calculo['fichasComErro'] ?? [],
             'erro' => $erro,
         ];
     }

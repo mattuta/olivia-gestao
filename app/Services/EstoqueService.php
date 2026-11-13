@@ -10,10 +10,12 @@ use App\Domain\Estoque\CalculadoraCmvReal;
 use App\Domain\Estoque\CalculadoraEstoque;
 use App\Domain\Estoque\DadosConsumoInsumo;
 use App\Domain\Estoque\EventoEstoque;
+use App\Domain\Estoque\ExplosorFicha;
 use App\Domain\Estoque\PosicaoEstoque;
 use App\Domain\Estoque\ResultadoCmvReal;
 use App\Domain\Estoque\StatusInventario;
 use App\Domain\Estoque\TipoEvento;
+use App\Domain\Indices\DestinoSobra;
 use App\Models\CompraItem;
 use App\Models\Embalagem;
 use App\Models\FechamentoDiario;
@@ -24,13 +26,15 @@ use App\Models\InventarioItem;
 use App\Models\MovimentoEstoque;
 use App\Models\Produto;
 use Brick\Math\BigDecimal;
+use Brick\Math\Exception\MathException;
 use Brick\Math\RoundingMode;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 use LogicException;
 
 /**
- * Estoque (fase 8): saldo a partir de compras, movimentos avulsos e inventários fechados; fechamento de inventário; CMV real.
- * Sem baixa por vendas: o consumo entre dois inventários aparece na contagem seguinte.
+ * Estoque (fase 8): saldo a partir de compras, movimentos avulsos, baixa teórica das vendas e inventários fechados;
+ * fechamento de inventário; CMV real com o desvio de cada insumo em relação às fichas.
  */
 class EstoqueService
 {
@@ -38,9 +42,10 @@ class EstoqueService
      * Eventos de estoque por insumo, na unidade base.
      *
      * @param  ?list<int>  $insumoIds  null = todos
+     * @param  bool  $comBaixas  false = só eventos físicos (compras, avulsos, inventários), como na média ponderada
      * @return array<int, list<EventoEstoque>>
      */
-    public function eventos(?array $insumoIds = null): array
+    public function eventos(?array $insumoIds = null, bool $comBaixas = true): array
     {
         $eventos = [];
 
@@ -85,12 +90,101 @@ class EstoqueService
             }
         }
 
+        if ($comBaixas) {
+            foreach ($this->baixas($insumoIds) as $insumoId => $baixas) {
+                foreach ($baixas as $baixa) {
+                    $eventos[$insumoId][] = $baixa;
+                }
+            }
+        }
+
         return $eventos;
     }
 
-    public function posicao(Insumo $insumo, ?string $ateData = null): PosicaoEstoque
+    public function posicao(Insumo $insumo, ?string $ateData = null, bool $comBaixas = true): PosicaoEstoque
     {
-        return CalculadoraEstoque::processar($this->eventos([$insumo->id])[$insumo->id] ?? [], $ateData);
+        return CalculadoraEstoque::processar($this->eventos([$insumo->id], $comBaixas)[$insumo->id] ?? [], $ateData);
+    }
+
+    /**
+     * Baixa teórica de cada dia com fechamento: (vendido + sobras descartadas ou consumidas) × ficha explodida até os insumos.
+     *
+     * @param  ?list<int>  $insumoIds
+     * @return array<int, list<EventoEstoque>>
+     */
+    public function baixas(?array $insumoIds = null, ?string $depoisDe = null, ?string $ate = null): array
+    {
+        $fechamentos = FechamentoDiario::query()
+            ->with(['vendas', 'sobras'])
+            ->when($depoisDe, fn ($query) => $query->whereDate('data', '>', $depoisDe))
+            ->when($ate, fn ($query) => $query->whereDate('data', '<=', $ate))
+            ->where(fn ($query) => $query->has('vendas')->orHas('sobras'))
+            ->get();
+
+        if ($fechamentos->isEmpty()) {
+            return [];
+        }
+
+        $coeficientes = $this->explosoes()['coeficientes'];
+        $baixas = [];
+
+        foreach ($fechamentos as $fechamento) {
+            $porInsumo = [];
+            $produtos = $fechamento->vendas->pluck('produto_id')->merge($fechamento->sobras->pluck('produto_id'))->unique();
+
+            foreach ($produtos as $produtoId) {
+                $perdida = $fechamento->sobras
+                    ->where('produto_id', $produtoId)
+                    ->reject(fn ($sobra) => $sobra->destino === DestinoSobra::Reaproveitado)
+                    ->map(fn ($sobra) => (string) $sobra->sobra);
+                $consumido = BigDecimal::of(CardapioService::vendido($fechamento, $produtoId) ?? '0')->plus(BigDecimal::sum('0', ...$perdida->all()));
+
+                foreach ($coeficientes[$produtoId] ?? [] as $insumoId => $porUnidade) {
+                    $porInsumo[$insumoId] = ($porInsumo[$insumoId] ?? BigDecimal::zero())->plus($porUnidade->multipliedBy($consumido));
+                }
+            }
+
+            foreach ($porInsumo as $insumoId => $quantidade) {
+                $quantidade = $quantidade->toScale(3, RoundingMode::HalfUp);
+
+                if (($insumoIds !== null && ! in_array($insumoId, $insumoIds)) || ! $quantidade->isPositive()) {
+                    continue;
+                }
+
+                $baixas[$insumoId][] = new EventoEstoque(
+                    data: $fechamento->data->toDateString(),
+                    tipo: TipoEvento::Baixa,
+                    quantidade: (string) $quantidade,
+                    ordem: $fechamento->id,
+                    descricao: 'Vendas de '.$fechamento->data->format('d/m/Y').' pelas fichas',
+                );
+            }
+        }
+
+        return $baixas;
+    }
+
+    /**
+     * Ficha de cada produto explodida até os insumos (por unidade vendida) e os produtos que não puderam ser explodidos.
+     *
+     * @return array{coeficientes: array<int, array<int, BigDecimal>>, erros: array<int, string>}
+     */
+    public function explosoes(): array
+    {
+        [$preparacoes, $insumos] = app(CustoFichaService::class)->dados();
+        $coeficientes = $erros = [];
+
+        foreach (Produto::with(['componentes', 'custosAdicionais'])->get() as $produto) {
+            try {
+                $coeficientes[$produto->id] = ExplosorFicha::porUnidade($produto->paraDados(), $preparacoes, $insumos);
+            } catch (CalculoInvalido $erro) {
+                $erros[$produto->id] = "{$produto->nome}: {$erro->getMessage()}";
+            } catch (MathException|InvalidArgumentException) {
+                $erros[$produto->id] = "{$produto->nome}: ficha inválida";
+            }
+        }
+
+        return ['coeficientes' => $coeficientes, 'erros' => $erros];
     }
 
     /**
@@ -224,7 +318,9 @@ class EstoqueService
      * CMV real entre dois inventários fechados: compras e faturamento do dia seguinte ao inicial até o dia do final.
      * O teórico do mesmo intervalo vem das vendas por produto dos fechamentos (custo e preço vigentes hoje).
      *
-     * @return array{resultado: ResultadoCmvReal, teorico: ?ResultadoCmvGeral, fechamentos: int}
+     * O esperado de cada insumo é a baixa teórica das vendas no mesmo intervalo.
+     *
+     * @return array{resultado: ResultadoCmvReal, teorico: ?ResultadoCmvGeral, fechamentos: int, fichasComErro: array<int, string>}
      */
     public function cmvReal(Inventario $inicial, Inventario $final): array
     {
@@ -254,7 +350,15 @@ class EstoqueService
                 $compras[$linha->insumo_id]['valor'] = ($compras[$linha->insumo_id]['valor'] ?? BigDecimal::zero())->plus((string) $linha->preco_total);
             });
 
-        $ids = array_unique([...array_keys($contagemInicial), ...array_keys($compras), ...array_keys($contagemFinal)]);
+        $esperados = [];
+
+        foreach ($this->baixas(null, $de, $ate) as $insumoId => $baixas) {
+            foreach ($baixas as $baixa) {
+                $esperados[$insumoId] = ($esperados[$insumoId] ?? BigDecimal::zero())->plus($baixa->quantidade);
+            }
+        }
+
+        $ids = array_unique([...array_keys($contagemInicial), ...array_keys($compras), ...array_keys($contagemFinal), ...array_keys($esperados)]);
         $zero = BigDecimal::zero();
 
         $dados = Insumo::query()->whereIn('id', $ids)->get()->map(fn (Insumo $insumo) => new DadosConsumoInsumo(
@@ -269,6 +373,9 @@ class EstoqueService
             finalValor: (string) ($contagemFinal[$insumo->id]['valor'] ?? $zero),
             contadoNoInicial: isset($contagemInicial[$insumo->id]),
             contadoNoFinal: isset($contagemFinal[$insumo->id]),
+            // Sem nenhuma baixa no período (nenhuma venda por produto lançada), não há esperado para comparar
+            esperadoQuantidade: $esperados === [] ? null : (string) ($esperados[$insumo->id] ?? $zero),
+            custoReferencia: $contagemFinal[$insumo->id]['custo'] ?? $contagemInicial[$insumo->id]['custo'] ?? $insumo->custo_unitario_atual,
         ));
 
         $fechamentos = FechamentoDiario::query()->whereDate('data', '>', $de)->whereDate('data', '<=', $ate)->get();
@@ -279,6 +386,7 @@ class EstoqueService
             'resultado' => CalculadoraCmvReal::calcular($dados, $faturamento, $teorico?->cmvGeral),
             'teorico' => $teorico,
             'fechamentos' => $fechamentos->count(),
+            'fichasComErro' => $this->explosoes()['erros'],
         ];
     }
 

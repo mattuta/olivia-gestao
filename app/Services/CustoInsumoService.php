@@ -104,7 +104,8 @@ class CustoInsumoService
     public function custoNaData(Insumo $insumo, ?string $data = null): CustoInsumo
     {
         if (Configuracao::politicaCusto() === PoliticaCusto::MediaPonderada) {
-            $posicao = $this->estoque->posicao($insumo, $data);
+            // A baixa teórica não pesa no custo médio; sem ela, a conta é a mesma e mais leve
+            $posicao = $this->estoque->posicao($insumo, $data, comBaixas: false);
 
             return $posicao->custoMedio === null ? CustoInsumo::incompleto() : new CustoInsumo($posicao->custoMedio, false);
         }

@@ -13,8 +13,10 @@ use App\Models\FechamentoDiario;
 use App\Models\Insumo;
 use App\Models\Inventario;
 use App\Models\MovimentoEstoque;
+use App\Models\Produto;
 use App\Models\User;
 use App\Services\EstoqueService;
+use Database\Seeders\FichasSeeder;
 use Database\Seeders\InsumosSeeder;
 use Filament\Actions\CreateAction;
 use Filament\Forms\Components\Repeater;
@@ -187,4 +189,65 @@ it('troca a política de custo para média ponderada e recalcula os insumos', fu
 
     expect(Configuracao::valor(Configuracao::POLITICA_CUSTO))->toBe('media_ponderada')
         ->and($this->cafe->fresh()->custo_unitario_atual)->toBe('0.049320');
+});
+
+/**
+ * Café coado 100 ml = 7,5 g de café + 1 copo + açúcar, palito e guardanapo.
+ * Inventário 20/11: café 1000 g, copo 500. Fechamento 22/11: 20 vendidos + 2 descartados = 22.
+ */
+function cenarioBaixaCafe(object $teste): void
+{
+    $teste->seed(FichasSeeder::class);
+    $copo = Insumo::query()->where('nome', 'Copo de papel')->firstOrFail();
+    $produto = Produto::query()->where('nome', 'Café coado 100 ml')->firstOrFail();
+
+    contarEFechar('2026-11-20', [['insumo_id' => $teste->cafe->id, 'quantidade' => '1000'], ['insumo_id' => $copo->id, 'quantidade' => '500']]);
+    $teste->travelTo('2026-11-25 10:00');
+
+    $fechamento = FechamentoDiario::query()->create(['data' => '2026-11-22', 'faturamento_total' => '65.00']);
+    $fechamento->vendas()->create(['produto_id' => $produto->id, 'quantidade' => '20']);
+    $fechamento->sobras()->create(['produto_id' => $produto->id, 'produzido' => '24', 'sobra' => '2', 'destino' => 'descarte']);
+    $fechamento->sobras()->create(['produto_id' => $produto->id, 'produzido' => '0', 'sobra' => '2', 'destino' => 'reaproveitado']);
+}
+
+it('baixa o estoque pelas vendas dos fechamentos explodindo as fichas', function () {
+    cenarioBaixaCafe($this);
+
+    // 22 × 7,5 g = 165 g → 835 g; 22 copos → 478
+    Livewire::test(SaldoEstoque::class)
+        ->assertSee('835 g')
+        ->assertSee('478 un')
+        ->set('insumo', (string) $this->cafe->id)
+        ->assertSee('Baixa pelas vendas')
+        ->assertSee('Vendas de 22/11/2026 pelas fichas')
+        ->assertSee('-165');
+});
+
+it('mostra o desvio de cada insumo entre o real e o esperado pelas fichas (caso 8.9)', function () {
+    cenarioBaixaCafe($this);
+    $copo = Insumo::query()->where('nome', 'Copo de papel')->firstOrFail();
+    contarEFechar('2026-11-25', [['insumo_id' => $this->cafe->id, 'quantidade' => '800'], ['insumo_id' => $copo->id, 'quantidade' => '478']]);
+
+    // Café: real 200 g × esperado 165 g → +35 g × 0,04398 = R$ 1,54; copo sem desvio. Esperado 165 × 0,04398 + 22 × 0,2945 = 13,7357
+    Livewire::test(CmvReal::class)
+        ->assertSee('Desvio por insumo')
+        ->assertSee('+35')
+        ->assertSee('R$ 1,54')
+        ->assertSee('R$ 13,74')
+        ->assertSee('21,2%');
+});
+
+it('média ponderada não muda com a baixa pelas vendas', function () {
+    Configuracao::definir(Configuracao::POLITICA_CUSTO, 'media_ponderada');
+    cenarioBaixaCafe($this);
+    Compra::query()->create(['data' => '2026-11-24'])->itens()->create([
+        'insumo_id' => $this->cafe->id,
+        'embalagem_id' => $this->cafe->embalagens()->value('id'),
+        'qtd_embalagens' => '1',
+        'preco_total' => '30.00',
+    ]);
+
+    // Pesa os 1000 g contados (não os 835 esperados): (1000 × 0,04398 + 30) ÷ 1500 = 0,04932
+    expect($this->cafe->fresh()->custo_unitario_atual)->toBe('0.049320')
+        ->and((string) app(EstoqueService::class)->posicao($this->cafe)->saldo)->toBe('1335.000');
 });

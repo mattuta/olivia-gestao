@@ -13,6 +13,9 @@ enum TipoEvento: string
     /** Saída avulsa (perda, consumo interno, doação). */
     case Saida = 'saida';
 
+    /** Baixa teórica do dia: vendas (e sobras perdidas) dos fechamentos explodidas pelas fichas. */
+    case Baixa = 'baixa';
+
     /** Contagem de inventário fechado: o saldo passa a ser o contado. */
     case Contagem = 'contagem';
 
@@ -22,6 +25,7 @@ enum TipoEvento: string
             self::Compra => 'Compra',
             self::Entrada => 'Entrada avulsa',
             self::Saida => 'Saída avulsa',
+            self::Baixa => 'Baixa pelas vendas',
             self::Contagem => 'Inventário',
         };
     }

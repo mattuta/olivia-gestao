@@ -13,9 +13,13 @@
             <div class="olv-card"><span>Insumos nunca inventariados</span><strong>{{ $semContagem }}</strong></div>
         </div>
         <p class="olv-nota">
-            Sem baixa por vendas: o saldo é o último inventário fechado + compras + entradas − saídas avulsas desde então.
-            O consumo do dia a dia só aparece no próximo inventário — por isso o saldo tende a ficar <strong>acima</strong> do real.
+            Saldo esperado = último inventário fechado + compras + entradas − saídas avulsas − <strong>baixa pelas vendas</strong> desde então.
+            A baixa explode as fichas dos produtos vendidos nos fechamentos do dia (mais as sobras descartadas ou consumidas) até os insumos.
+            Dia sem vendas por produto lançadas não baixa nada; a diferença aparece como ajuste no próximo inventário.
         </p>
+        @if ($fichasComErro)
+            <p class="olv-nota olv-acima">Fichas que não puderam ser explodidas (sem baixa): {{ implode(' · ', $fichasComErro) }}.</p>
+        @endif
     </x-filament::section>
 
     <x-filament::section heading="Por insumo">
@@ -42,7 +46,7 @@
     </x-filament::section>
 
     @if ($insumoAtual)
-        <x-filament::section :heading="'Extrato — '.$insumoAtual->nome" description="Mais recente primeiro. No inventário, o movimento é o ajuste (contado − saldo anterior).">
+        <x-filament::section :heading="'Extrato — '.$insumoAtual->nome" description="Mais recente primeiro. No inventário, o movimento é o ajuste (contado − saldo esperado): negativo = sumiu mais do que as fichas previam.">
             @if ($extrato === [])
                 Nenhum movimento.
             @else
