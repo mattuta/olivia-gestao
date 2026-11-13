@@ -20,10 +20,45 @@ class Configuracao extends Model
 
     public const CMV_ALVO_PADRAO = 'cmv_alvo_padrao';
 
+    // Índices e metas (fase 5)
+    public const DATA_ABERTURA = 'data_abertura';
+
+    /** JSON: dias da semana abertos (0 = domingo … 6 = sábado). */
+    public const DIAS_FUNCIONAMENTO = 'dias_funcionamento';
+
+    /** JSON: peso de cada dia da semana na meta diária. */
+    public const PESOS_DIA = 'pesos_dia';
+
+    public const LUCRO_DESEJADO_MENSAL = 'lucro_desejado_mensal';
+
+    public const PERDAS_PERCENTUAL = 'perdas_percentual';
+
+    public const OUTROS_VARIAVEIS_PERCENTUAL = 'outros_variaveis_percentual';
+
+    /** CMV usado nos índices enquanto não há período de venda escolhido. */
+    public const CMV_PADRAO = 'cmv_padrao';
+
+    /** Período de venda cujo CMV geral alimenta os índices (vazio = usa o CMV padrão). */
+    public const CMV_PERIODO_VENDA_ID = 'cmv_periodo_venda_id';
+
+    public const TICKET_MEDIO_ESTIMADO = 'ticket_medio_estimado';
+
+    public const INVESTIMENTO_INICIAL = 'investimento_inicial';
+
     public const PADROES = [
         self::POLITICA_CUSTO => 'ultima_compra',
         self::TAXAS_VENDA_PERCENTUAL => '0',
         self::CMV_ALVO_PADRAO => '0.30',
+        self::DATA_ABERTURA => null,
+        self::DIAS_FUNCIONAMENTO => '[2,3,4,5,6,0]',
+        self::PESOS_DIA => '{"0":"1","1":"1","2":"1","3":"1","4":"1","5":"1","6":"1"}',
+        self::LUCRO_DESEJADO_MENSAL => '0',
+        self::PERDAS_PERCENTUAL => '0.03',
+        self::OUTROS_VARIAVEIS_PERCENTUAL => '0',
+        self::CMV_PADRAO => '0.30',
+        self::CMV_PERIODO_VENDA_ID => null,
+        self::TICKET_MEDIO_ESTIMADO => null,
+        self::INVESTIMENTO_INICIAL => '0',
     ];
 
     public static function valor(string $chave): ?string
@@ -34,6 +69,11 @@ class Configuracao extends Model
     public static function definir(string $chave, ?string $valor): void
     {
         static::query()->updateOrCreate(['chave' => $chave], ['valor' => $valor]);
+    }
+
+    public static function json(string $chave): array
+    {
+        return json_decode(self::valor($chave) ?? '[]', true) ?: [];
     }
 
     public static function politicaCusto(): PoliticaCusto

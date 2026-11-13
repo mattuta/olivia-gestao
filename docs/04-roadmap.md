@@ -51,12 +51,14 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] Produto com vendas lançadas não pode ser excluído (só desativado)
 - **Pronto quando:** caso 4.1 passa. ✅ (152,585 ÷ 575 = 26,54%)
 
-## Fase 5 — Índices, metas e projeções (ver `06-indices-e-projecoes.md`)
-- Tabelas: contas_fixas (com vigência e recorrência), equipamentos, meios_pagamento, calendario_excecoes, metas/configurações financeiras
-- `CalculadoraIndices` pura: fixos do mês, MC %, ponto de equilíbrio, meta mensal/diária (simples e por peso), clientes/dia, payback
-- Telas: Configuração financeira, Painel do mês, Projeção 12 meses, Simulador de cenários
-- Seeder com o aluguel real (R$ 1.000 meses 1–6; R$ 1.200 meses 7–12); demais contas como exemplo para editar
-- **Pronto quando:** casos 5.x passam.
+## Fase 5 — Índices, metas e projeções ✅ (concluída em 2026-11-12; ver `06-indices-e-projecoes.md`)
+- [x] Tabelas: contas_fixas (vigência + recorrência mensal/anual/eventual), equipamentos, meios_pagamento, calendario_excecoes; chaves novas em `configuracoes`
+- [x] Domínio puro em `app/Domain/Indices/`: `CalculadoraIndices` (fixos do mês, taxa média, MC %, ponto de equilíbrio, meta mensal/diária simples e por peso, clientes/dia, dia mínimo, custo fixo por dia, lucro projetado, margem de segurança, payback, projeção de fechamento, meta em produtos pelo mix), `Calendario`, `Cenario`; `IndicesService` liga ao banco
+- [x] Grupo **Financeiro**: Configuração financeira (calendário, pesos por dia, CMV informado ou do período de venda, perdas, outros variáveis, metas, taxas das fichas), Contas fixas (ação "Novo valor" encerra a vigência anterior), Equipamentos (depreciação), Meios de pagamento (taxa média e aviso quando Σ ≠ 100%), Feriados e exceções
+- [x] Grupo **Metas**: Painel do mês (PE, metas, meta por dia da semana, meta em produtos, "e se eu faturar R$ X" → lucro/margem de segurança/payback, custos variáveis, peso de cada conta fixa), Projeção 12 meses, Simulador de cenários (custos fixos a mais, preço ±%, CMV, lucro, dias abertos — lado a lado)
+- [x] `FinanceiroSeeder`: aluguel real (R$ 1.000 meses 1–6; R$ 1.200 do mês 7 em diante, sem fim); demais contas, equipamento, meios e metas = cenário de exemplo dos casos 5.x, com abertura provisória em 01/11/2026
+- **Pronto quando:** casos 5.x passam. ✅ (PE 5.482,16 · meta 7.760,06 · meta/dia 352,73 · mês 7: 3.810,00 / 5.785,88)
+- Gráfico realizado × meta fica para a fase 6 (depende dos fechamentos diários).
 
 ## Fase 6 — Fechamento do dia e acompanhamento
 - fechamentos_diarios (+ por meio de pagamento, + vendas por produto opcional), producao_sobras

@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             UsuarioAdminSeeder::class,
             InsumosSeeder::class,
             FichasSeeder::class,
+            FinanceiroSeeder::class,
         ]);
     }
 }

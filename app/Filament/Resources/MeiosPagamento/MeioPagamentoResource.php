@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Filament\Resources\MeiosPagamento;
+
+use App\Domain\Indices\CalculadoraIndices;
+use App\Filament\Resources\MeiosPagamento\Pages\ManageMeiosPagamento;
+use App\Filament\Support\CampoPercentual;
+use App\Models\MeioPagamento;
+use App\Support\Formato;
+use BackedEnum;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use UnitEnum;
+
+class MeioPagamentoResource extends Resource
+{
+    protected static ?string $model = MeioPagamento::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCreditCard;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Financeiro';
+
+    protected static ?string $slug = 'meios-pagamento';
+
+    protected static ?string $modelLabel = 'meio de pagamento';
+
+    protected static ?string $pluralModelLabel = 'meios de pagamento';
+
+    protected static ?string $recordTitleAttribute = 'nome';
+
+    protected static ?int $navigationSort = 3;
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                TextInput::make('nome')
+                    ->required()
+                    ->unique(ignoreRecord: true)
+                    ->maxLength(255),
+                CampoPercentual::make('taxa_percentual')
+                    ->label('Taxa')
+                    ->required()
+                    ->minValue(0)
+                    ->maxValue(100),
+                CampoPercentual::make('participacao_estimada')
+                    ->label('Participação no faturamento')
+                    ->required()
+                    ->minValue(0)
+                    ->maxValue(100)
+                    ->helperText('Quanto do faturamento passa por este meio. A soma dos ativos deve dar 100%.'),
+                Toggle::make('ativo')
+                    ->default(true),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->defaultSort('nome')
+            ->description(fn () => self::resumo())
+            ->columns([
+                TextColumn::make('nome')
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('taxa_percentual')
+                    ->label('Taxa')
+                    ->sortable()
+                    ->state(fn (MeioPagamento $record) => Formato::percentual($record->taxa_percentual, 2)),
+                TextColumn::make('participacao_estimada')
+                    ->label('Participação')
+                    ->sortable()
+                    ->state(fn (MeioPagamento $record) => Formato::percentual($record->participacao_estimada)),
+                IconColumn::make('ativo')
+                    ->boolean(),
+            ])
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
+            ]);
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ManageMeiosPagamento::route('/'),
+        ];
+    }
+
+    /** "Taxa média: 1,15% · participações somam 100,0%" (com aviso quando não somam 100%). */
+    public static function resumo(): string
+    {
+        $meios = MeioPagamento::query()->where('ativo', true)->get()->map->paraDados();
+        $soma = CalculadoraIndices::somaParticipacoes($meios);
+
+        return 'Taxa média: '.Formato::percentual(CalculadoraIndices::taxaMedia($meios), 2)
+            .' · participações somam '.Formato::percentual($soma)
+            .($soma->isEqualTo(1) ? '' : ' — atenção: deveria dar 100%');
+    }
+}
