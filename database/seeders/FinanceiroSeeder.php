@@ -67,8 +67,11 @@ class FinanceiroSeeder extends Seeder
             Configuracao::INVESTIMENTO_INICIAL => '15000',
         ];
 
+        // Não sobrescreve o que já foi editado (só o que ainda está no padrão ou não existe)
         foreach ($configuracoes as $chave => $valor) {
-            if (! Configuracao::query()->where('chave', $chave)->exists()) {
+            $atual = Configuracao::query()->where('chave', $chave)->first();
+
+            if ($atual === null || $atual->valor === Configuracao::PADROES[$chave]) {
                 Configuracao::definir($chave, $valor);
             }
         }

@@ -27,7 +27,7 @@ class Produto extends Model
 
         // Componentes são polimórficos (sem FK): remove junto
         static::deleting(function (Produto $produto) {
-            if ($produto->vendas()->exists()) {
+            if ($produto->temVendas()) {
                 throw new LogicException("O produto \"{$produto->nome}\" tem vendas lançadas e não pode ser excluído; desative-o.");
             }
 
@@ -65,6 +65,14 @@ class Produto extends Model
     public function vendas(): HasMany
     {
         return $this->hasMany(VendaPeriodo::class);
+    }
+
+    /** Vendas em período, em fechamento do dia ou sobra lançada: não pode ser excluído, só desativado. */
+    public function temVendas(): bool
+    {
+        return $this->vendas()->exists()
+            || FechamentoVenda::query()->where('produto_id', $this->id)->exists()
+            || ProducaoSobra::query()->where('produto_id', $this->id)->exists();
     }
 
     public function paraDados(): DadosProduto

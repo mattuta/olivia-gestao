@@ -82,7 +82,7 @@ class ProdutosTable
                 EditAction::make(),
                 // Com vendas lançadas: só desativar
                 DeleteAction::make()
-                    ->hidden(fn (Produto $record) => $record->vendas()->exists()),
+                    ->hidden(fn (Produto $record) => $record->temVendas()),
             ]);
     }
 }

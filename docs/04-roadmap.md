@@ -60,12 +60,15 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - **Pronto quando:** casos 5.x passam. ✅ (PE 5.482,16 · meta 7.760,06 · meta/dia 352,73 · mês 7: 3.810,00 / 5.785,88)
 - Gráfico realizado × meta fica para a fase 6 (depende dos fechamentos diários).
 
-## Fase 6 — Fechamento do dia e acompanhamento
-- fechamentos_diarios (+ por meio de pagamento, + vendas por produto opcional), producao_sobras
-- Tela "Hoje" mobile-first: meta do dia, quanto falta, lançamento do fechamento
-- Realizado × meta, projeção de fechamento, ticket médio real, perda real
-- Vendas por produto do fechamento alimentam o mix da fase 4 automaticamente
-- Pesos por dia da semana recalculados pelas médias reais
+## Fase 6 — Fechamento do dia e acompanhamento ✅ (concluída em 2026-11-12)
+- [x] fechamentos_diarios (data única) + fechamento_pagamentos + fechamento_vendas (opcional) + producao_sobras (ligadas ao fechamento, com cópia do custo unitário do produto no dia)
+- [x] `CalculadoraAcompanhamento` pura: realizado × meta dia a dia e acumulado, projeção de fechamento, ticket médio real, faturamento por hora, perda real (só descarte; consumo de funcionário à parte), pesos pelas médias reais; `AcompanhamentoService` liga ao banco
+- [x] **Dashboard (tela inicial depois do login)**: "Hoje" (meta do dia, vendido, quanto falta ou quanto passou, clientes estimados pelo ticket real/estimado, botão lançar/editar fechamento), o mês até agora (faturamento × meta até hoje, projeção × meta e equilíbrio, ticket, perda real × estimada, CMV médio do cardápio, MC), gráfico realizado × meta acumulado e alertas (dias sem fechamento, CMV acima do alvo, insumo sem custo, configuração pendente)
+- [x] Grupo **Dia a dia**: Fechamentos do dia (formulário mobile-first; meios de pagamento pré-preenchidos e somados no faturamento; prévia com meta, atingimento, ticket e diferença dos meios; lançar um dia já lançado abre a edição) e Acompanhamento do mês (tabela dia a dia, links para lançar)
+- [x] Vendas por produto dos fechamentos mantêm o período de venda **automático** do mês ("Fechamentos — Novembro/2026"), somente leitura, usável como fonte do CMV dos índices
+- [x] Configuração financeira: ação "Pesos pelas médias reais" (últimas 8 semanas; exige fechamento em todos os dias de funcionamento)
+- [x] Produto com venda em fechamento ou sobra lançada não pode ser excluído
+- **Regras:** dia aberto já passado sem fechamento conta como zero no acumulado e na projeção (e aparece nos alertas); hoje só conta depois de lançado; dia extra com fechamento entra no realizado sem meta.
 
 ## Fase 7 — Inteligência de cardápio e produção
 - Sugestão de produção do dia (média por dia da semana das últimas 4 semanas)

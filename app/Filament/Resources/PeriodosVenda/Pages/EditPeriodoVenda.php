@@ -24,6 +24,7 @@ class EditPeriodoVenda extends EditRecord
         return [
             Action::make('importarCsv')
                 ->label('Importar CSV')
+                ->hidden(fn () => $this->record->automatico)
                 ->icon('heroicon-o-arrow-up-tray')
                 ->modalDescription('Uma linha por produto: "produto;quantidade" (cabeçalho opcional, vírgula ou ponto e vírgula). O nome precisa ser igual ao cadastrado.')
                 ->schema([

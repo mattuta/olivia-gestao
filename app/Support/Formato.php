@@ -5,6 +5,8 @@ namespace App\Support;
 use Brick\Math\BigDecimal;
 use Brick\Math\BigNumber;
 use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
+use DateTimeInterface;
 
 /**
  * Formatação pt_BR para exibição. Arredonda (HALF_UP) apenas aqui, nunca nos cálculos.
@@ -33,6 +35,12 @@ final class Formato
         $valor = BigDecimal::of($valor)->strippedOfTrailingZeros();
 
         return self::numero($valor, max(0, $valor->getScale()));
+    }
+
+    /** "Novembro/2026" */
+    public static function mes(DateTimeInterface $data): string
+    {
+        return ucfirst(CarbonImmutable::instance($data)->locale('pt_BR')->translatedFormat('F/Y'));
     }
 
     public static function numero(BigNumber|int|string $valor, int $casas = 2): string

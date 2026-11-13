@@ -15,7 +15,7 @@ class EditProduto extends EditRecord
         return [
             // Com vendas lançadas: só desativar
             DeleteAction::make()
-                ->hidden(fn () => $this->record->vendas()->exists()),
+                ->hidden(fn () => $this->record->temVendas()),
         ];
     }
 }

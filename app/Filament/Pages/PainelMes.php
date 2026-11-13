@@ -6,6 +6,7 @@ use App\Domain\Indices\CalculadoraIndices;
 use App\Domain\Indices\Calendario;
 use App\Models\Configuracao;
 use App\Services\IndicesService;
+use App\Support\Formato;
 use BackedEnum;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -86,7 +87,7 @@ class PainelMes extends Page
 
     public static function nomeMes(CarbonImmutable $data): string
     {
-        return ucfirst($data->locale('pt_BR')->translatedFormat('F/Y'));
+        return Formato::mes($data);
     }
 
     private function dataDoMes(): CarbonImmutable

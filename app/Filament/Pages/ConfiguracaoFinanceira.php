@@ -7,6 +7,9 @@ use App\Filament\Resources\MeiosPagamento\MeioPagamentoResource;
 use App\Filament\Support\CampoPercentual;
 use App\Models\Configuracao;
 use App\Models\PeriodoVenda;
+use App\Services\AcompanhamentoService;
+use App\Services\IndicesService;
+use App\Support\Formato;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
@@ -170,6 +173,53 @@ class ConfiguracaoFinanceira extends Page
                             ->maxValue(95),
                     ]),
             ]);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('pesosReais')
+                ->label('Pesos pelas médias reais')
+                ->icon(Heroicon::OutlinedArrowPath)
+                ->modalHeading('Recalcular os pesos pelos fechamentos')
+                ->modalDescription(fn () => $this->descricaoPesosReais())
+                ->modalSubmitActionLabel('Usar estes pesos')
+                ->action(function () {
+                    $reais = app(AcompanhamentoService::class)->pesosReais();
+
+                    if ($reais['faltam'] !== []) {
+                        Notification::make()->danger()
+                            ->title('Faltam fechamentos de: '.self::nomesDias($reais['faltam']))
+                            ->body('Todos os dias de funcionamento precisam ter fechamento nas últimas 8 semanas.')
+                            ->send();
+
+                        return;
+                    }
+
+                    // Dias fechados mantêm o peso atual; só a proporção entre os dias abertos importa
+                    $pesos = array_replace(app(IndicesService::class)->pesos(), $reais['pesos']);
+                    Configuracao::definir(Configuracao::PESOS_DIA, json_encode(array_map('strval', $pesos), JSON_FORCE_OBJECT));
+                    $this->mount();
+
+                    Notification::make()->success()->title('Pesos atualizados pelas médias reais')->send();
+                }),
+        ];
+    }
+
+    private function descricaoPesosReais(): string
+    {
+        $reais = app(AcompanhamentoService::class)->pesosReais();
+        $pesos = collect($reais['pesos'])->map(fn ($peso, $dia) => Calendario::NOMES_DIAS[$dia].' '.Formato::numero($peso))->join(' · ');
+
+        return "Média do faturamento por dia da semana nas últimas 8 semanas ({$reais['fechamentos']} fechamentos): "
+            .($pesos ?: 'nenhum fechamento.')
+            .($reais['faltam'] ? ' Faltam dados de: '.self::nomesDias($reais['faltam']).'.' : '');
+    }
+
+    /** @param  list<int>  $dias */
+    private static function nomesDias(array $dias): string
+    {
+        return collect($dias)->map(fn ($dia) => Calendario::NOMES_DIAS[$dia])->join(', ');
     }
 
     public function content(Schema $schema): Schema

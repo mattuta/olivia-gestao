@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Período com as quantidades vendidas de cada produto (base do CMV geral teórico).
  */
 #[Table('periodos_venda')]
-#[Fillable(['nome', 'data_inicio', 'data_fim', 'observacoes'])]
+#[Fillable(['nome', 'data_inicio', 'data_fim', 'observacoes', 'automatico'])]
 class PeriodoVenda extends Model
 {
     protected function casts(): array
@@ -19,6 +19,7 @@ class PeriodoVenda extends Model
         return [
             'data_inicio' => 'date',
             'data_fim' => 'date',
+            'automatico' => 'boolean',
         ];
     }
 

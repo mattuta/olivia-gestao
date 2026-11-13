@@ -4,6 +4,7 @@ namespace App\Filament\Resources\PeriodosVenda\Schemas;
 
 use App\Domain\Custos\CalculadoraCmvGeral;
 use App\Domain\Custos\ItemMix;
+use App\Models\PeriodoVenda;
 use App\Models\Produto;
 use App\Services\CustoFichaService;
 use App\Support\Formato;
@@ -43,12 +44,15 @@ class PeriodoVendaForm
                             ->columnSpanFull(),
                     ]),
                 Section::make('Vendas do período')
-                    ->description('Quantidade vendida de cada produto. Também dá para importar um CSV (botão no topo da edição).')
+                    ->description(fn (?PeriodoVenda $record) => $record?->automatico
+                        ? 'Período automático: as quantidades vêm das vendas por produto dos fechamentos do dia e não são editadas aqui.'
+                        : 'Quantidade vendida de cada produto. Também dá para importar um CSV (botão no topo da edição).')
                     ->columnSpanFull()
                     ->schema([
                         Repeater::make('vendas')
                             ->hiddenLabel()
                             ->relationship()
+                            ->disabled(fn (?PeriodoVenda $record) => (bool) $record?->automatico)
                             ->defaultItems(0)
                             ->addActionLabel('Adicionar produto')
                             ->columns(3)

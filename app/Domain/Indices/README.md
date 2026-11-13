@@ -9,4 +9,7 @@ meta traduzida em produtos), `Calendario` (dias abertos com exceções, pesos, "
 DTOs: `DadosContaFixa`, `DadosEquipamento`, `DadosMeioPagamento`, `ParametrosIndices`, `ResultadoIndices`, `ResultadoCustosFixos`,
 `LinhaCustoFixo`, `IndicesMes`; enum `Recorrencia`.
 
-A ponte com o banco fica em `App\Services\IndicesService`.
+Fase 6: `CalculadoraAcompanhamento` (realizado × meta, projeção, ticket médio real, faturamento por hora, perda real, pesos pelas
+médias reais). DTOs: `DadosFechamento`, `DadosSobra`, `LinhaDia`, `ResultadoAcompanhamento`, `ResultadoPerda`; enum `DestinoSobra`.
+
+A ponte com o banco fica em `App\Services\IndicesService` e `App\Services\AcompanhamentoService`.
