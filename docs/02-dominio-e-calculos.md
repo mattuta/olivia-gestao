@@ -217,4 +217,4 @@ margem_contrib = preco − custo_unitario − preco × taxas_venda_percentual
 ```
 Seção e rascunho: CMV médio = média simples dos CMV % (como 7.2, não ponderado), faixa de preços (menor e maior). Comparação com o cardápio atual: CMV médio dos produtos ativos hoje; **entram** (inativos hoje no rascunho), **saem** (ativos hoje fora do rascunho), preços alterados.
 
-**Aplicar no cardápio**: produtos do rascunho ficam ativos, com `categoria` = nome da seção e o preço planejado como preço de venda; ativos fora do rascunho são desativados; os preços planejados são limpos (o rascunho continua). Rascunho vazio não pode ser aplicado.
+**Aplicar no cardápio**: produtos do rascunho ficam ativos com o preço planejado como preço de venda (a `categoria` do produto não muda: a seção é só do cardápio); ativos fora do rascunho são desativados; os preços planejados são limpos (o rascunho continua). Rascunho vazio não pode ser aplicado.

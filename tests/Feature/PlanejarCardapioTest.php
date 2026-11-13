@@ -71,7 +71,7 @@ it('não salva produto repetido no rascunho', function () {
     expect(CardapioItem::count())->toBe(0);
 });
 
-it('aplica o rascunho: preço, entra, sai e categoria pela seção', function () {
+it('aplica o rascunho: preço, entra e sai, sem mexer na categoria', function () {
     $novo = produtoPlanejamento('Cappuccino', ativo: false);
     $sai = produtoPlanejamento('Bolo de laranja');
 
@@ -84,10 +84,10 @@ it('aplica o rascunho: preço, entra, sai e categoria pela seção', function ()
         ->assertNotified('Cardápio aplicado');
 
     expect(cafeDoRascunho()->preco_venda)->toBe('3.50')
-        ->and(cafeDoRascunho()->categoria)->toBe('Cafés')
+        ->and(cafeDoRascunho()->categoria)->toBe('Bebidas quentes')
         ->and(cafeDoRascunho()->cmv_percentual)->toBe('0.2217')
         ->and($novo->fresh()->ativo)->toBeTrue()
-        ->and($novo->fresh()->categoria)->toBe('Cafés')
+        ->and($novo->fresh()->categoria)->toBe('Doces')
         ->and($sai->fresh()->ativo)->toBeFalse()
         ->and(CardapioItem::query()->whereNotNull('preco_planejado')->count())->toBe(0);
 });

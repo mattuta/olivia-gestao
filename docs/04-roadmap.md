@@ -95,7 +95,7 @@ Use o skill `/implementar-fase N` para começar uma fase.
 ## Fase 10 — Planejamento de cardápio ✅ (concluída em 2026-11-13)
 - [x] `PlanejadorCardapio` puro (`app/Domain/Cardapio/`): cada item com o preço planejado (ou o atual), CMV %, preço sugerido, margem e status; resumo por seção (CMV médio, faixa de preços) e comparação com o cardápio atual (CMV médio, entram, saem, preços alterados)
 - [x] Rascunho único (`cardapio_secoes`, `cardapio_itens`) na página **Planejar cardápio**: seções e produtos em ordem, preço planejado opcional, prévia ao vivo; "Começar do cardápio atual" (ativos agrupados pela categoria)
-- [x] **Aplicar no cardápio** (com confirmação): preços planejados viram preço de venda, categoria = seção, produtos do rascunho ativados e os de fora desativados
+- [x] **Aplicar no cardápio** (com confirmação): preços planejados viram preço de venda (categoria do produto não muda), produtos do rascunho ativados e os de fora desativados
 - [x] Impressão A4 do rascunho (uso interno, com custo, CMV e margem)
 - **Pronto quando:** casos 10.x passam. ✅
 

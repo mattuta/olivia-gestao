@@ -167,7 +167,7 @@ class PlanejarCardapio extends Page
         return count($resultado->precosAlterados()).' preço(s) alterado(s), '
             .count($resultado->entram()).' produto(s) ativado(s), '
             .count($resultado->saem).' desativado(s) (fora do rascunho). '
-            .'A categoria de cada produto passa a ser o nome da seção. O rascunho é salvo antes.';
+            .'A categoria dos produtos não muda. O rascunho é salvo antes.';
     }
 
     protected function getViewData(): array

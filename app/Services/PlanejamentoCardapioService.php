@@ -120,7 +120,7 @@ class PlanejamentoCardapioService
     }
 
     /**
-     * Aplica o rascunho salvo: produtos do rascunho ficam ativos, com a categoria = seção e o preço planejado;
+     * Aplica o rascunho salvo: produtos do rascunho ficam ativos com o preço planejado (a categoria não muda: seção é só do cardápio);
      * os ativos fora do rascunho são desativados. Os preços planejados viram os atuais (o rascunho continua).
      *
      * @return array{precos: int, ativados: int, desativados: int}
@@ -135,16 +135,13 @@ class PlanejamentoCardapioService
         $contagem = ['precos' => count($resultado->precosAlterados()), 'ativados' => count($resultado->entram()), 'desativados' => count($resultado->saem)];
 
         DB::transaction(function () use ($resultado) {
-            foreach (CardapioSecao::query()->with('itens.produto')->get() as $secao) {
-                foreach ($secao->itens as $item) {
-                    $item->produto->fill([
-                        'ativo' => true,
-                        'categoria' => $secao->nome,
-                        'preco_venda' => $item->preco_planejado ?? $item->produto->preco_venda,
-                    ])->save();
+            foreach (CardapioItem::query()->with('produto')->get() as $item) {
+                $item->produto->fill([
+                    'ativo' => true,
+                    'preco_venda' => $item->preco_planejado ?? $item->produto->preco_venda,
+                ])->save();
 
-                    $item->update(['preco_planejado' => null]);
-                }
+                $item->update(['preco_planejado' => null]);
             }
 
             Produto::query()->whereKey(array_keys($resultado->saem))->get()
