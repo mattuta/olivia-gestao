@@ -204,3 +204,17 @@ Ordem: data e id da compra. A primeira compra (ou anterior com custo 0) não tem
 
 Exemplo: café 0,043980/g → compra de 1 Pacote (500 g) por R$ 30,00 = 0,060000/g → **+36,4%**; o Café coado 100 ml passa do CMV alvo.
 Na tela do insumo, custo por g/ml é exibido por kg/l (só exibição).
+
+## 12. Planejamento do cardápio (fase 10)
+
+Um **rascunho** único do próximo cardápio: seções em ordem, cada uma com produtos (fichas de venda) e um **preço planejado** opcional (vazio = mantém o atual). Cada produto aparece uma vez só.
+
+Por item, com o preço que vai valer (`planejado ?? atual`) e o custo vigente da ficha (mesmas fórmulas da seção 6):
+```
+cmv_percentual = custo_unitario ÷ preco          (sem preço → "sem preço")
+preco_sugerido = custo_unitario ÷ cmv_alvo
+margem_contrib = preco − custo_unitario − preco × taxas_venda_percentual
+```
+Seção e rascunho: CMV médio = média simples dos CMV % (como 7.2, não ponderado), faixa de preços (menor e maior). Comparação com o cardápio atual: CMV médio dos produtos ativos hoje; **entram** (inativos hoje no rascunho), **saem** (ativos hoje fora do rascunho), preços alterados.
+
+**Aplicar no cardápio**: produtos do rascunho ficam ativos, com `categoria` = nome da seção e o preço planejado como preço de venda; ativos fora do rascunho são desativados; os preços planejados são limpos (o rascunho continua). Rascunho vazio não pode ser aplicado.

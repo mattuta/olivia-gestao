@@ -121,3 +121,13 @@ Café: compra A (01/11) = 3 Pacotes (500 g) por R$ 65,97; B (10/11) = 2 Pacotes 
 | 9.1 | Variação de B sobre A | 0.043980 → 0.050000; variação **0.136880** (+13,7%); alerta com limite 10%, não com 15% |
 | 9.2 | C soma os dois itens | 2000 g; 89.94; **0.044970**; variação **−0.100600** (queda não alerta) |
 | 9.3 | Limite 0 (ou vazio); primeira compra | sem alerta; A sem variação |
+
+## 10. Planejamento do cardápio
+
+Café coado 100 ml: custo 0.775850, preço atual 3,25, alvo 0,25.
+
+| Caso | Cenário | Esperado |
+|---|---|---|
+| 10.1 | Preço planejado 3,50 / 2,90 / vazio | 3,50 → CMV **0.2216714286** (ok), margem 2.724150, sugerido 3.103400; 2,90 → **0.2675344828** (acima); vazio → usa 3,25, sem mudança de preço |
+| 10.2 | Bebidas: café (3,50) + Cappuccino (custo 1,20, 6,00, inativo); Salgados: pão de queijo (0,90, atual 5,00); ativos hoje: café, pão de queijo, bolo (CMV 0,2387 / 0,18 / 0,30) | Bebidas CMV médio **0.2108357143**, preços 3,50–6,00; rascunho **0.2005571429**; atual 0.2395666667; entra Cappuccino; sai Bolo |
+| 10.3 | Mesmo produto em duas seções; produto sem preço | erro "aparece mais de uma vez"; status "sem preço", sem CMV nem margem |
