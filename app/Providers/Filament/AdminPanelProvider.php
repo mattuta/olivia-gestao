@@ -26,6 +26,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile(isSimple: false)
             ->brandName('Olívia — Gestão')
             ->colors([
                 'primary' => Color::Amber,
@@ -36,7 +37,7 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->navigationGroups(['Dia a dia', 'Metas', 'CMV geral', 'Estoque', 'Financeiro'])
+            ->navigationGroups(['Dia a dia', 'Metas', 'CMV geral', 'Estoque', 'Financeiro', 'Sistema'])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

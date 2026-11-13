@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Filament\Widgets\AlertasWidget;
 use App\Filament\Widgets\HojeWidget;
 use App\Filament\Widgets\MesWidget;
+use App\Filament\Widgets\PrimeirosPassosWidget;
 use App\Filament\Widgets\RealizadoMetaChart;
 use Filament\Pages\Dashboard as BaseDashboard;
 
@@ -20,6 +21,7 @@ class Dashboard extends BaseDashboard
     public function getWidgets(): array
     {
         return [
+            PrimeirosPassosWidget::class,
             HojeWidget::class,
             MesWidget::class,
             RealizadoMetaChart::class,

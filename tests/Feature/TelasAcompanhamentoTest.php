@@ -20,15 +20,15 @@ use App\Models\Produto;
 use App\Models\User;
 use App\Services\IndicesService;
 use App\Support\Formato;
+use Database\Seeders\CenarioExemploSeeder;
 use Database\Seeders\FichasSeeder;
-use Database\Seeders\FinanceiroSeeder;
 use Database\Seeders\InsumosSeeder;
 use Filament\Forms\Components\Repeater;
 use Livewire\Livewire;
 
 beforeEach(function () {
     $this->actingAs(User::factory()->create());
-    $this->seed([InsumosSeeder::class, FichasSeeder::class, FinanceiroSeeder::class]);
+    $this->seed([InsumosSeeder::class, FichasSeeder::class, CenarioExemploSeeder::class]);
     $this->cafe = Produto::query()->where('nome', 'Café coado 100 ml')->firstOrFail();
     $this->pix = MeioPagamento::query()->where('nome', 'Pix')->firstOrFail();
     $this->debito = MeioPagamento::query()->where('nome', 'Débito')->firstOrFail();

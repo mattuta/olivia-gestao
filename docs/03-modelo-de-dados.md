@@ -16,6 +16,7 @@
 > - **Fase 9:** nada novo é gravado: o histórico de custo sai de `compra_itens` a cada consulta. Chave nova `alerta_alta_insumo` (fração, padrão 0.10; 0 desliga).
 > - **Fase 10:** rascunho único do cardápio: `cardapio_secoes` (nome, ordem) e `cardapio_itens` (`cardapio_secao_id` cascade, `produto_id` único e cascade — produto excluído sai do rascunho, `preco_planejado` decimal(12,2) null = mantém o atual, ordem). Nada é calculado e guardado: a prévia usa o custo vigente das fichas.
 > - **Fase 11:** `contas_fixas` ganhou `dia_vencimento`, `mes_vencimento` (só anual), `dia_desconto` e `valor_com_desconto` (todos opcionais). Tabela `pagamentos_contas` (`conta_fixa_id` restrict, `competencia` "Y-m", `data`, `valor`, `observacoes`; única por conta e competência). A agenda (vencimentos, situação, totais) não é guardada.
+> - **Fase 12:** sem tabelas novas. Backups são arquivos (`config('olivia.backups')`, padrão `storage/app/backups`), cópias do SQLite com `VACUUM INTO`.
 > - `configuracoes` tem padrões em `Configuracao::PADROES` (`politica_custo = ultima_compra`, `taxas_venda_percentual = 0`, `cmv_alvo_padrao = 0.30`).
 
 ## categorias_insumo

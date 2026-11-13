@@ -14,13 +14,13 @@ use App\Models\ContaFixa;
 use App\Models\Equipamento;
 use App\Models\MeioPagamento;
 use App\Models\User;
-use Database\Seeders\FinanceiroSeeder;
+use Database\Seeders\CenarioExemploSeeder;
 use Filament\Actions\CreateAction;
 use Livewire\Livewire;
 
 beforeEach(function () {
     $this->actingAs(User::factory()->create());
-    $this->seed(FinanceiroSeeder::class);
+    $this->seed(CenarioExemploSeeder::class);
 });
 
 it('mostra ponto de equilíbrio, metas e custos fixos no painel do mês (casos 5.1 a 5.7)', function () {

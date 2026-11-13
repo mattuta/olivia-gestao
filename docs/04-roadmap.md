@@ -107,9 +107,19 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] Alertas no Início: contas vencidas, desconto acabando e conta vencendo hoje ou amanhã
 - **Pronto quando:** casos 11.x passam. ✅
 
+## Fase 12 — Pronto para abrir ✅ (concluída em 2026-11-13)
+- [x] Seeders: `FinanceiroSeeder` só com o real (aluguel a partir da abertura prevista, 12/2026); o cenário de exemplo virou `CenarioExemploSeeder` (testes e demonstração, fora do `db:seed`)
+- [x] `olivia:limpar-exemplo` (e botão nos Primeiros passos): remove o exemplo que não foi mexido (conta sem pagamento e sem vencimento, meio sem fechamento, configuração igual ao exemplo; as duas faixas do aluguel juntas), com backup antes
+- [x] **Primeiros passos** no Início: dados de exemplo, abertura, meios de pagamento, contas com vencimento, insumos com compra, fichas com preço, inventário inicial, primeiro backup; some quando tudo estiver feito
+- [x] Backup: `olivia:backup` (`VACUUM INTO`, últimos 30 em `storage/app/backups`), diário pelo agendador; tela **Sistema → Backups** (fazer e baixar)
+- [x] **Sistema → Usuários** (todos com acesso completo) e página de Perfil para trocar a própria senha
+- [x] Uso local: `iniciar-olivia.bat` (backup, migrations, agendador e servidor na rede local para o celular) e `docs/07-uso-local.md`
+
 ## Fase final — Manual de uso
 - Manual do sistema para o dia a dia da cafeteria (a fazer no fim do projeto)
 
 ## Ideias depois
+- Publicar num servidor online (guia em `docs/07-uso-local.md`)
+- Permissões por perfil (dono × equipe só no dia a dia)
 - Planejamento: itens só como ideia (sem ficha) e mix estimado por dia com CMV geral e margem projetados
 - Cardápio público gerado das fichas ativas (não por enquanto)

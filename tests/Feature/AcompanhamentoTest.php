@@ -7,12 +7,12 @@ use App\Models\Produto;
 use App\Services\AcompanhamentoService;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Database\Seeders\CenarioExemploSeeder;
 use Database\Seeders\FichasSeeder;
-use Database\Seeders\FinanceiroSeeder;
 use Database\Seeders\InsumosSeeder;
 
 beforeEach(function () {
-    $this->seed([InsumosSeeder::class, FichasSeeder::class, FinanceiroSeeder::class]);
+    $this->seed([InsumosSeeder::class, FichasSeeder::class, CenarioExemploSeeder::class]);
     $this->cafe = Produto::query()->where('nome', 'Café coado 100 ml')->firstOrFail();
     $this->servico = app(AcompanhamentoService::class);
 });

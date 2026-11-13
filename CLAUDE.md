@@ -12,6 +12,7 @@ Idioma: interface, nomes de domínio e mensagens em **português do Brasil**. C�
 - `docs/04-roadmap.md` — fases e escopo de cada uma (leia ao iniciar uma fase)
 - `docs/05-casos-de-teste.md` — casos dourados com valores esperados
 - `docs/06-indices-e-projecoes.md` — ponto de equilíbrio, metas diárias, contas fixas, fechamento do dia (fases 5–7)
+- `docs/07-uso-local.md` — rodar na cafeteria, backup, começar com dados reais
 - `docs/dados-iniciais/` — dados reais da planilha atual (usar nos seeders)
 
 ## Stack
@@ -26,7 +27,8 @@ Idioma: interface, nomes de domínio e mensagens em **português do Brasil**. C�
 - Testes: `php artisan test` (ou `./vendor/bin/pest --filter=Nome`)
 - Formatar: `./vendor/bin/pint`
 - Banco do zero com dados reais: `php artisan migrate:fresh --seed` (pedir confirmação antes)
-- Servidor: `composer run dev`
+- Servidor: `composer run dev` (uso real na cafeteria: `iniciar-olivia.bat`, ver `docs/07-uso-local.md`)
+- Backup do banco: `php artisan olivia:backup`; tirar o cenário de exemplo: `php artisan olivia:limpar-exemplo`
 
 ## Regras de arquitetura
 1. **Cálculo fica fora do Eloquent e do Filament.** Toda regra de custo vive em `app/Domain/Custos/` como classes puras (ex.: `CalculadoraFicha`, `ConversorUnidade`) que recebem dados e devolvem resultados (DTOs). Models e Resources só chamam essas classes.

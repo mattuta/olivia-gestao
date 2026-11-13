@@ -11,14 +11,14 @@ use App\Models\FechamentoDiario;
 use App\Models\PeriodoVenda;
 use App\Models\Produto;
 use App\Models\User;
+use Database\Seeders\CenarioExemploSeeder;
 use Database\Seeders\FichasSeeder;
-use Database\Seeders\FinanceiroSeeder;
 use Database\Seeders\InsumosSeeder;
 use Livewire\Livewire;
 
 beforeEach(function () {
     $this->actingAs(User::factory()->create());
-    $this->seed([InsumosSeeder::class, FichasSeeder::class, FinanceiroSeeder::class]);
+    $this->seed([InsumosSeeder::class, FichasSeeder::class, CenarioExemploSeeder::class]);
     $this->cafe = Produto::query()->where('nome', 'Café coado 100 ml')->firstOrFail();
     $this->pao = Produto::query()->create(['nome' => 'Pão de queijo', 'preco_venda' => '6.00', 'cmv_alvo' => '0.30', 'producao_antecipada' => true]);
     $this->pao->custosAdicionais()->create(['descricao' => 'Custo', 'valor' => '2.00']);

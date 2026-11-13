@@ -9,13 +9,13 @@ use App\Models\Produto;
 use App\Services\IndicesService;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Database\Seeders\CenarioExemploSeeder;
 use Database\Seeders\FichasSeeder;
-use Database\Seeders\FinanceiroSeeder;
 use Database\Seeders\InsumosSeeder;
 
 beforeEach(function () {
     // Cenário da seção 5 dos casos de teste, com abertura em 01/11/2026
-    $this->seed(FinanceiroSeeder::class);
+    $this->seed(CenarioExemploSeeder::class);
 });
 
 function arred(?BigDecimal $valor, int $casas = 2): string

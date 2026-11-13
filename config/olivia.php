@@ -12,4 +12,9 @@ return [
         'password' => env('ADMIN_PASSWORD'),
     ],
 
+    /*
+    | Pasta dos backups do banco (olivia:backup e Sistema → Backups).
+    */
+    'backups' => env('OLIVIA_BACKUPS', storage_path('app'.DIRECTORY_SEPARATOR.'backups')),
+
 ];
