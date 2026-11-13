@@ -101,3 +101,17 @@ faturamento_por_hora  = faturamento ÷ horas abertas
 - **Hoje** (celular): meta do dia, quanto falta, clientes estimados, sugestão de produção.
 - **Simulador**: "e se o aluguel for R$ 1.200?", "e se eu abrir seg–sáb?", "e se o preço subir 10%?", comparando cenários lado a lado (sem gravar).
 - **Projeção 12 meses**: tabela mês a mês com fixos vigentes (pega a mudança do aluguel no mês 7), ponto de equilíbrio e meta.
+
+## 6. Contas a pagar (fase 11)
+
+Cada conta fixa pode ter **dia de vencimento** (1–31), **dia limite do desconto** e **valor com desconto**; a anual tem também o **mês** do vencimento (vazio = mês do início da vigência).
+
+Agenda do mês (calculada, `AgendaContas`): visão de **caixa**, diferente do ponto de equilíbrio.
+- Mensal vence todo mês vigente; anual vence inteira (sem ÷ 12) no mês dela; eventual só no mês do início da vigência. Vigente = em qualquer dia do mês (mesma regra dos índices).
+- Dia que não existe no mês vira o último dia (31 → 28/02). O desconto nunca passa do vencimento.
+- Situação na data de hoje: **paga** (tem pagamento na competência) → **desconto disponível** (hoje ≤ dia do desconto) → **sem dia** → **vence hoje** → **vencida** (hoje > vencimento) → **a vencer**.
+- Valor sugerido ao pagar: com desconto se a data do pagamento ≤ dia do desconto; senão o valor cheio. Economia = valor cheio − pago (nunca negativa).
+- Totais do mês: previsto, pago, a pagar, vencido, economia, desconto ainda disponível; total por categoria; previsto × pago dos últimos 12 meses.
+
+`pagamentos_contas`: um pagamento por conta e competência ("2026-11"), com data e valor pago. Conta com pagamento não pode ser excluída (encerre a vigência ou desative).
+Vencidas: sem pagamento, do mês da abertura (ou dos últimos 12 meses) até hoje. Alertas no Início: vencidas, e desconto acabando / conta vencendo hoje ou amanhã.

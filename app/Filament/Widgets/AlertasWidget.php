@@ -3,7 +3,9 @@
 namespace App\Filament\Widgets;
 
 use App\Domain\Custos\StatusCmv;
+use App\Domain\Indices\SituacaoVencimento;
 use App\Filament\Pages\ConfiguracaoFinanceira;
+use App\Filament\Resources\ContasFixas\ContaFixaResource;
 use App\Filament\Resources\FechamentosDiarios\FechamentoDiarioResource;
 use App\Filament\Resources\Insumos\InsumoResource;
 use App\Filament\Resources\MeiosPagamento\MeioPagamentoResource;
@@ -12,7 +14,9 @@ use App\Models\Configuracao;
 use App\Models\Insumo;
 use App\Models\Produto;
 use App\Services\AcompanhamentoService;
+use App\Services\ContasPagarService;
 use App\Services\HistoricoCustoService;
+use App\Support\Formato;
 use Carbon\CarbonImmutable;
 use Filament\Widgets\Widget;
 
@@ -45,6 +49,21 @@ class AlertasWidget extends Widget
 
         if ($acima = Produto::query()->where('ativo', true)->where('status_cmv', StatusCmv::AcimaDoAlvo)->count()) {
             $alertas[] = ["{$acima} produto(s) com CMV acima do alvo.", ProdutoResource::getUrl('index', ['filters' => ['status_cmv' => ['value' => StatusCmv::AcimaDoAlvo->value]]])];
+        }
+
+        $contas = app(ContasPagarService::class);
+
+        if ($vencidas = $contas->vencidas()) {
+            $alertas[] = [count($vencidas).' conta(s) vencida(s) sem pagamento: '.collect($vencidas)->map(fn ($v) => $v->dados->conta->nome)->join(', ').'.', ContaFixaResource::getUrl('index')];
+        }
+
+        $amanha = today()->addDay()->toDateString();
+
+        foreach ($contas->proximos(dias: 1) as $vencimento) {
+            $quando = ContasPagarService::dataLimite($vencimento) === $amanha ? 'amanhã' : 'hoje';
+            $alertas[] = [$vencimento->situacao === SituacaoVencimento::ComDesconto
+                ? "Desconto de {$vencimento->dados->conta->nome} acaba {$quando} (".Formato::moeda($vencimento->valorComDesconto).' em vez de '.Formato::moeda($vencimento->valor).').'
+                : "{$vencimento->dados->conta->nome} vence {$quando} (".Formato::moeda($vencimento->valor).').', ContaFixaResource::getUrl('index')];
         }
 
         foreach (app(HistoricoCustoService::class)->altasRecentes() as $alta) {

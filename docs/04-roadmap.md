@@ -99,6 +99,17 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] Impressão A4 do rascunho (uso interno, com custo, CMV e margem)
 - **Pronto quando:** casos 10.x passam. ✅
 
+## Fase 11 — Contas a pagar ✅ (concluída em 2026-11-13)
+- [x] Conta fixa com dia de vencimento (anual: mês), dia limite e valor com desconto
+- [x] `AgendaContas` pura (`app/Domain/Indices/`): vencimentos do mês, situação (paga, desconto disponível, vence hoje, vencida, a vencer, sem dia), totais, por categoria; `ContasPagarService` liga ao banco
+- [x] Registrar pagamento (competência, data, valor; sugere o valor com desconto dentro do prazo) pela tabela ou pelo painel; tela de pagamentos para corrigir ou desfazer
+- [x] Painel na tela de Contas fixas: previsto, pago, a pagar, vencido, economia, desconto disponível; vencidas e próximos 7 dias com botão Pagar; gráficos por categoria e previsto × pago (12 meses)
+- [x] Alertas no Início: contas vencidas, desconto acabando e conta vencendo hoje ou amanhã
+- **Pronto quando:** casos 11.x passam. ✅
+
+## Fase final — Manual de uso
+- Manual do sistema para o dia a dia da cafeteria (a fazer no fim do projeto)
+
 ## Ideias depois
 - Planejamento: itens só como ideia (sem ficha) e mix estimado por dia com CMV geral e margem projetados
 - Cardápio público gerado das fichas ativas (não por enquanto)

@@ -131,3 +131,13 @@ Café coado 100 ml: custo 0.775850, preço atual 3,25, alvo 0,25.
 | 10.1 | Preço planejado 3,50 / 2,90 / vazio | 3,50 → CMV **0.2216714286** (ok), margem 2.724150, sugerido 3.103400; 2,90 → **0.2675344828** (acima); vazio → usa 3,25, sem mudança de preço |
 | 10.2 | Bebidas: café (3,50) + Cappuccino (custo 1,20, 6,00, inativo); Salgados: pão de queijo (0,90, atual 5,00); ativos hoje: café, pão de queijo, bolo (CMV 0,2387 / 0,18 / 0,30) | Bebidas CMV médio **0.2108357143**, preços 3,50–6,00; rascunho **0.2005571429**; atual 0.2395666667; entra Cappuccino; sai Bolo |
 | 10.3 | Mesmo produto em duas seções; produto sem preço | erro "aparece mais de uma vez"; status "sem preço", sem CMV nem margem |
+
+## 11. Contas a pagar
+
+Aluguel 1.000 dia 10 (até 31/12/2026); Internet 120 dia 5, R$ 110 até dia 3; Alvará anual 600 em março dia 31; Contador 300 sem dia; Reforma eventual 2.000 em 20/12/2026.
+
+| Caso | Cenário | Esperado |
+|---|---|---|
+| 11.1 | Nov/2026, hoje 03/11 | Internet 05/11 **desconto disponível** (até 03/11: 110; dia 04: 120); Aluguel 10/11 a vencer; Contador sem dia; previsto **1.420,00**; desconto disponível 10,00 |
+| 11.2 | Internet paga 03/11 por 110 | paga, economia **10,00**; dia 10 Aluguel vence hoje; dia 11 vencida; pago 110, a pagar 1.300, vencido 1.000 |
+| 11.3 | Dez/2026, fev e mar/2027; Seguro 90 dia 31 | dez: Internet, Aluguel, Reforma, Seguro, Contador; fev: Seguro em **28/02**, sem Aluguel (vigência acabou); mar: Alvará em 31/03 |

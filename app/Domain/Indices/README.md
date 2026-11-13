@@ -13,3 +13,5 @@ Fase 6: `CalculadoraAcompanhamento` (realizado × meta, projeção, ticket médi
 médias reais). DTOs: `DadosFechamento`, `DadosSobra`, `LinhaDia`, `ResultadoAcompanhamento`, `ResultadoPerda`; enum `DestinoSobra`.
 
 A ponte com o banco fica em `App\Services\IndicesService` e `App\Services\AcompanhamentoService`.
+
+Fase 11: `AgendaContas` (DTOs `DadosVencimentoConta`, `DadosPagamentoConta`, `Vencimento`; enum `SituacaoVencimento`) — vencimentos do mês, desconto, situação e totais (seção 6 de `docs/06-indices-e-projecoes.md`). Ponte em `App\Services\ContasPagarService`.
