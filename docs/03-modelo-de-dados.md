@@ -8,6 +8,7 @@
 > - **Fase 2:** `preparacoes.custo_unitario_base` é `decimal(20,10)` (exceção à regra das 6 casas): o custo por ml de um lote (0,0032985) precisa de mais casas. Nos cálculos, a linha que usa preparação é `qtd_bruta × custo_lote ÷ rendimento_base`, dividindo por último e arredondando a 6 casas — assim 100 ml de café coado = 0,329850 (caso 3.1). Também há `preparacoes.custo_incompleto` (cache).
 > - `componentes.dono_type`/`item_type` usam os aliases do morph map (`insumo`, `preparacao`; `produto` na fase 3). Sem FK: a exclusão é bloqueada pelo model quando o item está em uso.
 > - **Fase 3:** `produtos` ganhou `status_cmv` (cache: `ok` | `acima_do_alvo` | `sem_preco`, calculado com o CMV sem arredondar) e `custo_incompleto` (cache). `categoria` é texto livre (com sugestões), sem tabela própria. `cmv_percentual` fica null quando não há preço de venda. A margem de contribuição não é cacheada (depende da taxa de venda global).
+> - **Fase 4:** `periodos_venda` ganhou `observacoes`; `vendas_periodo` é único por (`periodo_venda_id`, `produto_id`) e `produto_id` é `restrictOnDelete`. Nada é cacheado: o CMV geral é recalculado com o custo/preço vigentes a cada consulta (MVP).
 > - `configuracoes` tem padrões em `Configuracao::PADROES` (`politica_custo = ultima_compra`, `taxas_venda_percentual = 0`, `cmv_alvo_padrao = 0.30`).
 
 ## categorias_insumo

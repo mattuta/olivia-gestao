@@ -13,7 +13,9 @@ class EditProduto extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            // Com vendas lançadas: só desativar
+            DeleteAction::make()
+                ->hidden(fn () => $this->record->vendas()->exists()),
         ];
     }
 }

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use LogicException;
 
 /**
  * Ficha de venda (item do cardápio).
@@ -25,7 +26,13 @@ class Produto extends Model
         });
 
         // Componentes são polimórficos (sem FK): remove junto
-        static::deleting(fn (Produto $produto) => $produto->componentes()->delete());
+        static::deleting(function (Produto $produto) {
+            if ($produto->vendas()->exists()) {
+                throw new LogicException("O produto \"{$produto->nome}\" tem vendas lançadas e não pode ser excluído; desative-o.");
+            }
+
+            $produto->componentes()->delete();
+        });
     }
 
     protected function casts(): array
@@ -52,6 +59,12 @@ class Produto extends Model
     public function custosAdicionais(): HasMany
     {
         return $this->hasMany(CustoAdicional::class);
+    }
+
+    /** @return HasMany<VendaPeriodo, $this> */
+    public function vendas(): HasMany
+    {
+        return $this->hasMany(VendaPeriodo::class);
     }
 
     public function paraDados(): DadosProduto

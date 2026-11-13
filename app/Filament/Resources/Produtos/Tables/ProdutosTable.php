@@ -80,7 +80,9 @@ class ProdutosTable
                     ->url(fn (Produto $record) => ProdutoResource::getUrl('imprimir', ['record' => $record]))
                     ->openUrlInNewTab(),
                 EditAction::make(),
-                DeleteAction::make(),
+                // Com vendas lançadas: só desativar
+                DeleteAction::make()
+                    ->hidden(fn (Produto $record) => $record->vendas()->exists()),
             ]);
     }
 }

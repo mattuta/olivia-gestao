@@ -12,4 +12,6 @@ Fase 1: `Unidade`, `ConversorUnidade`, `CalculadoraEmbalagem`, `CalculadoraCusto
 (DTOs `DadosEmbalagem`, `CompraRegistrada`, `ResultadoItemCompra`, `CustoInsumo`, `SugestaoEmbalagem`; erros em `CalculoInvalido`).
 Fase 2: `CalculadoraFicha` (DTOs `DadosPreparacao`, `DadosComponente`, `DadosInsumoCusto`, `ResultadoFicha`, `LinhaFicha`; enum `TipoItem`).
 Fase 3: `CalculadoraFicha::calcularProduto` (DTOs `DadosProduto`, `DadosCustoAdicional`, `ResultadoProduto`; enum `StatusCmv`).
+Fase 4: `CalculadoraCmvGeral` (DTOs `ItemMix`, `LinhaMix`, `ResultadoCmvGeral`), `SimuladorVariacao`, `LeitorVendasCsv` (`LinhaVendaCsv`, `LeituraVendasCsv`).
+A ponte com o banco da fase 4 fica em `App\Services\CmvGeralService`.
 A ponte com o banco fica em `App\Services\CustoInsumoService` e `App\Services\CustoFichaService`.

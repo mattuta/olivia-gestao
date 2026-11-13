@@ -11,6 +11,7 @@ use App\Domain\Custos\DadosProduto;
 use App\Domain\Custos\LinhaFicha;
 use App\Domain\Custos\ResultadoFicha;
 use App\Domain\Custos\ResultadoProduto;
+use App\Domain\Custos\SimuladorVariacao;
 use App\Domain\Custos\Unidade;
 use App\Events\CustoPreparacaoAlterado;
 use App\Models\Configuracao;
@@ -84,6 +85,34 @@ class CustoFichaService
         } catch (MathException|InvalidArgumentException) {
             return 'Componente ou número inválido.';
         }
+    }
+
+    /**
+     * Simulador: recalcula os produtos ativos com o custo de um insumo variado, sem gravar.
+     *
+     * @param  string  $variacao  fração: 0.10 = +10%
+     * @return array<int, array{produto: Produto, atual: ResultadoProduto, simulado: ResultadoProduto}>
+     */
+    public function simularVariacaoInsumo(int $insumoId, string $variacao): array
+    {
+        [$preparacoes, $insumos] = $this->dados();
+        $simulados = SimuladorVariacao::aplicar($insumos, $insumoId, $variacao);
+        $taxas = $this->taxasVenda();
+        $resultado = [];
+
+        foreach (Produto::with(['componentes', 'custosAdicionais'])->where('ativo', true)->orderBy('nome')->get() as $produto) {
+            try {
+                $resultado[$produto->id] = [
+                    'produto' => $produto,
+                    'atual' => CalculadoraFicha::calcularProduto($produto->paraDados(), $preparacoes, $insumos, $taxas),
+                    'simulado' => CalculadoraFicha::calcularProduto($produto->paraDados(), $preparacoes, $simulados, $taxas),
+                ];
+            } catch (CalculoInvalido) {
+                continue;
+            }
+        }
+
+        return $resultado;
     }
 
     public function taxasVenda(): string

@@ -43,11 +43,13 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] `FichasSeeder` cria o produto "Café coado 100 ml" de `fichas.json`
 - **Pronto quando:** caso 3.1 (café coado) bate com a planilha. ✅ (0,775850 · 23,87% · preço sugerido 3,1034)
 
-## Fase 4 — CMV geral e simulações
-- periodos_venda, vendas_periodo (lançamento manual + importação CSV)
-- Página/Widget "Painel de CMV": CMV geral teórico, faturamento e custo do mix, ranking por CMV e por margem total
-- Simulador: aplicar variação % em um insumo (sem gravar) e ver impacto em cada ficha e no CMV geral
-- **Pronto quando:** caso 4.1 passa.
+## Fase 4 — CMV geral e simulações ✅ (concluída em 2026-11-12)
+- [x] periodos_venda, vendas_periodo (lançamento manual com prévia ao vivo do CMV geral + importação CSV "produto;quantidade", com ou sem cabeçalho, `;` ou `,`, vírgula decimal; erros por linha; opção de apagar os lançamentos atuais)
+- [x] `CalculadoraCmvGeral` (mix do período e média simples do cardápio), `SimuladorVariacao`, `LeitorVendasCsv` — puros; `CmvGeralService` liga ao banco
+- [x] Página "Painel de CMV" (grupo **CMV geral**): CMV geral teórico, faturamento, custo do mix e margem total; ranking por CMV e por margem total; CMV médio do cardápio com aviso de que não é ponderado
+- [x] Página "Simulador": variação % em um insumo (sem gravar) → custo/CMV/preço sugerido/status de cada ficha afetada e, escolhendo um período, CMV geral atual × simulado
+- [x] Produto com vendas lançadas não pode ser excluído (só desativado)
+- **Pronto quando:** caso 4.1 passa. ✅ (152,585 ÷ 575 = 26,54%)
 
 ## Fase 5 — Índices, metas e projeções (ver `06-indices-e-projecoes.md`)
 - Tabelas: contas_fixas (com vigência e recorrência), equipamentos, meios_pagamento, calendario_excecoes, metas/configurações financeiras
