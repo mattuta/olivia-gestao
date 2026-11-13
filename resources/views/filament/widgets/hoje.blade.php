@@ -57,5 +57,12 @@
                 @endif
             @endif
         </div>
+
+        @if ($producao !== [])
+            <div style="margin-top: 14px; font-size: 14px;">
+                <a href="{{ $urlProducao }}" style="font-weight: 600; text-decoration: underline;">Produzir hoje:</a>
+                {{ collect($producao)->map(fn ($linha) => $linha['sugestao']->quantidade.' × '.$linha['produto']->nome)->join(' · ') }}
+            </div>
+        @endif
     </x-filament::section>
 </x-filament-widgets::widget>

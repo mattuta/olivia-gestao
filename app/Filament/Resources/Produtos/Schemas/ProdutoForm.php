@@ -72,6 +72,10 @@ class ProdutoForm
                         Toggle::make('ativo')
                             ->default(true)
                             ->inline(false),
+                        Toggle::make('producao_antecipada')
+                            ->label('Produzido antes de abrir')
+                            ->helperText('Entra na sugestão de produção do dia.')
+                            ->inline(false),
                     ]),
                 Section::make('Componentes')
                     ->columnSpanFull()

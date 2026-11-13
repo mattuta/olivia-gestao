@@ -14,7 +14,7 @@ use LogicException;
 /**
  * Ficha de venda (item do cardápio).
  */
-#[Fillable(['nome', 'categoria', 'porcao_descricao', 'rendimento', 'preco_venda', 'cmv_alvo', 'modo_preparo', 'foto', 'ativo'])]
+#[Fillable(['nome', 'categoria', 'porcao_descricao', 'rendimento', 'preco_venda', 'cmv_alvo', 'modo_preparo', 'foto', 'ativo', 'producao_antecipada'])]
 class Produto extends Model
 {
     protected static function booted(): void
@@ -46,6 +46,7 @@ class Produto extends Model
             'status_cmv' => StatusCmv::class,
             'custo_incompleto' => 'boolean',
             'ativo' => 'boolean',
+            'producao_antecipada' => 'boolean',
         ];
     }
 

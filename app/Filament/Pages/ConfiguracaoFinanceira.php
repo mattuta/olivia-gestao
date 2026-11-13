@@ -55,6 +55,7 @@ class ConfiguracaoFinanceira extends Page
         Configuracao::OUTROS_VARIAVEIS_PERCENTUAL,
         Configuracao::TAXAS_VENDA_PERCENTUAL,
         Configuracao::CMV_ALVO_PADRAO,
+        Configuracao::MARGEM_SEGURANCA_PRODUCAO,
     ];
 
     private const SIMPLES = [
@@ -155,6 +156,15 @@ class ConfiguracaoFinanceira extends Page
                             ->numeric()
                             ->prefix('R$')
                             ->minValue(0),
+                    ]),
+                Section::make('Produção')
+                    ->schema([
+                        CampoPercentual::make(Configuracao::MARGEM_SEGURANCA_PRODUCAO)
+                            ->label('Margem de segurança da sugestão de produção')
+                            ->helperText('Somada à média vendida no mesmo dia da semana (últimas 4 semanas).')
+                            ->required()
+                            ->minValue(0)
+                            ->maxValue(100),
                     ]),
                 Section::make('Fichas técnicas')
                     ->columns(2)

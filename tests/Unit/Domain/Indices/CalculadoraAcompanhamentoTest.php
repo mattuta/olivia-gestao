@@ -154,3 +154,28 @@ it('recalcula os pesos dos dias da semana pelas médias reais', function () {
     expect($pesos)->toBe([0 => '1.20', 2 => '0.80', 3 => '0.80', 4 => '0.80', 5 => '0.80', 6 => '1.60'])
         ->and(CalculadoraAcompanhamento::pesosPorMedia([]))->toBe([]);
 });
+
+it('compara os dias da semana: médias, atingimento e resultado contra o custo fixo do dia', function () {
+    $fechamentos = [
+        new DadosFechamento(d('2027-03-02'), '280.00', numVendas: 20), // terça
+        new DadosFechamento(d('2027-03-09'), '320.00', numVendas: 20), // terça
+        new DadosFechamento(d('2027-03-06'), '600.00', numVendas: 30), // sábado
+    ];
+    $metas = ['2027-03-02' => BigDecimal::of('300'), '2027-03-09' => BigDecimal::of('300'), '2027-03-06' => BigDecimal::of('500')];
+
+    // MC 0,6585; custo fixo por dia 164,09
+    $linhas = CalculadoraAcompanhamento::porDiaDaSemana($fechamentos, $metas, '0.6585', '164.09');
+    $terca = $linhas[0];
+    $sabado = $linhas[1];
+
+    expect(array_map(fn ($l) => $l->diaSemana, $linhas))->toBe([2, 6])
+        ->and($terca->dias)->toBe(2)
+        ->and((string) $terca->faturamentoMedio->toScale(2, RoundingMode::HalfUp))->toBe('300.00')
+        ->and((string) $terca->ticketMedio->toScale(2, RoundingMode::HalfUp))->toBe('15.00')
+        ->and((string) $terca->atingimento->toScale(4, RoundingMode::HalfUp))->toBe('1.0000')
+        // 300 × 0,6585 = 197,55 − 164,09 = 33,46
+        ->and((string) $terca->margemContribuicao->toScale(2, RoundingMode::HalfUp))->toBe('197.55')
+        ->and((string) $terca->resultado->toScale(2, RoundingMode::HalfUp))->toBe('33.46')
+        ->and((string) $sabado->atingimento->toScale(2, RoundingMode::HalfUp))->toBe('1.20')
+        ->and(CalculadoraAcompanhamento::porDiaDaSemana([], [], '0.6585', null))->toBe([]);
+});

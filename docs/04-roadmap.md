@@ -70,10 +70,11 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] Produto com venda em fechamento ou sobra lançada não pode ser excluído
 - **Regras:** dia aberto já passado sem fechamento conta como zero no acumulado e na projeção (e aparece nos alertas); hoje só conta depois de lançado; dia extra com fechamento entra no realizado sem meta.
 
-## Fase 7 — Inteligência de cardápio e produção
-- Sugestão de produção do dia (média por dia da semana das últimas 4 semanas)
-- Curva ABC por margem e matriz de engenharia de cardápio
-- Comparativo por dia da semana e custo fixo por dia aberto
+## Fase 7 — Inteligência de cardápio e produção ✅ (concluída em 2026-11-12)
+- [x] Sugestão de produção do dia (`SugestorProducao`): média vendida nos 4 mesmos dias da semana anteriores (só dias com fechamento; vendido = quantidade lançada, ou produzido − sobra, ou 0 se o fechamento tem vendas de outros produtos) × (1 + margem de segurança, padrão 10%) − sobra reaproveitável do último fechamento, arredondada para cima. Vale para produtos marcados "Produzido antes de abrir". Página **Produção do dia** e linha "Produzir hoje" no dashboard
+- [x] Curva ABC por margem total e matriz de engenharia de cardápio (`CalculadoraCardapio`) sobre qualquer período de venda (inclusive o automático dos fechamentos): página **Engenharia de cardápio** (grupo CMV geral)
+- [x] Comparativo por dia da semana (`CalculadoraAcompanhamento::porDiaDaSemana`): faturamento/atendimentos/ticket médios, atingimento, margem de contribuição e sobra após o custo fixo por dia aberto; página **Comparativo por dia** (grupo Metas)
+- [x] Margem de segurança da produção na configuração financeira
 
 ## Fase 8 — Estoque e CMV real (opcional)
 - Movimentos de estoque a partir das compras (em unidades base via embalagens), baixas por produção, inventário físico contado por embalagem ("2 caixas + 37 sachês")

@@ -90,7 +90,8 @@ it('registra compra com preço por embalagem e mostra a prévia (caso 1.9)', fun
 
     Livewire::test(CreateCompra::class)
         ->fillForm([
-            'data' => '2026-11-12',
+            // Mesma data da compra do seeder (hoje): vira a última compra pelo desempate do maior id.
+            'data' => now()->toDateString(),
             'itens' => [[
                 'insumo_id' => $acucar->id,
                 'embalagem_id' => $caixa->id,

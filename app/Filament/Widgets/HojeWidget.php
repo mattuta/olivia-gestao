@@ -2,8 +2,10 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Pages\ProducaoDoDia;
 use App\Filament\Resources\FechamentosDiarios\FechamentoDiarioResource;
 use App\Services\AcompanhamentoService;
+use App\Services\CardapioService;
 use Filament\Widgets\Widget;
 
 /**
@@ -23,6 +25,8 @@ class HojeWidget extends Widget
 
         return [
             'hoje' => $hoje,
+            'producao' => array_filter(app(CardapioService::class)->sugestaoProducao($hoje['data']), fn (array $linha) => $linha['sugestao']->quantidade !== null),
+            'urlProducao' => ProducaoDoDia::getUrl(),
             'urlFechamento' => $hoje['fechamento']
                 ? FechamentoDiarioResource::getUrl('edit', ['record' => $hoje['fechamento']])
                 : FechamentoDiarioResource::getUrl('create', ['data' => $hoje['data']->toDateString()]),

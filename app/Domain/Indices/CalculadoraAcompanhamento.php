@@ -161,6 +161,49 @@ final class CalculadoraAcompanhamento
         return array_map(fn (BigDecimal $media) => (string) $media->dividedBy($mediaGeral, 2, RoundingMode::HalfUp), $medias);
     }
 
+    /**
+     * Comparativo por dia da semana: quanto cada dia vende em média e se a margem dele cobre o custo de abrir a porta.
+     *
+     * @param  iterable<DadosFechamento>  $fechamentos
+     * @param  array<string, ?BigDecimal>  $metas  'Y-m-d' => meta do dia
+     * @param  BigDecimal|string|null  $custoFixoPorDia  custos fixos do mês ÷ dias abertos
+     * @return list<LinhaDiaSemana> de segunda a domingo, só os dias com fechamento
+     */
+    public static function porDiaDaSemana(iterable $fechamentos, array $metas, BigDecimal|string $mc, BigDecimal|string|null $custoFixoPorDia): array
+    {
+        $grupos = [];
+
+        foreach ($fechamentos as $fechamento) {
+            $grupos[(int) $fechamento->data->format('w')][] = $fechamento;
+        }
+
+        uksort($grupos, fn (int $a, int $b) => (($a + 6) % 7) <=> (($b + 6) % 7));
+        $linhas = [];
+
+        foreach ($grupos as $dia => $doDia) {
+            $faturamento = self::somaFaturamento($doDia);
+            $media = $faturamento->dividedBy(count($doDia), CalculadoraIndices::ESCALA, RoundingMode::HalfUp);
+            $comVendas = array_filter($doDia, fn (DadosFechamento $f) => $f->numVendas !== null && $f->numVendas > 0);
+            $vendas = array_sum(array_map(fn (DadosFechamento $f) => $f->numVendas, $comVendas));
+            $comMeta = array_filter($doDia, fn (DadosFechamento $f) => ($metas[$f->data->format('Y-m-d')] ?? null)?->isPositive());
+            $somaMetas = BigDecimal::sum('0', ...array_map(fn (DadosFechamento $f) => $metas[$f->data->format('Y-m-d')], $comMeta));
+            $margem = $media->multipliedBy($mc);
+
+            $linhas[] = new LinhaDiaSemana(
+                diaSemana: $dia,
+                dias: count($doDia),
+                faturamentoMedio: $media,
+                atendimentosMedio: $comVendas ? BigDecimal::of($vendas)->dividedBy(count($comVendas), CalculadoraIndices::ESCALA, RoundingMode::HalfUp) : null,
+                ticketMedio: $vendas > 0 ? self::razao(self::somaFaturamento($comVendas), BigDecimal::of($vendas)) : null,
+                atingimento: $somaMetas->isPositive() ? self::razao(self::somaFaturamento($comMeta), $somaMetas) : null,
+                margemContribuicao: $margem,
+                resultado: $custoFixoPorDia === null ? null : $margem->minus($custoFixoPorDia),
+            );
+        }
+
+        return $linhas;
+    }
+
     /** @param  array<DadosFechamento>  $fechamentos */
     private static function somaFaturamento(array $fechamentos): BigDecimal
     {
