@@ -76,10 +76,14 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] Comparativo por dia da semana (`CalculadoraAcompanhamento::porDiaDaSemana`): faturamento/atendimentos/ticket médios, atingimento, margem de contribuição e sobra após o custo fixo por dia aberto; página **Comparativo por dia** (grupo Metas)
 - [x] Margem de segurança da produção na configuração financeira
 
-## Fase 8 — Estoque e CMV real (opcional)
-- Movimentos de estoque a partir das compras (em unidades base via embalagens), baixas por produção, inventário físico contado por embalagem ("2 caixas + 37 sachês")
-- Política de custo média ponderada
-- CMV real do período e comparação com o teórico
+## Fase 8 — Estoque e CMV real ✅ (concluída em 2026-11-13, sem baixa por vendas)
+- [x] Domínio puro em `app/Domain/Estoque/`: `CalculadoraEstoque` (saldo e custo médio ponderado a partir de compras, entradas/saídas avulsas e contagens; contagem no fim do dia; contagem por embalagem), `CalculadoraCmvReal` (EI + compras − EF, CMV real %, diferença para o teórico, consumo por insumo, avisos); `EstoqueService` liga ao banco
+- [x] Saldo calculado (não guardado): compras entram direto de `compra_itens`; `movimentos_estoque` guarda só os avulsos (perda, consumo interno, doação, correção); inventário fechado redefine o saldo
+- [x] Inventário contado por embalagem ("2 Caixas + 37 un"), formulário já com uma linha por insumo ativo na embalagem padrão (em branco = não contado). Fechar grava o custo de cada insumo na data; reabrir para corrigir
+- [x] Política de custo `media_ponderada` funcionando (Configuração financeira → Fichas técnicas → Custo dos insumos); trocar recalcula insumos e fichas em cascata; saída avulsa e inventário entram na média
+- [x] Grupo **Estoque**: Saldo do estoque (valor, negativos, extrato por insumo), Inventários, Entradas e saídas avulsas, CMV real × teórico (dois inventários fechados; faturamento e mix dos fechamentos do dia; avisos de não contado e consumo negativo; consumo por insumo)
+- **Pronto quando:** casos 8.x passam. ✅
+- **Próxima etapa (opcional):** baixa teórica pelas vendas dos fechamentos (explodir as fichas até os insumos) → saldo esperado e desvio real × esperado por insumo.
 
 ## Ideias depois
 - Histórico de custo por insumo (gráfico)

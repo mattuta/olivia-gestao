@@ -95,3 +95,16 @@ Cenário de teste (valores fictícios, exceto o aluguel):
 | 5.14 conta anual de 600 (alvará) | soma 50.00 por mês |
 | 5.15 conta "eventual" | não entra na meta nem no ponto de equilíbrio |
 | 5.16 lucro ≤ 0 | payback = "não se paga" (sem divisão por zero) |
+
+## 8. Estoque e CMV real
+
+Café: Pacote 500 g. Compra A = 3 Pacotes por R$ 65,97 (1500 g, 0,043980/g); compra B = 1 Pacote por R$ 30,00 (0,060000/g).
+
+| Caso | Cenário | Esperado |
+|---|---|---|
+| 8.1 | A (01/11) → saída avulsa 500 g (03/11) → B (05/11), política `media_ponderada` | saldo 1500 g; custo médio **0.049320** (= 73,98 ÷ 1500) |
+| 8.2 | A (01/11) → inventário conta 200 g (04/11) → B (05/11) | saldo 700 g; custo médio **0.055423** (= 38,796 ÷ 700) |
+| 8.3 | Inventário conta 0 (ou saldo negativo) antes de B | custo médio = custo de B, 0.060000 |
+| 8.4 | Açúcar: inventário conta 2 Caixas (400) + 37 Sachês soltos, custo 0.049500 | 837 un; valor **41.431500**; editar a Caixa depois não muda a contagem |
+| 8.5 | Inicial: café 1000 g (43,98) + açúcar 837 un (41,4315); compra A no período; final: café 700 g (30,786) + açúcar 400 un (19,80); faturamento 400,00 | EI 85.411500; compras 65.97; EF 50.586000; **CMV real 100.795500**; **0.2520**; consumo café 1800 g / 79.164000 |
+| 8.6 | Insumo comprado e não contado no final; outro com final > inicial + compras; faturamento 0 | avisos "não contado" e "consumo negativo"; CMV % indefinido (sem divisão por zero) |

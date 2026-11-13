@@ -6,7 +6,9 @@ use App\Domain\Custos\CalculadoraCustoInsumo;
 use App\Domain\Custos\CalculadoraEmbalagem;
 use App\Domain\Custos\CalculoInvalido;
 use App\Domain\Custos\CompraRegistrada;
+use App\Domain\Custos\CustoInsumo;
 use App\Domain\Custos\DadosEmbalagem;
+use App\Domain\Custos\PoliticaCusto;
 use App\Events\CustoInsumoAlterado;
 use App\Models\CompraItem;
 use App\Models\Configuracao;
@@ -19,6 +21,8 @@ use Brick\Math\RoundingMode;
  */
 class CustoInsumoService
 {
+    public function __construct(private EstoqueService $estoque) {}
+
     /** Recalcula o conteúdo base (cache) de todas as embalagens do insumo. */
     public function recalcularEmbalagens(Insumo $insumo): void
     {
@@ -93,11 +97,21 @@ class CustoInsumoService
         $item->custo_unitario_base = (string) $resultado->custoUnitarioBase;
     }
 
-    /** Atualiza o custo vigente (cache) do insumo e avisa a cascata se ele mudou. */
-    public function atualizarCustoInsumo(Insumo $insumo): void
+    /**
+     * Custo do insumo numa data (hoje, sem data) pela política configurada:
+     * última compra até a data, ou média ponderada pelo saldo em estoque (fase 8).
+     */
+    public function custoNaData(Insumo $insumo, ?string $data = null): CustoInsumo
     {
+        if (Configuracao::politicaCusto() === PoliticaCusto::MediaPonderada) {
+            $posicao = $this->estoque->posicao($insumo, $data);
+
+            return $posicao->custoMedio === null ? CustoInsumo::incompleto() : new CustoInsumo($posicao->custoMedio, false);
+        }
+
         $compras = $insumo->compraItens()
             ->join('compras', 'compras.id', '=', 'compra_itens.compra_id')
+            ->when($data !== null, fn ($query) => $query->whereDate('compras.data', '<=', $data))
             ->toBase()
             ->get(['compras.id as compra_id', 'compras.data', 'compra_itens.preco_total', 'compra_itens.quantidade_total_base'])
             ->map(fn (object $linha) => new CompraRegistrada(
@@ -107,7 +121,13 @@ class CustoInsumoService
                 quantidadeTotalBase: (string) $linha->quantidade_total_base,
             ));
 
-        $custo = CalculadoraCustoInsumo::custoVigente($compras, Configuracao::politicaCusto());
+        return CalculadoraCustoInsumo::custoVigente($compras);
+    }
+
+    /** Atualiza o custo vigente (cache) do insumo e avisa a cascata se ele mudou. */
+    public function atualizarCustoInsumo(Insumo $insumo): void
+    {
+        $custo = $this->custoNaData($insumo);
 
         $insumo->custo_unitario_atual = $custo->incompleto ? null : (string) $custo->custoUnitarioBase;
 

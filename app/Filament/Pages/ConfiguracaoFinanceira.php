@@ -2,12 +2,14 @@
 
 namespace App\Filament\Pages;
 
+use App\Domain\Custos\PoliticaCusto;
 use App\Domain\Indices\Calendario;
 use App\Filament\Resources\MeiosPagamento\MeioPagamentoResource;
 use App\Filament\Support\CampoPercentual;
 use App\Models\Configuracao;
 use App\Models\PeriodoVenda;
 use App\Services\AcompanhamentoService;
+use App\Services\CustoInsumoService;
 use App\Services\IndicesService;
 use App\Support\Formato;
 use BackedEnum;
@@ -59,6 +61,7 @@ class ConfiguracaoFinanceira extends Page
     ];
 
     private const SIMPLES = [
+        Configuracao::POLITICA_CUSTO,
         Configuracao::DATA_ABERTURA,
         Configuracao::CMV_PERIODO_VENDA_ID,
         Configuracao::LUCRO_DESEJADO_MENSAL,
@@ -181,6 +184,12 @@ class ConfiguracaoFinanceira extends Page
                             ->required()
                             ->minValue(5)
                             ->maxValue(95),
+                        Select::make(Configuracao::POLITICA_CUSTO)
+                            ->label('Custo dos insumos')
+                            ->options(collect(PoliticaCusto::cases())->mapWithKeys(fn (PoliticaCusto $politica) => [$politica->value => $politica->rotulo()]))
+                            ->helperText('Média ponderada usa o saldo em estoque (inventários, compras e saídas avulsas). Ao trocar, todas as fichas são recalculadas.')
+                            ->selectablePlaceholder(false)
+                            ->required(),
                     ]),
             ]);
     }
@@ -251,6 +260,7 @@ class ConfiguracaoFinanceira extends Page
     public function salvar(): void
     {
         $estado = $this->form->getState();
+        $politicaAnterior = Configuracao::politicaCusto();
 
         foreach ([...self::PERCENTUAIS, ...self::SIMPLES] as $chave) {
             $valor = $estado[$chave] ?? null;
@@ -262,6 +272,10 @@ class ConfiguracaoFinanceira extends Page
             collect($estado['pesos'])->mapWithKeys(fn ($peso, $chave) => [substr($chave, 1) => (string) $peso])->all(),
             JSON_FORCE_OBJECT,
         ));
+
+        if (Configuracao::politicaCusto() !== $politicaAnterior) {
+            app(CustoInsumoService::class)->recalcularTudo();
+        }
 
         Notification::make()->success()->title('Configuração salva')->send();
     }

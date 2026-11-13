@@ -74,10 +74,16 @@ class Embalagem extends Model
         return $this->hasMany(CompraItem::class);
     }
 
-    /** Usada em compra ou dentro de outra embalagem: não pode ser excluída, só desativada. */
+    /** @return HasMany<InventarioItem, $this> */
+    public function inventarioItens(): HasMany
+    {
+        return $this->hasMany(InventarioItem::class);
+    }
+
+    /** Usada em compra, inventário ou dentro de outra embalagem: não pode ser excluída, só desativada. */
     public function emUso(): bool
     {
-        return $this->compraItens()->exists() || $this->maes()->exists();
+        return $this->compraItens()->exists() || $this->inventarioItens()->exists() || $this->maes()->exists();
     }
 
     public function pendente(): bool

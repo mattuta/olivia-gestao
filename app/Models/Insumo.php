@@ -21,6 +21,10 @@ class Insumo extends Model
             if ($insumo->usadoEmFicha()) {
                 throw new LogicException("O insumo \"{$insumo->nome}\" é usado em fichas e não pode ser excluído; desative-o.");
             }
+
+            if ($insumo->movimentosEstoque()->exists() || $insumo->inventarioItens()->exists()) {
+                throw new LogicException("O insumo \"{$insumo->nome}\" tem movimentos de estoque ou inventário e não pode ser excluído; desative-o.");
+            }
         });
     }
 
@@ -50,6 +54,18 @@ class Insumo extends Model
     public function compraItens(): HasMany
     {
         return $this->hasMany(CompraItem::class);
+    }
+
+    /** @return HasMany<MovimentoEstoque, $this> */
+    public function movimentosEstoque(): HasMany
+    {
+        return $this->hasMany(MovimentoEstoque::class);
+    }
+
+    /** @return HasMany<InventarioItem, $this> */
+    public function inventarioItens(): HasMany
+    {
+        return $this->hasMany(InventarioItem::class);
     }
 
     /**

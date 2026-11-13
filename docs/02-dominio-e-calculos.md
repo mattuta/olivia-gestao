@@ -67,7 +67,7 @@ Exemplos (planilha atual, já corrigida):
 
 **Política de custo do insumo** (configuração global):
 - `ultima_compra` (padrão no MVP): custo da compra mais recente.
-- `media_ponderada` (fase do estoque): média ponderada pelo saldo em estoque.
+- `media_ponderada` (fase 8): média ponderada pelo saldo em estoque (seção 9). Trocar a política recalcula todos os insumos e fichas.
 
 ## 4. Componente de uma ficha
 
@@ -132,6 +132,13 @@ cmv_real_%  = cmv_real_R$ ÷ faturamento_real_periodo
 ```
 A diferença entre CMV real e teórico indica desperdício, porcionamento errado ou furo de estoque.
 
+Entre um inventário **inicial** (dia D1) e um **final** (dia D2), ambos fechados:
+- estoques valorizados pelo custo gravado ao fechar cada inventário (quantidade contada × custo do insumo na data);
+- compras e faturamento (fechamentos do dia) de **D1 + 1 até D2** — o inventário é contado no fim do dia;
+- insumo não contado num dos inventários entra como 0 **com aviso**; consumo negativo (final > inicial + compras) é sinalizado (erro de contagem ou compra não lançada);
+- faturamento 0 → CMV real % indefinido (sem divisão por zero);
+- teórico do mesmo intervalo = mix das vendas por produto dos fechamentos (7.1); sem vendas por produto, não há comparação.
+
 ## 8. Regras de qualidade de dados
 - Insumo sem compra → custo 0 + aviso "custo incompleto" na ficha (nunca erro/divisão por zero).
 - Compra com quantidade 0 → bloqueada na validação.
@@ -140,3 +147,20 @@ A diferença entre CMV real e teórico indica desperdício, porcionamento errado
 - MC % ≤ 0 → ponto de equilíbrio "impossível" (mensagem clara, sem divisão por zero).
 - CMV alvo entre 0,05 e 0,95.
 - Ao mudar custo de insumo: recalcular cascata (insumo → preparações → preparações que usam preparações → produtos).
+
+## 9. Estoque (fase 8)
+
+Sem baixa por vendas (por enquanto): o consumo só aparece no inventário seguinte. O saldo de um insumo é calculado, não guardado, a partir de:
+
+| Evento | Efeito no saldo | Efeito no custo médio |
+|---|---|---|
+| Compra (item de compra) | + quantidade_total_base | `(saldo × custo_médio + preco_total) ÷ (saldo + quantidade)`; com saldo ≤ 0 ou sem custo, vira `preco_total ÷ quantidade` |
+| Entrada avulsa | + quantidade | não muda |
+| Saída avulsa (perda, consumo interno, doação) | − quantidade (pode ficar negativo → alerta) | não muda |
+| Inventário fechado | saldo = contado | não muda |
+
+- Ordem: por data; no mesmo dia, o inventário vem **depois** de compras e movimentos (contagem no fim do dia).
+- Custo médio com 6 casas, `HALF_UP` a cada compra. Sem compra → "custo incompleto".
+- Contagem por embalagem: `quantidade × conteúdo_base` (cópia do conteúdo da embalagem, como na compra); linha sem embalagem já está na unidade base. Várias linhas do mesmo insumo são somadas ("2 Caixas + 37 un = 837 un").
+- Valor do estoque = saldo × custo vigente; saldo ≤ 0 vale R$ 0.
+- Só inventário **fechado** entra no saldo e no CMV real. Ao fechar, grava o custo de cada insumo **na data do inventário** (pela política); reabrir descarta esse custo.

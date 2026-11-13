@@ -12,6 +12,7 @@
 > - **Fase 5:** o domínio dos índices fica em `app/Domain/Indices/` (separado de `Custos`). `contas_fixas.recorrencia` = `mensal` | `anual` | `eventual`; uma conta vigente em qualquer dia do mês entra com o valor cheio (sem pró-rata); valor que muda = nova linha com nova vigência. `contas_fixas` ganhou `observacoes`; `equipamentos` ganhou `observacoes` e não tem `ativo` (desmarque `entra_no_pe`); a depreciação só conta do mês da aquisição até o fim da vida útil. `meios_pagamento` ganhou `ativo`. `calendario_excecoes.data` é única. Chaves novas em `configuracoes`: `data_abertura`, `dias_funcionamento` (JSON, 0 = domingo), `pesos_dia` (JSON objeto), `lucro_desejado_mensal`, `perdas_percentual`, `outros_variaveis_percentual`, `cmv_padrao`, `cmv_periodo_venda_id` (usa o CMV geral do período), `ticket_medio_estimado`, `investimento_inicial`. Nada de índice é cacheado.
 > - **Fase 6:** `producao_sobras` pertence ao fechamento (`fechamento_diario_id` no lugar de `data`) e guarda `custo_unitario` (cópia do custo do produto no dia). `fechamento_pagamentos` e `fechamento_vendas` são únicos por (fechamento, meio/produto). `periodos_venda` ganhou `automatico` (período do mês mantido pelos fechamentos; somente leitura). Perda real = só sobras com destino `descarte`.
 > - **Fase 7:** `produtos.producao_antecipada` (bool) marca o que entra na sugestão de produção; chave `margem_seguranca_producao` (padrão 0.10). Nada novo é cacheado: ABC, matriz, sugestão e comparativo são calculados a cada consulta.
+> - **Fase 8:** o domínio fica em `app/Domain/Estoque/`. O saldo **não é guardado**: é calculado de `compra_itens` (entradas com valor), `movimentos_estoque` (só entradas/saídas **avulsas**: `tipo` = `entrada` | `saida`, `motivo` = `perda` | `consumo_interno` | `doacao` | `correcao` | `outro`, quantidade na unidade base) e dos itens de `inventarios` **fechados** (a contagem redefine o saldo). Assim, editar ou lançar compra retroativa nunca deixa saldo velho. `inventarios`: `data` única, `status` = `aberto` | `fechado`, `fechado_em`. `inventario_itens`: uma linha por embalagem contada (`embalagem_id` null = quantidade solta na unidade base), com `conteudo_base_snapshot`, `quantidade_base` e `custo_unitario_base` (custo do insumo na data, gravado ao fechar; null = sem custo). Inventário fechado não pode ser alterado nem excluído (reabrir antes). Insumo com movimento/inventário e embalagem usada em inventário não podem ser excluídos.
 > - `configuracoes` tem padrões em `Configuracao::PADROES` (`politica_custo = ultima_compra`, `taxas_venda_percentual = 0`, `cmv_alvo_padrao = 0.30`).
 
 ## categorias_insumo
@@ -98,6 +99,7 @@
 - fechamento_vendas: id, fechamento_id, produto_id, quantidade (opcional)
 - producao_sobras: id, data, produto_id, produzido, sobra, destino (`descarte`|`consumo`|`reaproveitado`)
 
-## Fase estoque (fase 8)
-- movimentos_estoque (insumo_id, tipo entrada/saida/ajuste, quantidade_base, custo, data, origem)
-- inventarios + inventario_itens (contagem física por data)
+## Estoque (fase 8)
+- movimentos_estoque: id, insumo_id, data, tipo (`entrada`|`saida`), quantidade (unidade base), motivo, observacoes — só avulsos
+- inventarios: id, data (unique), status (`aberto`|`fechado`), fechado_em, observacoes
+- inventario_itens: id, inventario_id, insumo_id, embalagem_id (nullable), quantidade, conteudo_base_snapshot, quantidade_base, custo_unitario_base (gravado ao fechar)

@@ -72,7 +72,7 @@ final class CalculadoraCustoInsumo
     public static function custoVigente(iterable $compras, PoliticaCusto $politica = PoliticaCusto::UltimaCompra): CustoInsumo
     {
         if ($politica === PoliticaCusto::MediaPonderada) {
-            throw new LogicException('Política de média ponderada entra na fase do estoque.');
+            throw new LogicException('A média ponderada é calculada pelos eventos de estoque (CalculadoraEstoque).');
         }
 
         $ultima = null;
