@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Insumos\Schemas;
 use App\Domain\Custos\SugestaoEmbalagem;
 use App\Domain\Custos\SugestorEmbalagem;
 use App\Domain\Custos\Unidade;
+use App\Models\Configuracao;
 use App\Models\Insumo;
 use App\Support\Formato;
 use Filament\Forms\Components\Checkbox;
@@ -91,6 +92,6 @@ class InsumoForm
             return 'Custo atual: incompleto — registre uma compra (com embalagem de conteúdo informado).';
         }
 
-        return 'Custo atual (última compra): '.Formato::moeda($insumo->custo_unitario_atual, 6).' / '.$insumo->unidade_base->value;
+        return 'Custo atual ('.mb_strtolower(Configuracao::politicaCusto()->rotulo()).'): '.Formato::moeda($insumo->custo_unitario_atual, 6).' / '.$insumo->unidade_base->value;
     }
 }
