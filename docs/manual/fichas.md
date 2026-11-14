@@ -1,0 +1,89 @@
+A ficha técnica diz o que vai em cada produto e quanto custa. Há dois tipos:
+
+- **Preparação** (sub-receita): o que é feito em lote e usado dentro de outras fichas. Ex.: café coado (150 g de café rendem 2 l), massa de pão de queijo, calda.
+- **Produto** (ficha de venda): o que o cliente compra. Ex.: "Café coado 100 ml" = 100 ml de café coado + copo + sachê de açúcar + palito + guardanapo.
+
+O custo é sempre calculado, nunca digitado. Quando o custo de um insumo muda, todas as fichas que o usam (mesmo dentro de outras preparações) são recalculadas sozinhas.
+
+## Componentes
+
+Preparações e produtos têm a lista **Componentes**. Cada linha:
+
+- **Insumo ou preparação**: o que entra.
+- **Quantidade** e **unidade** (`g`, `kg`, `ml`, `l`, `un`). Pode usar `kg` ou `l`: o sistema converte. Grama e ml não se misturam: um insumo em g não pode entrar em ml.
+- **FC** (fator de correção): cobre a perda de limpeza ou preparo. 1 = sem perda (padrão). Ex.: uma fruta com 20% de casca, FC 1,25.
+- **Observação**: aparece na receita ("bem quente", "sem açúcar").
+- O custo da linha aparece logo abaixo.
+
+Uma preparação pode usar outra (calda dentro do bolo), mas uma ficha não pode usar a si mesma, nem em círculo (A usa B, B usa A): o sistema bloqueia.
+
+## Preparações
+
+**Preparações → Criar preparação**:
+
+- **Nome**, **Rendimento** e **Unidade do rendimento**: quanto o lote rende. Ex.: 2 l.
+- **Descrição** (opcional) e **Ativo**.
+- **Componentes** do lote inteiro.
+- **Resultado**: custo do lote e custo por unidade (por ml, g ou un).
+- **Modo de preparo**: aparece em [Receitas](#receitas).
+
+Exemplo: **Café coado (lote)** com 150 g de café a R$ 0,043980/g:
+custo do lote = 150 × 0,04398 = **R$ 6,597**; custo por ml = 6,597 ÷ 2000 = **R$ 0,0032985**.
+
+## Produtos
+
+**Produtos (fichas) → Criar produto**:
+
+- **Nome**, **Categoria** (Bebidas quentes, Salgados, Doces…) e **Porção** (100 ml, 1 fatia…).
+- **Preço de venda**.
+- **CMV alvo**: o CMV que você aceita para este produto (vem o padrão da configuração; de 5% a 95%). Ele define o preço sugerido.
+- **Rendimento**: 1, a não ser que a ficha seja de um lote. Ex.: a ficha de 1 assadeira de bolo que dá 12 fatias tem rendimento 12, e o produto vendido é a fatia.
+- **Ativo**: produto no cardápio. Inativo não aparece nos fechamentos nem nas receitas.
+- **Produzido antes de abrir**: entra na [sugestão de produção](?capitulo=dia-a-dia#producao-do-dia).
+- **Componentes** (para 1 unidade, ou para o lote se o rendimento for maior que 1).
+- **Custos adicionais por unidade**: valores fixos por unidade vendida, como "água + energia R$ 0,05". **Entra no CMV** ligado soma no custo.
+
+O quadro **Resultado** mostra, enquanto você edita:
+
+| Resultado | Conta |
+|---|---|
+| Custo unitário | soma das linhas ÷ rendimento + custos adicionais |
+| CMV | custo ÷ preço de venda (com o alvo ao lado) |
+| Status | **ok** (CMV dentro do alvo), **acima do alvo** ou **sem preço** |
+| Preço sugerido | custo ÷ CMV alvo |
+| Margem de contribuição | preço − custo − taxas de venda |
+| Markup | preço ÷ custo |
+
+Exemplo, **Café coado 100 ml** a R$ 3,25 com alvo de 25%:
+
+| Componente | Custo |
+|---|---|
+| 100 ml de Café coado (lote) | R$ 0,32985 |
+| 1 sachê de açúcar | R$ 0,0495 |
+| 1 copo de papel | R$ 0,2945 |
+| 1 palito (sem compra) | R$ 0 + aviso |
+| 1 guardanapo | R$ 0,052 |
+| Água + energia | R$ 0,05 |
+| **Custo unitário** | **R$ 0,7759** |
+
+CMV = 0,7759 ÷ 3,25 = **23,9%** (ok); preço sugerido = 0,7759 ÷ 0,25 = **R$ 3,10**; margem = **R$ 2,47**.
+
+### Custo incompleto
+
+Se algum insumo ainda não tem compra (como o palito), ele entra como R$ 0 e a ficha mostra **Custo incompleto** com o nome dele. O CMV real é maior que o mostrado até a compra ser lançada.
+
+### Lista de produtos
+
+A lista mostra preço, custo, CMV, alvo e preço sugerido. Os filtros **Status do CMV** e **Custo incompleto** mostram o que precisa de atenção. O botão **Ficha** abre a ficha técnica para imprimir.
+
+### Taxas de venda
+
+A taxa da maquininha entra na margem de contribuição de cada produto, não no CMV. Ela fica em **Configuração financeira → Fichas técnicas → Taxas de venda nas fichas**.
+
+## Receitas
+
+**Dia a dia → Receitas** mostra as fichas para a cozinha: ingredientes, quantidades, FC, observações e modo de preparo, **sem custo nem preço**. É a tela que o colaborador usa. Só aparecem produtos e preparações ativos.
+
+## Excluir ou desativar
+
+Uma preparação usada em outra ficha não pode ser excluída. Um produto com vendas lançadas também não. Nesses casos, desligue **Ativo**.

@@ -121,8 +121,11 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] Usuários com perfil e **ativo** (desativado não entra; o histórico fica); sempre sobra um dono ativo; quem já tem registro não é excluído, só desativado
 - [x] **Registro de ações** (`registros_atividade`, trait `RegistraAtividade` em 24 models, sem pacote): quem, quando, o quê, campos alterados (sem senha e sem caches de custo); entrada, saída e login que falhou; backup, limpeza do exemplo, rascunho e aplicação do cardápio. Só leitura, guardado para sempre; tela com filtros e "Histórico" de cada registro
 
-## Fase final — Manual de uso
-- Manual do sistema para o dia a dia da cafeteria (a fazer no fim do projeto)
+## Fase final — Manual de uso ✅ (concluída em 2026-11-13)
+- [x] Manual em Markdown em `docs/manual/` (um arquivo por capítulo), mostrado na página **Ajuda** do sistema (`Str::markdown`, sem pacote novo)
+- [x] **Manual da equipe** (o único que o colaborador vê) e manual do dono por tarefa: começar e backup, insumos e compras, fichas, CMV geral, metas, contas, dia a dia, estoque, cardápio, alta de custo, pessoas, perguntas comuns, glossário
+- [x] Link **Como usar** no alto de cada tela, para a seção certa do perfil (`App\Support\Manual::TELAS`)
+- [x] Testes: capítulos por perfil, todo "Como usar" e todo link entre capítulos aponta para uma seção que existe
 
 ## Ideias depois
 - Publicar num servidor online (guia em `docs/07-uso-local.md`)

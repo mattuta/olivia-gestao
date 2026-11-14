@@ -13,6 +13,7 @@ Idioma: interface, nomes de domínio e mensagens em **português do Brasil**. C�
 - `docs/05-casos-de-teste.md` — casos dourados com valores esperados
 - `docs/06-indices-e-projecoes.md` — ponto de equilíbrio, metas diárias, contas fixas, fechamento do dia (fases 5–7)
 - `docs/07-uso-local.md` — rodar na cafeteria, backup, começar com dados reais
+- `docs/manual/` — manual de uso (página Ajuda). Ao criar ou mudar uma tela, atualizar o capítulo e o "Como usar" em `App\Support\Manual::TELAS`
 - `docs/dados-iniciais/` — dados reais da planilha atual (usar nos seeders)
 
 ## Stack
