@@ -33,7 +33,7 @@
             <p>O rascunho está vazio. Monte o cardápio em "Planejar cardápio".</p>
         @else
             <div class="sub">
-                Rascunho de {{ now()->format('d/m/Y') }} · {{ count($resultado->linhas()) }} produto(s)
+                Rascunho de {{ now()->format('d/m/Y') }} · {{ count($resultado->produtos()) }} produto(s)@if ($resultado->ideias()) + {{ count($resultado->ideias()) }} ideia(s) sem ficha @endif
                 · CMV médio {{ $resultado->cmvMedio ? Formato::percentual($resultado->cmvMedio) : '—' }}
                 (atual {{ $resultado->cmvMedioAtual ? Formato::percentual($resultado->cmvMedioAtual) : '—' }})
             </div>
@@ -48,11 +48,11 @@
                         <tbody>
                             @foreach ($secao->linhas as $linha)
                                 <tr>
-                                    <td>{{ $linha->item->nome }} @if ($linha->entra()) <span class="nota">(novo)</span> @endif</td>
+                                    <td>{{ $linha->item->nome }} @if ($linha->entra()) <span class="nota">(novo)</span> @endif @if ($linha->item->ideia) <span class="nota">(ideia, sem ficha)</span> @endif</td>
                                     <td>{{ $linha->item->porcao ?? '' }}</td>
                                     <td class="num"><strong>{{ $linha->preco ? Formato::moeda($linha->preco) : '—' }}</strong></td>
                                     <td class="num nota">{{ $linha->mudaPreco && $linha->item->precoAtual ? Formato::moeda($linha->item->precoAtual) : '' }}</td>
-                                    <td class="num">{{ Formato::moeda($linha->item->custoUnitario) }}</td>
+                                    <td class="num">{{ $linha->custoADefinir() ? 'a definir' : Formato::moeda($linha->item->custoUnitario) }}</td>
                                     <td @class(['num', 'acima' => $linha->status === StatusCmv::AcimaDoAlvo])>{{ $linha->cmvPercentual ? Formato::percentual($linha->cmvPercentual) : '—' }}</td>
                                     <td class="num">{{ $linha->margemContribuicao ? Formato::moeda($linha->margemContribuicao) : '—' }}</td>
                                 </tr>

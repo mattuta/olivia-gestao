@@ -121,6 +121,12 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] Usuários com perfil e **ativo** (desativado não entra; o histórico fica); sempre sobra um dono ativo; quem já tem registro não é excluído, só desativado
 - [x] **Registro de ações** (`registros_atividade`, trait `RegistraAtividade` em 24 models, sem pacote): quem, quando, o quê, campos alterados (sem senha e sem caches de custo); entrada, saída e login que falhou; backup, limpeza do exemplo, rascunho e aplicação do cardápio. Só leitura, guardado para sempre; tela com filtros e "Histórico" de cada registro
 
+## Fase 14 — Planejamento com ideias e mix estimado ✅ (concluída em 2026-11-15)
+- [x] **Ideias** no rascunho (sem ficha): nome, preço planejado e custo estimado opcional; CMV pela estimativa ou "custo a definir"; Aplicar ignora as ideias
+- [x] **Criar ficha** a partir da ideia: produto inativo com nome, preço e categoria = seção; o rascunho passa a apontar para ele
+- [x] **Mix estimado**: vendas por dia de cada item → faturamento, CMV ponderado e margem por dia (por seção e no total), quanto cobre da meta do dia e o resultado do mês (`ResumoMix`, `ProjecaoMix`)
+- [x] Casos 14.1–14.3 em `05-casos-de-teste.md`
+
 ## Fase final — Manual de uso ✅ (concluída em 2026-11-13)
 - [x] Manual em Markdown em `docs/manual/` (um arquivo por capítulo), mostrado na página **Ajuda** do sistema (`Str::markdown`, sem pacote novo)
 - [x] **Manual da equipe** (o único que o colaborador vê) e manual do dono por tarefa: começar e backup, insumos e compras, fichas, CMV geral, metas, contas, dia a dia, estoque, cardápio, alta de custo, pessoas, perguntas comuns, glossário
@@ -129,5 +135,4 @@ Use o skill `/implementar-fase N` para começar uma fase.
 
 ## Ideias depois
 - Publicar num servidor online (guia em `docs/07-uso-local.md`)
-- Planejamento: itens só como ideia (sem ficha) e mix estimado por dia com CMV geral e margem projetados
 - Cardápio público gerado das fichas ativas (não por enquanto)

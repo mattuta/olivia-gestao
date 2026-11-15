@@ -24,10 +24,13 @@ Duas ferramentas para decidir o cardápio: a **engenharia de cardápio** olha o 
 
 1. **Começar do cardápio atual** (opcional): substitui o rascunho pelos produtos ativos de hoje, agrupados pela categoria.
 2. Monte as **seções** (Bebidas quentes, Salgados…) em ordem. Arraste para reordenar.
-3. Em cada seção, os **produtos** (cada um aparece uma vez só no rascunho) com o **Preço planejado**. Em branco = mantém o preço atual. Um produto inativo pode entrar: ao aplicar, ele é ativado.
+3. Em cada seção, os itens. Cada item é um **Produto** (com ficha) ou uma **Ideia** (sem ficha):
+   - **Produto**: escolha o produto (cada um aparece uma vez só no rascunho) e o **Preço planejado**. Em branco = mantém o preço atual. Um produto inativo pode entrar: ao aplicar, ele é ativado.
+   - **Ideia**: o nome, o **Custo estimado** por unidade (opcional) e o preço pensado. Veja [Ideias](#ideias-sem-ficha).
+   - **Vendas por dia** (opcional, nos dois): quantas unidades você espera vender por dia. Alimenta o [mix estimado](#mix-estimado).
 4. **Salvar rascunho**.
 
-A prévia ao lado mostra, com o custo de hoje das fichas:
+A prévia abaixo do formulário mostra, com o custo de hoje das fichas:
 
 - por produto: preço atual e planejado, custo, CMV, preço sugerido, margem e status;
 - por seção e no total: CMV médio e faixa de preços;
@@ -37,7 +40,28 @@ O CMV médio aqui é uma média simples, sem considerar quanto vende cada produt
 
 A **seção** é só do cardápio: ela não muda a **categoria** do produto.
 
-Para criar um produto novo, cadastre a ficha em [Produtos](?capitulo=fichas#produtos) (pode deixar inativo) e coloque no rascunho.
+### Ideias sem ficha
+
+Para testar um produto que ainda não existe ("e se tivermos torta de limão a R$ 9?"), coloque uma **Ideia** no rascunho:
+
+- Com **custo estimado**, ela tem CMV, preço sugerido e margem como um produto, marcados como "estimado". O CMV alvo é o padrão de produto novo.
+- Sem custo, aparece como **custo a definir** e fica fora do CMV médio e do mix.
+- Ideias não mudam o cardápio: **Aplicar** as ignora, e elas continuam no rascunho.
+
+Gostou da ideia? Clique em **Criar ficha** (o ícone verde no item). O sistema cria um produto **inativo** com o nome, o preço planejado e a categoria igual à seção, e o item do rascunho passa a ser esse produto. Depois clique em **Montar a ficha** no aviso (ou abra em [Produtos](?capitulo=fichas#produtos)) e cadastre os componentes. Na próxima aplicação do rascunho, ele entra no cardápio com o custo real.
+
+### Mix estimado
+
+Com **Vendas por dia** preenchido, o quadro **Mix estimado (por dia)** mostra:
+
+- **Faturamento por dia** e **CMV do mix**: o CMV ponderado pelas quantidades, como o [CMV geral](?capitulo=cmv-geral). Ele pesa mais o que vende mais, por isso difere da média simples.
+- **Margem de contribuição** por dia, em R$ e %, já descontando a taxa média dos meios de pagamento, as perdas e os outros variáveis (como nas [metas](?capitulo=metas)).
+- **Cobre da meta do dia**: faturamento por dia ÷ meta média do dia. Abaixo de 100% (vermelho), o cardápio com essas vendas não paga a meta.
+- **No mês**: faturamento, margem, custos fixos e o **resultado (lucro)**, com os dias abertos do mês. Antes da abertura, o mês usado é o da abertura.
+
+Cada seção mostra também o seu mix (faturamento por dia e CMV). Um item com vendas por dia mas sem preço, ou com custo a definir, fica fora do mix e aparece em vermelho.
+
+Exemplo: 40 cafés a R$ 3,50, 30 pães de queijo a R$ 5,00 e 5 tortas (ideia, custo estimado R$ 2,40) a R$ 9,00 = **R$ 335,00 por dia**, CMV do mix **20,9%**. Com taxa média 1,15% e perdas 3%, a margem é **R$ 251,06 por dia** (74,9%). Com meta de R$ 352,73 por dia, o mix cobre **95,0%**; em 22 dias e R$ 3.610 de custos fixos, sobra **R$ 1.913,40** no mês.
 
 ### Aplicar no cardápio
 
@@ -45,10 +69,11 @@ Para criar um produto novo, cadastre a ficha em [Produtos](?capitulo=fichas#prod
 
 - os produtos do rascunho ficam **ativos**, com o preço planejado como preço de venda;
 - os ativos que não estão no rascunho são **desativados**;
-- os preços planejados são limpos, e o rascunho continua lá para o próximo planejamento.
+- os preços planejados são limpos, e o rascunho continua lá para o próximo planejamento;
+- as **ideias** ficam no rascunho, sem mudar nada.
 
-Não dá para aplicar um rascunho vazio. Tudo fica no [registro de ações](?capitulo=pessoas#registro-de-acoes).
+Não dá para aplicar um rascunho sem nenhum produto com ficha. Tudo fica no [registro de ações](?capitulo=pessoas#registro-de-acoes).
 
 ## Imprimir
 
-**Imprimir** (no planejamento) abre o **Cardápio planejado** numa página limpa, com seções, produtos, porção, preço, o preço de antes, custo, CMV e margem, e a lista do que sai. É para analisar no papel ou levar a uma conversa: tem custo, então não é para o cliente.
+**Imprimir** (no planejamento) abre o **Cardápio planejado** numa página limpa, com seções, produtos, porção, preço, o preço de antes, custo, CMV e margem, e a lista do que sai (as ideias aparecem marcadas). É para analisar no papel ou levar a uma conversa: tem custo, então não é para o cliente.

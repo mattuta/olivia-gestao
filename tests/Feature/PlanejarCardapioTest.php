@@ -6,6 +6,7 @@ use App\Models\CardapioItem;
 use App\Models\Produto;
 use App\Models\User;
 use App\Services\PlanejamentoCardapioService;
+use Database\Seeders\CenarioExemploSeeder;
 use Database\Seeders\FichasSeeder;
 use Database\Seeders\InsumosSeeder;
 use Livewire\Livewire;
@@ -22,6 +23,11 @@ function produtoPlanejamento(string $nome, bool $ativo = true, string $preco = '
     ]);
 }
 
+function itemDoEstado(Produto $produto): array
+{
+    return ['tipo' => 'produto', 'produto_id' => (string) $produto->id, 'nome_ideia' => null, 'custo_estimado' => null, 'preco_planejado' => null, 'quantidade_dia' => null];
+}
+
 function cafeDoRascunho(): Produto
 {
     return Produto::query()->where('nome', 'Café coado 100 ml')->firstOrFail();
@@ -34,8 +40,8 @@ it('começa o rascunho pelo cardápio atual, agrupado pela categoria', function 
     app(PlanejamentoCardapioService::class)->copiarAtual();
 
     expect(app(PlanejamentoCardapioService::class)->estado())->toBe([
-        ['nome' => 'Bebidas quentes', 'itens' => [['produto_id' => (string) cafeDoRascunho()->id, 'preco_planejado' => null]]],
-        ['nome' => 'Doces', 'itens' => [['produto_id' => (string) Produto::firstWhere('nome', 'Brigadeiro')->id, 'preco_planejado' => null]]],
+        ['nome' => 'Bebidas quentes', 'itens' => [itemDoEstado(cafeDoRascunho())]],
+        ['nome' => 'Doces', 'itens' => [itemDoEstado(Produto::firstWhere('nome', 'Brigadeiro'))]],
     ]);
 
     Livewire::test(PlanejarCardapio::class)
@@ -97,7 +103,7 @@ it('não aplica rascunho vazio', function () {
 
     Livewire::test(PlanejarCardapio::class)
         ->callAction('aplicar')
-        ->assertNotified('O rascunho está vazio: aplicar desativaria todos os produtos.');
+        ->assertNotified('O rascunho não tem nenhum produto com ficha: aplicar desativaria todos os produtos.');
 
     expect(cafeDoRascunho()->ativo)->toBeTrue();
 });
@@ -118,4 +124,86 @@ it('imprime o rascunho e tira do rascunho o produto excluído', function () {
     $brigadeiro->delete();
 
     expect(CardapioItem::count())->toBe(1);
+});
+
+it('planeja ideias sem ficha: CMV pelo custo estimado, fora do aplicar (caso 14.1)', function () {
+    Livewire::test(PlanejarCardapio::class)
+        ->set('data.secoes', [['nome' => 'Doces', 'itens' => [
+            ['tipo' => 'produto', 'produto_id' => (string) cafeDoRascunho()->id, 'preco_planejado' => '3.50'],
+            ['tipo' => 'ideia', 'nome_ideia' => 'Torta de limão', 'custo_estimado' => '2.4', 'preco_planejado' => '9'],
+            ['tipo' => 'ideia', 'nome_ideia' => 'Chá gelado', 'custo_estimado' => null, 'preco_planejado' => '7'],
+        ]]])
+        ->assertSee('26,7%')
+        ->assertSee('custo a definir')
+        ->assertSee('24,4%')
+        ->call('salvar')
+        ->assertNotified('Rascunho salvo')
+        ->callAction('aplicar')
+        ->assertNotified('Cardápio aplicado');
+
+    expect(CardapioItem::query()->whereNull('produto_id')->pluck('nome_ideia')->all())->toBe(['Torta de limão', 'Chá gelado'])
+        ->and(CardapioItem::firstWhere('nome_ideia', 'Torta de limão')->custo_estimado)->toBe('2.400000')
+        ->and(CardapioItem::firstWhere('nome_ideia', 'Torta de limão')->preco_planejado)->toBe('9.00')
+        ->and(Produto::where('nome', 'Torta de limão')->exists())->toBeFalse()
+        ->and(cafeDoRascunho()->preco_venda)->toBe('3.50');
+});
+
+it('não aplica um rascunho só com ideias', function () {
+    app(PlanejamentoCardapioService::class)->salvar([['nome' => 'Doces', 'itens' => [['tipo' => 'ideia', 'nome_ideia' => 'Torta', 'preco_planejado' => '9']]]]);
+
+    expect(fn () => app(PlanejamentoCardapioService::class)->aplicar())->toThrow(LogicException::class, 'nenhum produto com ficha')
+        ->and(cafeDoRascunho()->ativo)->toBeTrue();
+});
+
+it('cria a ficha de uma ideia e coloca o produto no rascunho', function () {
+    app(PlanejamentoCardapioService::class)->salvar([['nome' => 'Doces', 'itens' => [
+        ['tipo' => 'ideia', 'nome_ideia' => 'Torta de limão', 'custo_estimado' => '2.40', 'preco_planejado' => '9.00', 'quantidade_dia' => '5'],
+    ]]]);
+
+    $pagina = Livewire::test(PlanejarCardapio::class);
+    $chave = array_key_first($pagina->get('data.secoes'));
+    $item = array_key_first($pagina->get("data.secoes.{$chave}.itens"));
+
+    $pagina->callAction([
+        ['name' => 'criarFicha', 'arguments' => ['item' => $item], 'context' => ['schemaComponent' => "form.secoes.{$chave}.itens"]],
+    ])->assertNotified('Ficha "Torta de limão" criada');
+
+    $torta = Produto::firstWhere('nome', 'Torta de limão');
+
+    expect($torta->ativo)->toBeFalse()
+        ->and($torta->preco_venda)->toBe('9.00')
+        ->and($torta->categoria)->toBe('Doces')
+        ->and($torta->cmv_alvo)->toBe('0.3000')
+        ->and(CardapioItem::sole()->produto_id)->toBe($torta->id)
+        ->and(CardapioItem::sole()->nome_ideia)->toBeNull()
+        ->and(CardapioItem::sole()->quantidade_dia)->toBe('5.000');
+
+    expect(fn () => app(PlanejamentoCardapioService::class)->criarFicha(['nome_ideia' => 'Torta de limão'], 'Doces'))
+        ->toThrow(LogicException::class, 'Já existe um produto');
+});
+
+it('mostra o mix estimado e quanto da meta ele cobre', function () {
+    $this->seed(CenarioExemploSeeder::class);
+
+    Livewire::test(PlanejarCardapio::class)
+        ->assertSee('Preencha')
+        ->set('data.secoes', [['nome' => 'Cafés', 'itens' => [
+            ['tipo' => 'produto', 'produto_id' => (string) cafeDoRascunho()->id, 'preco_planejado' => '3.50', 'quantidade_dia' => '40'],
+            ['tipo' => 'ideia', 'nome_ideia' => 'Torta de limão', 'custo_estimado' => '2.40', 'preco_planejado' => '9.00', 'quantidade_dia' => '5'],
+            ['tipo' => 'ideia', 'nome_ideia' => 'Chá gelado', 'preco_planejado' => '7.00', 'quantidade_dia' => '10'],
+        ]]])
+        ->assertSee('R$ 185,00')
+        ->assertSee('Cobre da meta do dia')
+        ->assertSee('1 item(ns) com vendas por dia ficaram fora do mix');
+
+    $servico = app(PlanejamentoCardapioService::class);
+    $resultado = $servico->calcular([['nome' => 'Cafés', 'itens' => [
+        ['tipo' => 'produto', 'produto_id' => (string) cafeDoRascunho()->id, 'preco_planejado' => '3.50', 'quantidade_dia' => '40'],
+    ]]]);
+    $mes = $servico->mesDeReferencia();
+    $projecao = $servico->projecao($resultado);
+
+    expect((string) $resultado->mix->faturamento)->toBe('140.000000')
+        ->and($projecao->diasAbertos)->toBe($mes->parametros->diasAbertos)
+        ->and((string) $projecao->custosFixos)->toBe((string) $mes->resultado->custosFixos);
 });
