@@ -3,7 +3,9 @@
 namespace App\Domain\Cardapio;
 
 /**
- * Produto colocado no rascunho do cardápio. $precoPlanejado null = mantém o preço atual.
+ * Item do rascunho do cardápio: um produto (ficha) ou uma ideia (sem ficha, com custo estimado).
+ * $precoPlanejado null = mantém o preço atual. $custoUnitario null = custo a definir (só ideia).
+ * $quantidadeDia = mix estimado (unidades vendidas por dia); null = fora do mix.
  */
 final readonly class ItemPlanejado
 {
@@ -11,11 +13,13 @@ final readonly class ItemPlanejado
         public int|string $produtoId,
         public string $nome,
         public ?string $porcao,
-        public string $custoUnitario,
+        public ?string $custoUnitario,
         public ?string $precoAtual,
         public ?string $precoPlanejado,
         public string $cmvAlvo,
         public bool $ativoHoje = true,
         public bool $custoIncompleto = false,
+        public ?string $quantidadeDia = null,
+        public bool $ideia = false,
     ) {}
 }

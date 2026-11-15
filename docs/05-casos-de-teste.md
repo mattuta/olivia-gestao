@@ -141,3 +141,13 @@ Aluguel 1.000 dia 10 (até 31/12/2026); Internet 120 dia 5, R$ 110 até dia 3; A
 | 11.1 | Nov/2026, hoje 03/11 | Internet 05/11 **desconto disponível** (até 03/11: 110; dia 04: 120); Aluguel 10/11 a vencer; Contador sem dia; previsto **1.420,00**; desconto disponível 10,00 |
 | 11.2 | Internet paga 03/11 por 110 | paga, economia **10,00**; dia 10 Aluguel vence hoje; dia 11 vencida; pago 110, a pagar 1.300, vencido 1.000 |
 | 11.3 | Dez/2026, fev e mar/2027; Seguro 90 dia 31 | dez: Internet, Aluguel, Reforma, Seguro, Contador; fev: Seguro em **28/02**, sem Aluguel (vigência acabou); mar: Alvará em 31/03 |
+
+## 14. Ideias e mix estimado no planejamento
+
+Café coado 100 ml como em 10 (custo 0.775850, alvo 0,25) a 3,50; Pão de queijo custo 0,90 a 5,00 (alvo 0,30); ideia **Torta de limão** custo estimado 2,40 a 9,00; ideia **Chá gelado** sem custo a 7,00; CMV alvo padrão 0,30; variáveis do mix 0,0415 (taxa média 0,0115 + perdas 0,03).
+
+| Caso | Cenário | Esperado |
+|---|---|---|
+| 14.1 | Café (3,50) + Torta + Chá | Torta CMV **0.2666666667** (ok), sugerido 8.000000, margem 6.600000, sem mudança de preço e não "entra"; Chá "custo a definir" (sem CMV/margem); CMV médio do rascunho **0.2441690477** (Chá fora); custo estimado negativo → erro |
+| 14.2 | Mix por dia: café 40, pão de queijo 30, torta 5, chá 10, bolo (custo 1,00, preço 6,00) sem quantidade | faturamento **335.000000**, custo **70.034000**, CMV do mix **0.2090567164** (média simples 0.2087511905), MC **251.063500** (**0.7494432836**); 1 item fora do mix (chá); bolo sem quantidade não conta |
+| 14.3 | O mix de 14.2 (sem chá e bolo), meta do dia 352,73, 22 dias abertos, fixos 3.610,00 | cobertura **0.9497349247**; mês: faturamento 7370.000000, MC 5523.397000, resultado **1913.397000**; sem meta → sem cobertura |

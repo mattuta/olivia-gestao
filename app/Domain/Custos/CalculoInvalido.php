@@ -49,6 +49,11 @@ final class CalculoInvalido extends DomainException
         return new self('O preço não pode ser negativo.');
     }
 
+    public static function valorNegativoNoCardapio(string $nome): self
+    {
+        return new self("\"{$nome}\": custo estimado e quantidade por dia não podem ser negativos.");
+    }
+
     public static function produtoRepetidoNoCardapio(string $nome): self
     {
         return new self("\"{$nome}\" aparece mais de uma vez no cardápio.");

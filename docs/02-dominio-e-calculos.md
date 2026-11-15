@@ -218,3 +218,31 @@ margem_contrib = preco − custo_unitario − preco × taxas_venda_percentual
 Seção e rascunho: CMV médio = média simples dos CMV % (como 7.2, não ponderado), faixa de preços (menor e maior). Comparação com o cardápio atual: CMV médio dos produtos ativos hoje; **entram** (inativos hoje no rascunho), **saem** (ativos hoje fora do rascunho), preços alterados.
 
 **Aplicar no cardápio**: produtos do rascunho ficam ativos com o preço planejado como preço de venda (a `categoria` do produto não muda: a seção é só do cardápio); ativos fora do rascunho são desativados; os preços planejados são limpos (o rascunho continua). Rascunho vazio não pode ser aplicado.
+
+### 12.1 Ideias e mix estimado (fase 14)
+
+**Ideia**: item do rascunho sem ficha técnica, com nome, preço planejado e **custo estimado** (por unidade, opcional). O CMV alvo é o padrão de produto novo (`cmv_alvo_padrao`).
+- Com custo estimado: mesmas fórmulas de um produto (CMV, preço sugerido, margem), marcadas como estimativa.
+- Sem custo estimado: **custo a definir** — sem CMV, preço sugerido nem margem; fica fora das médias e do mix.
+- Ideia não entra, não sai e não muda preço: **Aplicar** a ignora (continua no rascunho). Rascunho só com ideias não pode ser aplicado.
+- **Criar ficha**: a ideia vira um produto **inativo** (nome, preço planejado como preço de venda, categoria = nome da seção, CMV alvo padrão) e o item do rascunho passa a apontar para ele.
+
+**Mix estimado**: cada item pode ter **vendas por dia** (`q`). Por seção e no rascunho, só itens com `q > 0`, preço e custo:
+```
+faturamento_dia = Σ preço × q
+custo_dia       = Σ custo × q
+cmv_mix         = custo_dia ÷ faturamento_dia                          (ponderado, como 7.1)
+variaveis       = taxa média dos meios + perdas + outros variáveis      (como nas metas, sem o CMV)
+mc_dia          = faturamento_dia − custo_dia − faturamento_dia × variaveis
+mc_pct          = mc_dia ÷ faturamento_dia
+```
+Item com `q` mas sem preço ou com custo a definir fica **fora do mix** (contado e avisado). A margem por item continua com as taxas de venda da ficha (seção 6).
+
+Projeção, no **mês de referência** (o da abertura, se ainda não abriu; senão o atual):
+```
+cobertura       = faturamento_dia ÷ meta_dia (média do mês)            (sem meta → sem cobertura)
+faturamento_mes = faturamento_dia × dias_abertos
+mc_mes          = mc_dia × dias_abertos
+resultado_mes   = mc_mes − custos_fixos_mes
+```
+Razões com 10 casas, valores com 6 (`HALF_UP`); arredondar só na exibição. Quantidade ou custo estimado negativos são bloqueados.

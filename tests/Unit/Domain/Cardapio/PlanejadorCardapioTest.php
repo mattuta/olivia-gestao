@@ -70,3 +70,96 @@ it('bloqueia produto repetido e trata produto sem preço (caso 10.3)', function 
         ->and($resultado->semPreco())->toBe(1)
         ->and($resultado->secoes[0]->precoMinimo)->toBeNull();
 });
+
+function ideiaPlanejada(string $nome, ?string $custo, ?string $preco, ?string $quantidade = null): ItemPlanejado
+{
+    return new ItemPlanejado('ideia:'.$nome, $nome, null, $custo, null, $preco, '0.30', quantidadeDia: $quantidade, ideia: true);
+}
+
+it('calcula a ideia pelo custo estimado e deixa a sem custo fora (caso 14.1)', function () {
+    $resultado = PlanejadorCardapio::calcular(
+        ['Doces' => [cafePlanejado('3.50'), ideiaPlanejada('Torta de limão', '2.40', '9.00'), ideiaPlanejada('Chá gelado', null, '7.00')]],
+        [1 => 'Café coado 100 ml'],
+        [],
+    );
+
+    [, $torta, $cha] = $resultado->secoes[0]->linhas;
+
+    expect((string) $torta->cmvPercentual)->toBe('0.2666666667')
+        ->and($torta->status)->toBe(StatusCmv::Ok)
+        ->and((string) $torta->precoSugerido)->toBe('8.000000')
+        ->and((string) $torta->margemContribuicao)->toBe('6.600000')
+        ->and($torta->mudaPreco)->toBeFalse()
+        ->and($torta->entra())->toBeFalse()
+        ->and($cha->custoADefinir())->toBeTrue()
+        ->and($cha->status)->toBeNull()
+        ->and($cha->cmvPercentual)->toBeNull()
+        ->and($cha->margemContribuicao)->toBeNull()
+        ->and((string) $cha->preco)->toBe('7.00')
+        ->and((string) $resultado->cmvMedio)->toBe('0.2441690477')
+        ->and(array_map(fn ($l) => $l->item->nome, $resultado->ideias()))->toBe(['Torta de limão', 'Chá gelado'])
+        ->and(array_map(fn ($l) => $l->item->nome, $resultado->produtos()))->toBe(['Café coado 100 ml'])
+        ->and(array_map(fn ($l) => $l->item->nome, $resultado->precosAlterados()))->toBe(['Café coado 100 ml'])
+        ->and($resultado->entram())->toBe([])
+        ->and($resultado->semPreco())->toBe(0);
+
+    expect(fn () => PlanejadorCardapio::linha(ideiaPlanejada('X', '-1', '5')))->toThrow(CalculoInvalido::class, 'não podem ser negativos');
+});
+
+it('calcula o mix estimado do dia, ponderado pelas quantidades (caso 14.2)', function () {
+    $resultado = PlanejadorCardapio::calcular(
+        [
+            'Cafés' => [new ItemPlanejado(1, 'Café coado 100 ml', '100 ml', '0.775850', '3.25', '3.50', '0.25', quantidadeDia: '40')],
+            'Salgados' => [
+                new ItemPlanejado(3, 'Pão de queijo', null, '0.90', '5.00', null, '0.30', quantidadeDia: '30'),
+                ideiaPlanejada('Torta de limão', '2.40', '9.00', '5'),
+                ideiaPlanejada('Chá gelado', null, '7.00', '10'),
+                new ItemPlanejado(4, 'Bolo', null, '1.00', '6.00', null, '0.30'),
+            ],
+        ],
+        [],
+        [],
+        variaveisMix: '0.0415',
+    );
+
+    $mix = $resultado->mix;
+
+    expect((string) $mix->faturamento)->toBe('335.000000')
+        ->and((string) $mix->custo)->toBe('70.034000')
+        ->and((string) $mix->cmv)->toBe('0.2090567164')
+        ->and((string) $resultado->cmvMedio)->toBe('0.2087511905')
+        ->and((string) $mix->margemContribuicao)->toBe('251.063500')
+        ->and((string) $mix->mcPercentual)->toBe('0.7494432836')
+        ->and((string) $mix->quantidade)->toBe('75')
+        ->and($mix->foraDoMix)->toBe(1)
+        ->and((string) $resultado->secoes[0]->mix->faturamento)->toBe('140.000000')
+        ->and((string) $resultado->secoes[1]->mix->faturamento)->toBe('195.000000')
+        ->and($resultado->secoes[1]->mix->foraDoMix)->toBe(1);
+
+    $semMix = PlanejadorCardapio::calcular(['A' => [cafePlanejado(null)]], [], []);
+
+    expect($semMix->mix->vazio())->toBeTrue()
+        ->and($semMix->mix->cmv)->toBeNull()
+        ->and(PlanejadorCardapio::projetar($semMix->mix, '352.73', 22, '3610'))->toBeNull();
+});
+
+it('leva o mix à meta do dia e ao mês (caso 14.3)', function () {
+    $resultado = PlanejadorCardapio::calcular(
+        ['Tudo' => [
+            new ItemPlanejado(1, 'Café coado 100 ml', '100 ml', '0.775850', '3.25', '3.50', '0.25', quantidadeDia: '40'),
+            new ItemPlanejado(3, 'Pão de queijo', null, '0.90', '5.00', null, '0.30', quantidadeDia: '30'),
+            ideiaPlanejada('Torta de limão', '2.40', '9.00', '5'),
+        ]],
+        [],
+        [],
+        variaveisMix: '0.0415',
+    );
+
+    $projecao = PlanejadorCardapio::projetar($resultado->mix, '352.73', 22, '3610.00');
+
+    expect((string) $projecao->cobertura)->toBe('0.9497349247')
+        ->and((string) $projecao->faturamentoMes)->toBe('7370.000000')
+        ->and((string) $projecao->margemMes)->toBe('5523.397000')
+        ->and((string) $projecao->resultadoMes)->toBe('1913.397000')
+        ->and(PlanejadorCardapio::projetar($resultado->mix, null, 22, '3610')->cobertura)->toBeNull();
+});

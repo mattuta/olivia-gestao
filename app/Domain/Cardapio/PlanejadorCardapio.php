@@ -13,6 +13,8 @@ use Brick\Math\RoundingMode;
 /**
  * Planejamento do cardápio (rascunho): cada produto com o preço que vai valer, seções e comparação com o atual.
  * Mesmas fórmulas da ficha de venda (seção 6), trocando o preço de venda pelo planejado.
+ * Ideia (sem ficha) usa o custo estimado; sem ele, fica "custo a definir" (sem CMV, fora das médias e do mix).
+ * Mix estimado: ResumoMix por seção e no total (CMV ponderado pelas quantidades por dia).
  */
 final class PlanejadorCardapio
 {
@@ -20,8 +22,10 @@ final class PlanejadorCardapio
      * @param  array<string, list<ItemPlanejado>>  $secoes  nome da seção => itens, na ordem do cardápio
      * @param  array<int|string, string>  $ativosHoje  produtos ativos hoje (id => nome)
      * @param  iterable<?string>  $cmvsAtuais  CMV % dos produtos ativos hoje (média do cardápio atual)
+     * @param  string  $taxasVenda  taxas na margem de cada item (como na ficha)
+     * @param  string  $variaveisMix  taxa média + perdas + outros variáveis, na margem do mix (como nas metas)
      */
-    public static function calcular(array $secoes, array $ativosHoje, iterable $cmvsAtuais, string $taxasVenda = '0'): ResultadoPlanejamento
+    public static function calcular(array $secoes, array $ativosHoje, iterable $cmvsAtuais, string $taxasVenda = '0', string $variaveisMix = '0'): ResultadoPlanejamento
     {
         $vistos = [];
         $resultado = [];
@@ -46,6 +50,7 @@ final class PlanejadorCardapio
                 cmvMedio: self::media($linhas),
                 precoMinimo: $precos === [] ? null : BigDecimal::min(...$precos),
                 precoMaximo: $precos === [] ? null : BigDecimal::max(...$precos),
+                mix: ResumoMix::de($linhas, $variaveisMix),
             );
         }
 
@@ -56,6 +61,7 @@ final class PlanejadorCardapio
             cmvMedio: self::media($todas),
             cmvMedioAtual: CalculadoraCmvGeral::mediaCardapio($cmvsAtuais),
             saem: array_diff_key($ativosHoje, $vistos),
+            mix: ResumoMix::de($todas, $variaveisMix),
         );
     }
 
@@ -69,7 +75,26 @@ final class PlanejadorCardapio
 
         $preco = $precoPlanejado ?? ($item->precoAtual === null ? null : BigDecimal::of($item->precoAtual));
         $preco = $preco?->isPositive() ? $preco : null;
+        $quantidade = $item->quantidadeDia === null ? null : BigDecimal::of($item->quantidadeDia);
+
+        if ($quantidade?->isNegative()) {
+            throw CalculoInvalido::valorNegativoNoCardapio($item->nome);
+        }
+
+        $quantidade = $quantidade?->isPositive() ? $quantidade : null;
+        $mudaPreco = ! $item->ideia && $precoPlanejado !== null
+            && ($item->precoAtual === null || ! $precoPlanejado->isEqualTo($item->precoAtual));
+
+        if ($item->custoUnitario === null) {
+            return new LinhaPlanejada($item, $preco, null, null, null, null, $mudaPreco, $quantidade);
+        }
+
         $custo = BigDecimal::of($item->custoUnitario);
+
+        if ($custo->isNegative()) {
+            throw CalculoInvalido::valorNegativoNoCardapio($item->nome);
+        }
+
         $alvo = BigDecimal::of($item->cmvAlvo);
         $cmv = $preco === null ? null : $custo->dividedBy($preco, CalculadoraFicha::ESCALA_RAZAO, RoundingMode::HalfUp);
 
@@ -87,9 +112,15 @@ final class PlanejadorCardapio
                 $cmv->isLessThanOrEqualTo($alvo) => StatusCmv::Ok,
                 default => StatusCmv::AcimaDoAlvo,
             },
-            mudaPreco: $precoPlanejado !== null
-                && ($item->precoAtual === null || ! $precoPlanejado->isEqualTo($item->precoAtual)),
+            mudaPreco: $mudaPreco,
+            quantidadeDia: $quantidade,
         );
+    }
+
+    /** Mix do dia levado à meta do dia e ao mês (null sem faturamento no mix). */
+    public static function projetar(ResumoMix $mix, ?string $metaDia, int $diasAbertos, string $custosFixos): ?ProjecaoMix
+    {
+        return $mix->vazio() ? null : ProjecaoMix::de($mix, $metaDia, $diasAbertos, $custosFixos);
     }
 
     /** @param  list<LinhaPlanejada>  $linhas */

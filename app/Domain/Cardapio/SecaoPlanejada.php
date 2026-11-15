@@ -20,6 +20,7 @@ final readonly class SecaoPlanejada
         public ?BigDecimal $cmvMedio,
         public ?BigDecimal $precoMinimo,
         public ?BigDecimal $precoMaximo,
+        public ResumoMix $mix,
     ) {}
 
     public function acimaDoAlvo(): int

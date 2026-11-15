@@ -19,12 +19,25 @@ final readonly class ResultadoPlanejamento
         public ?BigDecimal $cmvMedio,
         public ?BigDecimal $cmvMedioAtual,
         public array $saem,
+        public ResumoMix $mix,
     ) {}
 
     /** @return list<LinhaPlanejada> */
     public function linhas(): array
     {
         return array_merge(...array_map(fn (SecaoPlanejada $secao) => $secao->linhas, $this->secoes));
+    }
+
+    /** @return list<LinhaPlanejada> produtos com ficha (sem as ideias) */
+    public function produtos(): array
+    {
+        return array_values(array_filter($this->linhas(), fn (LinhaPlanejada $linha) => ! $linha->item->ideia));
+    }
+
+    /** @return list<LinhaPlanejada> */
+    public function ideias(): array
+    {
+        return array_values(array_filter($this->linhas(), fn (LinhaPlanejada $linha) => $linha->item->ideia));
     }
 
     /** @return list<LinhaPlanejada> */
