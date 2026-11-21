@@ -7,8 +7,10 @@ use App\Filament\Resources\MeiosPagamento\Pages\ManageMeiosPagamento;
 use App\Filament\Support\CampoPercentual;
 use App\Filament\Support\SoDono;
 use App\Models\MeioPagamento;
+use App\Services\IndicesService;
 use App\Support\Formato;
 use BackedEnum;
+use Brick\Math\BigDecimal;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
@@ -40,6 +42,9 @@ class MeioPagamentoResource extends Resource
     protected static ?string $recordTitleAttribute = 'nome';
 
     protected static ?int $navigationSort = 3;
+
+    /** Janela da participação real (dias para trás a partir de hoje). */
+    public const DIAS_REAL = 90;
 
     public static function form(Schema $schema): Schema
     {
@@ -82,6 +87,11 @@ class MeioPagamentoResource extends Resource
                     ->label('Participação')
                     ->sortable()
                     ->state(fn (MeioPagamento $record) => Formato::percentual($record->participacao_estimada)),
+                TextColumn::make('participacao_real')
+                    ->label('Real ('.self::DIAS_REAL.' dias)')
+                    ->state(fn (MeioPagamento $record) => self::participacaoReal($record))
+                    ->placeholder('—')
+                    ->tooltip('Pelo que os fechamentos do dia receberam. Use o botão "Usar participação real" para trocar a estimada.'),
                 IconColumn::make('ativo')
                     ->boolean(),
             ])
@@ -96,6 +106,19 @@ class MeioPagamentoResource extends Resource
         return [
             'index' => ManageMeiosPagamento::route('/'),
         ];
+    }
+
+    /** @return array{participacoes: array<int, BigDecimal>, fechamentos: int, inativos: list<string>} */
+    public static function reais(): array
+    {
+        return once(fn () => app(IndicesService::class)->participacoesReais(self::DIAS_REAL));
+    }
+
+    private static function participacaoReal(MeioPagamento $meio): ?string
+    {
+        $real = self::reais()['participacoes'][$meio->id] ?? null;
+
+        return $real === null ? null : Formato::percentual($real);
     }
 
     /** "Taxa média: 1,15% · participações somam 100,0%" (com aviso quando não somam 100%). */

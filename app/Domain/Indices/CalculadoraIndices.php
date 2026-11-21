@@ -118,6 +118,39 @@ final class CalculadoraIndices
         return $total;
     }
 
+    /**
+     * participacao_real = valor recebido pelo meio ÷ Σ valor recebido (4 casas, HALF_UP).
+     * A sobra do arredondamento vai para o meio de maior valor (o primeiro, se empatar), para somar 1.
+     * Sem valor recebido → [] (nada a sugerir).
+     *
+     * @template TChave of array-key
+     *
+     * @param  array<TChave, BigDecimal|string>  $valores  valor recebido por meio
+     * @return array<TChave, BigDecimal>
+     */
+    public static function participacoesReais(array $valores): array
+    {
+        $valores = array_map(fn ($valor) => BigDecimal::of($valor), $valores);
+        $total = BigDecimal::sum('0', ...array_values($valores));
+
+        if (! $total->isPositive()) {
+            return [];
+        }
+
+        $participacoes = array_map(fn (BigDecimal $valor) => $valor->dividedBy($total, 4, RoundingMode::HalfUp), $valores);
+        $maior = array_key_first($valores);
+
+        foreach ($valores as $chave => $valor) {
+            if ($valor->isGreaterThan($valores[$maior])) {
+                $maior = $chave;
+            }
+        }
+
+        $participacoes[$maior] = $participacoes[$maior]->plus(BigDecimal::one()->minus(BigDecimal::sum('0', ...array_values($participacoes))));
+
+        return $participacoes;
+    }
+
     public static function calcular(ParametrosIndices $p): ResultadoIndices
     {
         $fixos = BigDecimal::of($p->custosFixos);

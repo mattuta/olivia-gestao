@@ -21,6 +21,12 @@ class FechamentoPagamento extends Model
         ];
     }
 
+    /** @return BelongsTo<FechamentoDiario, $this> */
+    public function fechamento(): BelongsTo
+    {
+        return $this->belongsTo(FechamentoDiario::class, 'fechamento_diario_id');
+    }
+
     /** @return BelongsTo<MeioPagamento, $this> */
     public function meioPagamento(): BelongsTo
     {

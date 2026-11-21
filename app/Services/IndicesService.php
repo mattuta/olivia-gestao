@@ -11,9 +11,11 @@ use App\Models\CalendarioExcecao;
 use App\Models\Configuracao;
 use App\Models\ContaFixa;
 use App\Models\Equipamento;
+use App\Models\FechamentoPagamento;
 use App\Models\MeioPagamento;
 use App\Models\PeriodoVenda;
 use App\Models\VendaPeriodo;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 
 /**
@@ -135,6 +137,42 @@ class IndicesService
         return collect(Configuracao::json(Configuracao::PESOS_DIA))
             ->mapWithKeys(fn ($peso, $dia) => [(int) $dia => (string) $peso])
             ->all();
+    }
+
+    /**
+     * Participação real dos meios ativos pelo que os fechamentos dos últimos dias receberam.
+     * Meio ativo sem recebimento fica com 0; inativo que recebeu fica de fora (listado em "inativos").
+     *
+     * @return array{participacoes: array<int, BigDecimal>, fechamentos: int, inativos: list<string>}
+     */
+    public function participacoesReais(int $dias = 90, ?CarbonImmutable $hoje = null): array
+    {
+        $hoje ??= CarbonImmutable::today();
+        $pagamentos = FechamentoPagamento::query()
+            ->whereHas('fechamento', fn ($q) => $q
+                ->where('data', '>=', $hoje->subDays($dias)->toDateTimeString())
+                ->where('data', '<=', $hoje->endOfDay()->toDateTimeString()))
+            ->with('meioPagamento')
+            ->get();
+
+        $valores = MeioPagamento::query()->where('ativo', true)->orderBy('nome')->pluck('id')
+            ->mapWithKeys(fn (int $id) => [$id => BigDecimal::zero()])
+            ->all();
+        $inativos = [];
+
+        foreach ($pagamentos as $pagamento) {
+            if (array_key_exists($pagamento->meio_pagamento_id, $valores)) {
+                $valores[$pagamento->meio_pagamento_id] = $valores[$pagamento->meio_pagamento_id]->plus($pagamento->valor);
+            } elseif (BigDecimal::of($pagamento->valor)->isPositive()) {
+                $inativos[$pagamento->meioPagamento->nome] = true;
+            }
+        }
+
+        return [
+            'participacoes' => CalculadoraIndices::participacoesReais($valores),
+            'fechamentos' => $pagamentos->pluck('fechamento_diario_id')->unique()->count(),
+            'inativos' => array_keys($inativos),
+        ];
     }
 
     public function periodoCmv(): ?PeriodoVenda

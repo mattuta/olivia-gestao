@@ -249,3 +249,29 @@ it('traduz a meta do dia em produtos pelo mix de vendas', function () {
     expect($qtds)->toBe(['Café' => 61, 'Produto teste' => 31])
         ->and(CalculadoraIndices::traduzirMeta('352.73', []))->toBe([]);
 });
+
+it('calcula a participação real dos meios pelos recebimentos (caso 5.17)', function () {
+    $p = CalculadoraIndices::participacoesReais(['pix' => '600.00', 'debito' => '250.00', 'credito' => '150.00']);
+    $meios = [
+        new DadosMeioPagamento('Pix', '0', (string) $p['pix']),
+        new DadosMeioPagamento('Débito', '0.015', (string) $p['debito']),
+        new DadosMeioPagamento('Crédito', '0.035', (string) $p['credito']),
+    ];
+
+    expect(array_map('strval', $p))->toBe(['pix' => '0.6000', 'debito' => '0.2500', 'credito' => '0.1500'])
+        ->and((string) CalculadoraIndices::taxaMedia($meios)->toScale(4, RoundingMode::HalfUp))->toBe('0.0090');
+});
+
+it('fecha a participação real em 100% com a sobra no maior meio (caso 5.18)', function () {
+    $iguais = CalculadoraIndices::participacoesReais(['a' => '100', 'b' => '100', 'c' => '100']);
+    $sobraNoMaior = CalculadoraIndices::participacoesReais(['a' => '1', 'b' => '1', 'c' => '4']);
+
+    expect(array_map('strval', $iguais))->toBe(['a' => '0.3334', 'b' => '0.3333', 'c' => '0.3333'])
+        ->and(array_map('strval', $sobraNoMaior))->toBe(['a' => '0.1667', 'b' => '0.1667', 'c' => '0.6666']);
+});
+
+it('não sugere participação sem recebimentos e aceita meio sem recebimento', function () {
+    expect(CalculadoraIndices::participacoesReais([]))->toBe([])
+        ->and(CalculadoraIndices::participacoesReais(['pix' => '0', 'debito' => '0']))->toBe([])
+        ->and(array_map('strval', CalculadoraIndices::participacoesReais(['pix' => '80', 'dinheiro' => '0'])))->toBe(['pix' => '1.0000', 'dinheiro' => '0.0000']);
+});

@@ -30,6 +30,12 @@ Recorrência: `mensal` (valor cheio), `anual` (valor ÷ 12, ex.: alvará, extint
 - **CMV %**: vem do CMV geral teórico (fase 4) ou de um valor informado (padrão 30%) enquanto não há mix de vendas.
 - **Taxa média de recebimento**: média ponderada dos meios de pagamento
   `taxa_media = Σ (participacao_i × taxa_i)` (ex.: Pix 50% a 0%, débito 30% a 1,5%, crédito 20% a 3,5% → 1,15%).
+  A participação começa **estimada** (antes de abrir não há dado). Depois, a **participação real** sai dos fechamentos do dia (valor recebido por meio, `fechamento_pagamentos`) dos últimos **90 dias** até hoje:
+  ```
+  participacao_real(meio) = Σ valor recebido pelo meio ÷ Σ valor recebido pelos meios ativos      (4 casas, HALF_UP)
+  ```
+  A sobra do arredondamento vai para o meio de maior valor (o primeiro, se empatar), para somar exatamente 100%. Meio ativo sem recebimento fica com 0%; meio inativo que recebeu fica de fora (com aviso). Sem recebimento no período, nada muda.
+  A tela mostra a real ao lado da estimada; o botão **Usar participação real** grava a real como estimada (só manual, nada é atualizado sozinho). Os índices sempre usam a participação gravada.
 - **Perdas/desperdício %**: estimativa (padrão 3%); depois de ter fechamentos diários, usar o valor real das sobras.
 - Outros variáveis % (embalagem para viagem, comissão de app de delivery), se houver.
 

@@ -12,9 +12,12 @@ use App\Models\CalendarioExcecao;
 use App\Models\Configuracao;
 use App\Models\ContaFixa;
 use App\Models\Equipamento;
+use App\Models\FechamentoDiario;
 use App\Models\MeioPagamento;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Seeders\CenarioExemploSeeder;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Livewire\Livewire;
 
@@ -160,6 +163,50 @@ it('avisa quando as participações não somam 100%', function () {
 
     Livewire::test(ManageMeiosPagamento::class)
         ->assertSee('participações somam 90,0% — atenção: deveria dar 100%');
+});
+
+/** Fechamento de hoje − $diasAtras com os valores recebidos por meio (nome => valor). */
+function fechamentoComPagamentos(int $diasAtras, array $valores): void
+{
+    $fechamento = FechamentoDiario::query()->create([
+        'data' => CarbonImmutable::today()->subDays($diasAtras)->toDateString(),
+        'faturamento_total' => (string) array_sum($valores),
+    ]);
+
+    foreach ($valores as $nome => $valor) {
+        $fechamento->pagamentos()->create(['meio_pagamento_id' => MeioPagamento::query()->where('nome', $nome)->value('id'), 'valor' => $valor]);
+    }
+}
+
+it('usa a participação real dos fechamentos dos últimos 90 dias (caso 5.17)', function () {
+    fechamentoComPagamentos(1, ['Pix' => '400.00', 'Débito' => '150.00', 'Crédito' => '50.00']);
+    fechamentoComPagamentos(30, ['Pix' => '200.00', 'Débito' => '100.00', 'Crédito' => '100.00']);
+    fechamentoComPagamentos(120, ['Crédito' => '5000.00']); // fora da janela
+    MeioPagamento::query()->create(['nome' => 'Voucher', 'taxa_percentual' => '0.065', 'participacao_estimada' => '0', 'ativo' => false]);
+    fechamentoComPagamentos(2, ['Voucher' => '80.00']);
+
+    Livewire::test(ManageMeiosPagamento::class)
+        ->assertSee('Real (90 dias)')
+        ->assertSee('60,0%')
+        ->assertActionExists('participacaoReal', fn (Action $action) => $action->getModalDescription()
+            === 'Recebido nos fechamentos dos últimos 90 dias (3 fechamentos): Crédito 20,0% → 15,0% · Débito 30,0% → 25,0% · Pix 50,0% → 60,0%. '
+            .'Taxa média: 1,15% → 0,90%. Fora da conta (meios inativos): Voucher.')
+        ->callAction('participacaoReal')
+        ->assertNotified('Participações atualizadas pelos fechamentos');
+
+    expect(MeioPagamento::query()->where('ativo', true)->orderBy('nome')->pluck('participacao_estimada', 'nome')->all())
+        ->toBe(['Crédito' => '0.1500', 'Débito' => '0.2500', 'Pix' => '0.6000'])
+        ->and(MeioPagamento::query()->where('nome', 'Voucher')->value('participacao_estimada'))->toBe('0.0000');
+});
+
+it('não muda a participação sem recebimentos nos fechamentos', function () {
+    fechamentoComPagamentos(120, ['Pix' => '100.00']);
+
+    Livewire::test(ManageMeiosPagamento::class)
+        ->callAction('participacaoReal')
+        ->assertNotified('Nenhum recebimento nos fechamentos dos últimos 90 dias');
+
+    expect(MeioPagamento::query()->where('nome', 'Pix')->value('participacao_estimada'))->toBe('0.5000');
 });
 
 it('cadastra feriado e bloqueia data repetida', function () {

@@ -39,7 +39,11 @@ Se os custos variáveis passam de 100%, não há margem para pagar os fixos: o s
 - **Participação no faturamento**: quanto das vendas passa por este meio. A soma dos ativos tem que dar **100%**; senão aparece um alerta no Início.
 - **Ativo**: os inativos não aparecem no fechamento.
 
-A taxa média é a média das taxas, pesada pela participação. Ex.: Pix 50% a 0%, débito 30% a 1,5%, crédito 20% a 3,5% = **1,15%**. Depois de alguns meses, ajuste as participações pelo que os fechamentos mostram.
+A taxa média é a média das taxas, pesada pela participação. Ex.: Pix 50% a 0%, débito 30% a 1,5%, crédito 20% a 3,5% = **1,15%**.
+
+**Antes de abrir**, a participação é um chute: pergunte à maquininha a média do setor ou use algo como Pix 50%, débito 30%, crédito 20%. Na dúvida, ponha mais crédito (a meta sai um pouco mais alta, não mais baixa). Errar aqui pesa pouco: entre muito Pix e muito cartão, a taxa média muda cerca de 1 ponto.
+
+**Depois de abrir**, a coluna **Real (90 dias)** mostra quanto cada meio recebeu nos [fechamentos do dia](?capitulo=dia-a-dia#fechamento-do-dia) dos últimos 90 dias. O botão **Usar participação real** mostra a troca (estimada → real e a taxa média antes e depois) e, ao confirmar, grava a real no lugar da estimada. Nada muda sozinho: use de vez em quando (ex.: todo mês). Meios inativos ficam de fora da conta.
 
 ## Equipamentos
 

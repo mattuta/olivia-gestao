@@ -95,6 +95,8 @@ Cenário de teste (valores fictícios, exceto o aluguel):
 | 5.14 conta anual de 600 (alvará) | soma 50.00 por mês |
 | 5.15 conta "eventual" | não entra na meta nem no ponto de equilíbrio |
 | 5.16 lucro ≤ 0 | payback = "não se paga" (sem divisão por zero) |
+| 5.17 participação real: recebidos nos fechamentos Pix 600, débito 250, crédito 150 | Pix 0.6000; débito 0.2500; crédito 0.1500; taxa_media 0.0090 |
+| 5.18 participação real com sobra de arredondamento: três meios com o mesmo valor; e valores 1, 1, 4 | 0.3334 / 0.3333 / 0.3333 (empate: sobra no primeiro); 0.1667 / 0.1667 / 0.6666 (sobra −0,0001 no maior) |
 
 ## 8. Estoque e CMV real
 
