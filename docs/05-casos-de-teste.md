@@ -154,3 +154,14 @@ Café coado 100 ml como em 10 (custo 0.775850, alvo 0,25) a 3,50; Pão de queijo
 | 14.1 | Café (3,50) + Torta + Chá | Torta CMV **0.2666666667** (ok), sugerido 8.000000, margem 6.600000, sem mudança de preço e não "entra"; Chá "custo a definir" (sem CMV/margem); CMV médio do rascunho **0.2441690477** (Chá fora); custo estimado negativo → erro |
 | 14.2 | Mix por dia: café 40, pão de queijo 30, torta 5, chá 10, bolo (custo 1,00, preço 6,00) sem quantidade | faturamento **335.000000**, custo **70.034000**, CMV do mix **0.2090567164** (média simples 0.2087511905), MC **251.063500** (**0.7494432836**); 1 item fora do mix (chá); bolo sem quantidade não conta |
 | 14.3 | O mix de 14.2 (sem chá e bolo), meta do dia 352,73, 22 dias abertos, fixos 3.610,00 | cobertura **0.9497349247**; mês: faturamento 7370.000000, MC 5523.397000, resultado **1913.397000**; sem meta → sem cobertura |
+
+## 15. Importar cupom fiscal (NFC-e)
+
+Cupom de teste `tests/fixtures/cupons/nfce-padrao.html`: café 3 UN 65,97; açúcar sachê 2 CX 39,60; queijo 0,456 KG 478,80; total 584,37, desconto 4,37, valor a pagar **580,00**.
+
+| Caso | Cenário | Esperado |
+|---|---|---|
+| 15.1 | Rateio do desconto | café **65,48**, açúcar **39,30**, queijo **475,22** (soma 580,00); 3 × 1,00 pagando 2,00 → 0,66 / 0,67 / 0,67 (sobra no maior, o primeiro) |
+| 15.2 | Importar café (3 Pacotes de 500 g) e açúcar (2 Caixas de 400), queijo desligado | café **0,043653/g**, açúcar **0,049125/un**; de-para do queijo = ignorar; açúcar fator 1; no próximo cupom, café com fator 2 → 6 Pacotes |
+| 15.3 | Cupom real da SEFAZ-DF (`cupom-df.html` e o mesmo colado em texto) | RR COMERCIO DE EMBALAGENS EIRELI, emissão 17/11/2026, 4 itens (quantidade "1.0000" → 1), valor a pagar **80,69** = soma dos itens; colado de outro cupom → erro "outro cupom"; página do captcha → erro |
+| 15.4 | Insumo novo pelo cupom: "QUEIJO MUSSARELA KG" (0,456 KG, 475,22 rateado) | sugere g, Quilo = 1 kg (conteúdo 1000 g, padrão de compra), categoria Ingrediente; registrado → custo **1,042149/g**; "PCT 100 UN" → Pacote = 100 un; "1,01 KG" em PCT → Pacote = 1,01 kg; "18ML" em UN → Unidade = 18 ml; unidade incompatível → erro; colaborador não vê o + |

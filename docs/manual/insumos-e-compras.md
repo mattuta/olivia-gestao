@@ -53,6 +53,27 @@ Exemplos:
 
 Se um insumo da compra subiu mais que o limite configurado em relação à compra anterior, aparece um aviso ao salvar, com os produtos que passaram do CMV alvo. Veja [Alta de custo](?capitulo=custos).
 
+## Importar cupom fiscal
+
+Compra feita com cupom fiscal (NFC-e, o cupom com QR code): **Compras → Importar cupom (QR code)**.
+
+1. Leia o QR code do cupom. Com leitor de código ligado no computador, clique no campo e passe o cupom; ele digita o link sozinho. Com o celular, leia o QR code, copie o link e cole no campo. Também dá para digitar os 44 números da chave de acesso impressos no cupom. Clique em **Continuar**.
+2. Clique em **Abrir cupom no site da SEFAZ**. Na aba que abre, marque a verificação "não sou robô" e clique em **Continuar consulta de NFC-e**. (O site da SEFAZ-DF exige essa verificação, por isso o sistema não consegue buscar o cupom sozinho.)
+3. Quando os itens aparecerem, aperte **Ctrl+A** e depois **Ctrl+C**. Volte ao sistema, clique na caixa, aperte **Ctrl+V** e clique em **Ler cupom**.
+4. Aparecem o fornecedor (pelo CNPJ), a data, o valor pago e os itens. Para cada item:
+   - É insumo? Escolha **Insumo**, **Embalagem** e confira a **Qtd. embalagens**. Exemplo: o cupom diz "1 FD" de guardanapo e você cadastra por Pacote de 50: o fardo tem 10 pacotes, então são 10 embalagens.
+   - É insumo, mas ainda não está cadastrado? Clique no **+** ao lado de **Insumo**. O cadastro vem preenchido pelo cupom: nome (a descrição do item), categoria Ingrediente, unidade base e a embalagem lida da descrição. Exemplos: "FORMA … PCT 100 UN" → Pacote = 100 un; "COBERTURA … 1,01 KG" vendido em PCT → Pacote = 1,01 kg; "QUEIJO … KG" vendido a peso → Quilo = 1 kg. Confira (principalmente a frase de conferência) e clique em **Criar**: o insumo e a embalagem ficam cadastrados e já selecionados na linha.
+   - Não é insumo (produto de limpeza que você não controla, compra pessoal…)? Desligue **Importar este item**.
+5. Confira o **Total importado** e clique em **Registrar compra**. A compra abre para conferir, como uma compra digitada.
+
+Já abriu o cupom no celular ou no navegador antes? Clique em **Já copiei a página do cupom** e cole direto. Se a página colada for de outro cupom (diferente do QR code lido), o sistema avisa.
+
+O preço de cada item já vem com o **desconto da nota rateado**: o desconto total é dividido entre os itens na proporção do valor de cada um, e a soma bate com o valor pago.
+
+**O sistema aprende.** O que você escolheu para cada item (embalagem, quantas embalagens por unidade do cupom ou "não importar") fica gravado por fornecedor e código do produto. No próximo cupom do mesmo fornecedor, esses itens já vêm preenchidos; só confira.
+
+O mesmo cupom não entra duas vezes: se a chave do cupom já foi importada, o sistema avisa qual é a compra. Se o site da SEFAZ estiver fora do ar ou o sistema não achar os itens no que foi colado, tente de novo copiando a página inteira, ou lance a compra pelo **Criar compra**.
+
 ## Política de custo
 
 Em **Configuração financeira → Fichas técnicas → Custo dos insumos**:

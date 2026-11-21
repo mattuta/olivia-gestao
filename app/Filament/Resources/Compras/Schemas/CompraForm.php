@@ -70,7 +70,7 @@ class CompraForm
     }
 
     /** @return array<int, mixed> */
-    private static function camposItem(): array
+    public static function camposItem(): array
     {
         return [
             Select::make('insumo_id')

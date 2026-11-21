@@ -246,3 +246,27 @@ mc_mes          = mc_dia × dias_abertos
 resultado_mes   = mc_mes − custos_fixos_mes
 ```
 Razões com 10 casas, valores com 6 (`HALF_UP`); arredondar só na exibição. Quantidade ou custo estimado negativos são bloqueados.
+
+## 13. Importar compra do cupom fiscal (fase 15)
+
+O link do QR code da NFC-e traz a **chave de acesso** (44 dígitos, DV módulo 11). A página de consulta pública da SEFAZ dá os itens (descrição, código, quantidade, unidade, valor) e o **valor a pagar**. A SEFAZ-DF exige captcha: o sistema **não busca** a página; a pessoa abre (no DF, pela consulta com a chave), copia (Ctrl+A, Ctrl+C) e cola. O leitor trabalha sobre o texto visível (colado ou HTML salvo); a chave impressa na página tem de ser a do QR code lido.
+
+**Preço de cada item** = rateio do valor a pagar pelos itens, na proporção do valor de cada um:
+```
+preco_item = valor_item × valor_a_pagar ÷ Σ valor_itens        (2 casas, HALF_UP)
+```
+A diferença de centavos do arredondamento vai para o item de maior valor (o primeiro, se empatar), para a soma bater com a nota. Itens não importados também recebem sua parte (o desconto não migra para os importados).
+
+**De-para** por fornecedor (CNPJ) + código do produto (sem código, a descrição): embalagem cadastrada + **fator** = embalagens por unidade do cupom, ou "ignorar".
+```
+fator          = qtd_embalagens ÷ qtd_cupom      (6 casas, HALF_UP; aprendido ao registrar)
+qtd_embalagens = qtd_cupom × fator               (3 casas, HALF_UP; sugerido no próximo cupom)
+```
+Sem de-para, a sugestão é fator 1. A compra é gravada como uma compra digitada (seção 3), com a chave de acesso única.
+
+**Insumo novo pelo cupom** (só sugestão; o dono confirma): nome = descrição do item, categoria Ingrediente, e a embalagem padrão de compra:
+1. embalagem no nome, como no cadastro de insumo ("PCT 100 UN" → Pacote = 100 un; aceita CX, PT, PCT, PC, FD);
+2. vendido a peso/volume (unidade do cupom KG, G, L, ML) → Quilo = 1 kg, Grama, Litro, Mililitro;
+3. medida no nome ("1,01 KG", "18ML", "500G") → embalagem pela unidade do cupom (PCT → Pacote, CX → Caixa, UN → Unidade…) com essa medida;
+4. sem medida → embalagem pela unidade do cupom = 1 un.
+A unidade base sai da unidade da embalagem; embalagem incompatível com a unidade base é bloqueada. A quantidade sugerida continua sendo a do cupom (fator 1).

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['data', 'fornecedor_id', 'observacoes'])]
+#[Fillable(['data', 'fornecedor_id', 'chave_acesso', 'observacoes'])]
 class Compra extends Model
 {
     use RegistraAtividade;

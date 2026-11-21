@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Compras\Pages;
 
+use App\Models\Compra;
 use App\Services\HistoricoCustoService;
 use Filament\Notifications\Notification;
 
@@ -10,14 +11,16 @@ use Filament\Notifications\Notification;
  */
 trait AvisaAltaDeCusto
 {
-    protected function avisarAltas(): void
+    protected function avisarAltas(?Compra $compra = null): void
     {
+        $compra ??= $this->record;
+
         // O aviso fala de CMV dos produtos: só para o dono
         if (! auth()->user()?->ehDono()) {
             return;
         }
 
-        foreach (app(HistoricoCustoService::class)->altasDaCompra($this->record) as $alta) {
+        foreach (app(HistoricoCustoService::class)->altasDaCompra($compra) as $alta) {
             Notification::make()
                 ->warning()
                 ->title('Insumo mais caro')

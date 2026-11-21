@@ -19,6 +19,7 @@
 > - **Fase 12:** sem tabelas novas. Backups são arquivos (`config('olivia.backups')`, padrão `storage/app/backups`), cópias do SQLite com `VACUUM INTO`.
 > - **Fase 13:** `users` ganhou `perfil` (`dono` | `colaborador`, padrão `dono` para os já existentes) e `ativo`. Tabela `registros_atividade` (`user_id` null = Sistema, `acao` = `criou` | `alterou` | `excluiu` | `entrou` | `saiu` | `falha_login` | `acao`, `modelo` + `modelo_id` = nome curto da classe e id, `descricao`, `alteracoes` JSON `{campo: [antes, depois]}`, `ip`, `created_at`); só inserção.
 > - **Fase 14:** `cardapio_itens.produto_id` passou a ser opcional; item sem produto é uma **ideia** (`nome_ideia`, `custo_estimado` decimal(14,6) null = a definir). `quantidade_dia` decimal(12,3) (mix estimado, null = fora do mix). O mix e a projeção não são guardados.
+> - **Fase 15:** `fornecedores.cnpj` (14 dígitos, único, opcional) e `compras.chave_acesso` (44 dígitos, única, opcional: cupom importado). Tabela `cupom_mapeamentos` (`cnpj` + `codigo` únicos, `descricao`, `embalagem_id` cascade, `fator` decimal(14,6), `ignorar`): o de-para aprendido na importação do cupom. O domínio fica em `app/Domain/Compras/`; a ponte em `App\Services\ImportacaoCupomService`.
 > - `configuracoes` tem padrões em `Configuracao::PADROES` (`politica_custo = ultima_compra`, `taxas_venda_percentual = 0`, `cmv_alvo_padrao = 0.30`).
 
 ## categorias_insumo

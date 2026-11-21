@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Compras;
 
 use App\Filament\Resources\Compras\Pages\CreateCompra;
 use App\Filament\Resources\Compras\Pages\EditCompra;
+use App\Filament\Resources\Compras\Pages\ImportarCupom;
 use App\Filament\Resources\Compras\Pages\ListCompras;
 use App\Filament\Resources\Compras\Schemas\CompraForm;
 use App\Filament\Resources\Compras\Tables\ComprasTable;
@@ -51,6 +52,7 @@ class CompraResource extends Resource
         return [
             'index' => ListCompras::route('/'),
             'create' => CreateCompra::route('/create'),
+            'importar' => ImportarCupom::route('/importar-cupom'),
             'edit' => EditCompra::route('/{record}/edit'),
         ];
     }

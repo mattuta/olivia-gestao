@@ -7,11 +7,11 @@ namespace App\Domain\Custos;
  */
 final class SugestorEmbalagem
 {
-    private const PADRAO = '/(?<![\p{L}\d])(CX|CAIXA|PT|PCT|PACOTE|FD|FARDO)\s*(?:C\/\s*|COM\s+)?(\d+(?:[.,]\d+)?)\s*(UN|UND|UNID|FL|FLS|KG|G|ML|L)(?![\p{L}\d])/iu';
+    private const PADRAO = '/(?<![\p{L}\d])(CX|CAIXA|PT|PCT|PC|PACOTE|FD|FARDO)\s*(?:C\/\s*|COM\s+)?(\d+(?:[.,]\d+)?)\s*(UN|UND|UNID|FL|FLS|KG|G|ML|L)(?![\p{L}\d])/iu';
 
     private const EMBALAGENS = [
         'CX' => 'Caixa', 'CAIXA' => 'Caixa',
-        'PT' => 'Pacote', 'PCT' => 'Pacote', 'PACOTE' => 'Pacote',
+        'PT' => 'Pacote', 'PCT' => 'Pacote', 'PC' => 'Pacote', 'PACOTE' => 'Pacote',
         'FD' => 'Fardo', 'FARDO' => 'Fardo',
     ];
 

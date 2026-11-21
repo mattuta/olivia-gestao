@@ -77,6 +77,8 @@ Toda compra que chega é lançada em **Compras → Criar compra**, com a nota ou
 
 Se a embalagem certa não aparece, ou o insumo não existe, avise o dono: só ele cadastra insumos e embalagens. Não lance com outra embalagem "parecida", porque isso estraga o custo.
 
+**Cupom fiscal com QR code?** Use **Compras → Importar cupom (QR code)**: leia o QR code (com o leitor ou copiando o link do celular) e clique em **Continuar**. Clique em **Abrir cupom no site da SEFAZ**, passe pela verificação "não sou robô" e, com os itens na tela, aperte **Ctrl+A** e **Ctrl+C**. Volte, cole na caixa (**Ctrl+V**), clique em **Ler cupom** e confira os itens. Os itens que já foram importados antes vêm preenchidos. Escolha insumo e embalagem dos outros, desligue **Importar este item** no que não é insumo e clique em **Registrar compra**. Se um insumo do cupom ainda não existe no sistema, avise o dono (o cadastro de insumo novo, no **+**, é só dele).
+
 ## Inventário
 
 A contagem do estoque é feita em **Estoque → Inventários → Novo inventário**, no **fim do dia**, depois das compras e das vendas.

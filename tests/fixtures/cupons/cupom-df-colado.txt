@@ -1,0 +1,45 @@
+Visualizar NFC-e Detalhada	Imprimir Danfe
+DOCUMENTO AUXILIAR DA NOTA FISCAL DE CONSUMIDOR ELETRÔNICA
+RR COMERCIO DE EMBALAGENS EIRELI
+CNPJ: 09.003.710/0001-40
+Q 4 CONJUNTO J LOTE, 49, , PLANALTINA, BRASILIA, DF
+EMULSAO SABORIZANTE DE PANETONE 18ML MAGO (Cód: 333288)
+Vl. Total
+Qtde.: 1.0000 UN: UN Vl. Unit.: 8,99
+8,99
+ESPETOS DE BAMBU 30 CM PC 50 UN MBLIFE (Cód: 225692)
+Vl. Total
+Qtde.: 1.0000 UN: PCT Vl. Unit.: 3,90
+3,90
+HARALD COBERTURA CHIPSHOW CHOC AO LEITE TOP 1,01 KG COD104024 (Cód: 173295)
+Vl. Total
+Qtde.: 1.0000 UN: PCT Vl. Unit.: 38,90
+38,90
+FORMA P/PANETONE 250 GR PCT 100 UN (Cód: 332849)
+Vl. Total
+Qtde.: 1.0000 UN: PCT Vl. Unit.: 28,90
+28,90
+Qtd. total de itens:
+4
+Valor a pagar R$:
+80,69
+Forma de pagamento:
+Valor pago R$:
+Cartão de Crédito
+80,69
+Consumidor
+CPF:
+000.000.000-00
+Chave de acesso
+Consulte pela Chave de Acesso em: http://www.fazenda.df.gov.br/nfce/consulta
+Chave de acesso:
+5326 1109 0037 1000 0140 6500 7001 0304 3913 5183 5469
+Informações de interesse do contribuinte
+[CLIENTE:00000000000][VENDEDOR:JEISIANE]
+Informações gerais da Nota
+EMISSÃO NORMAL
+Número: 1030439 Série: 7 Emissão: 17/11/2026 13:44:47 - Via Consumidor
+Protocolo de Autorização: 253260661638616 17/11/2026 13:44:48
+Ambiente de Produção - Versão XML: 4.00 - Versão XSLT: 2.03
+Data/Hora da Consulta: 18/11/2026 21:44:36
+Voltar principal

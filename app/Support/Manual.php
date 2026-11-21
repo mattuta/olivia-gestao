@@ -21,6 +21,7 @@ use App\Filament\Pages\Simulador;
 use App\Filament\Pages\SimuladorCenarios;
 use App\Filament\Resources\CalendarioExcecoes\CalendarioExcecaoResource;
 use App\Filament\Resources\Compras\CompraResource;
+use App\Filament\Resources\Compras\Pages\ImportarCupom;
 use App\Filament\Resources\ContasFixas\ContaFixaResource;
 use App\Filament\Resources\Equipamentos\EquipamentoResource;
 use App\Filament\Resources\FechamentosDiarios\FechamentoDiarioResource;
@@ -74,6 +75,7 @@ class Manual
         Receitas::class => ['fichas#receitas', 'equipe#receitas'],
         Acompanhamento::class => ['dia-a-dia#acompanhamento-do-mes', null],
         CompraResource::class => ['insumos-e-compras#compras', 'equipe#compras'],
+        ImportarCupom::class => ['insumos-e-compras#importar-cupom-fiscal', 'equipe#compras'],
         InventarioResource::class => ['estoque#inventario', 'equipe#inventario'],
         MovimentoEstoqueResource::class => ['estoque#entradas-e-saidas-avulsas', 'equipe#perdas-e-consumo-interno'],
         InsumoResource::class => ['insumos-e-compras#insumos', null],

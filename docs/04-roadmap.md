@@ -127,6 +127,16 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] **Mix estimado**: vendas por dia de cada item → faturamento, CMV ponderado e margem por dia (por seção e no total), quanto cobre da meta do dia e o resultado do mês (`ResumoMix`, `ProjecaoMix`)
 - [x] Casos 14.1–14.3 em `05-casos-de-teste.md`
 
+## Fase 15 — Importar compra do cupom fiscal (NFC-e) ✅ (concluída em 2026-11-18)
+- [x] Ler o link do QR code do cupom (leitor USB, celular ou chave digitada) e validar a chave de acesso (DV módulo 11); a SEFAZ-DF exige captcha, então a pessoa abre o cupom, copia a página e cola (`LeitorCupomNfce` lê o texto: layout do DF e padrão `tabResult`)
+- [x] Rateio do desconto/acréscimo da nota pelos itens (`CalculadoraCupom`); fornecedor achado ou criado pelo CNPJ do emitente; chave gravada na compra (não importa duas vezes)
+- [x] De-para aprendido por fornecedor + código do produto: embalagem e fator (embalagens por unidade do cupom) ou "não importar"
+- [x] Tela **Compras → Importar cupom (QR code)** com revisão dos itens; a compra é registrada como uma digitada (snapshot, recálculo em cascata, aviso de alta)
+- [x] Casos 15.1–15.2 em `05-casos-de-teste.md`; manual atualizado
+- [x] **Insumo novo pelo cupom** (só o dono): "+" no insumo da revisão, com nome, unidade base e embalagem sugeridos pela descrição e unidade do item (`SugestorInsumoCupom`)
+- [x] Conferido com um cupom real da SEFAZ-DF (`tests/fixtures/cupons/cupom-df.html`, CPF zerado)
+- [ ] Conferir um Ctrl+A/Ctrl+C real colado do navegador (o teste usa um texto montado a partir da página)
+
 ## Fase final — Manual de uso ✅ (concluída em 2026-11-13)
 - [x] Manual em Markdown em `docs/manual/` (um arquivo por capítulo), mostrado na página **Ajuda** do sistema (`Str::markdown`, sem pacote novo)
 - [x] **Manual da equipe** (o único que o colaborador vê) e manual do dono por tarefa: começar e backup, insumos e compras, fichas, CMV geral, metas, contas, dia a dia, estoque, cardápio, alta de custo, pessoas, perguntas comuns, glossário
