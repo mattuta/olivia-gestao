@@ -1,0 +1,556 @@
+/*
+ * Tema Olívia — neo brutalismo com as cores da marca (docs/ID VISUAL OLIVIA CAFÉ PDF.pdf).
+ * CSS puro carregado depois do Filament (render hook STYLES_AFTER): não precisa de build.
+ * Bordas grossas na cor "tinta", sombra dura deslocada, cores chapadas da paleta.
+ */
+
+:root {
+    --olv-amarelo: #f1c507;
+    --olv-creme: #efda83;
+    --olv-azul: #3c60a9;
+    --olv-marinho: #294984;
+    --olv-tinta: #152a52;
+    --olv-papel: #fbf5dc;
+    --olv-branco: #ffffff;
+
+    --olv-borda: 2px solid var(--olv-tinta);
+    --olv-raio: 6px;
+    --olv-sombra: 4px 4px 0 0 var(--olv-tinta);
+    --olv-sombra-p: 2px 2px 0 0 var(--olv-tinta);
+    --olv-sombra-g: 7px 7px 0 0 var(--olv-tinta);
+
+    --olv-fonte: 'Century Gothic', 'CenturyGothic', 'Questrial', 'AppleGothic', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- Base ---------- */
+
+.fi-body {
+    font-family: var(--olv-fonte);
+    background-color: var(--olv-papel);
+    color: var(--olv-tinta);
+}
+
+.fi-header-heading,
+.fi-simple-header-heading,
+.fi-modal-heading {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--olv-tinta);
+}
+
+/* Título da página com marca-texto amarelo */
+.fi-header-heading {
+    display: inline;
+    background: linear-gradient(transparent 55%, var(--olv-amarelo) 55%, var(--olv-amarelo) 92%, transparent 92%);
+    padding-inline: 0.15em;
+}
+
+.fi-header-subheading {
+    color: var(--olv-marinho);
+}
+
+.fi-breadcrumbs a,
+.fi-breadcrumbs span {
+    color: var(--olv-marinho);
+    font-weight: 600;
+}
+
+/* ---------- Topbar e menu lateral ---------- */
+
+.fi-topbar {
+    background-color: var(--olv-branco);
+    border-bottom: var(--olv-borda);
+    box-shadow: none;
+}
+
+.fi-sidebar {
+    background-color: var(--olv-branco);
+}
+
+@media (min-width: 64rem) {
+    .fi-sidebar {
+        border-right: var(--olv-borda);
+    }
+}
+
+.fi-sidebar-header {
+    background-color: var(--olv-amarelo);
+    border-bottom: var(--olv-borda);
+    box-shadow: none;
+}
+
+.fi-sidebar-group-label {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--olv-azul);
+}
+
+.fi-sidebar-item-btn {
+    border: 2px solid transparent;
+    border-radius: var(--olv-raio);
+    transition: transform 0.08s, box-shadow 0.08s, background-color 0.08s;
+}
+
+.fi-sidebar-item-btn:hover {
+    background-color: var(--olv-papel);
+    border-color: var(--olv-tinta);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: var(--olv-amarelo);
+    border-color: var(--olv-tinta);
+    box-shadow: var(--olv-sombra-p);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-icon {
+    color: var(--olv-tinta);
+    font-weight: 700;
+}
+
+.fi-sidebar-item-label {
+    color: var(--olv-tinta);
+}
+
+/* ---------- Cartões: seções, tabelas, widgets ---------- */
+
+.fi-section:not(.fi-section-not-contained),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-fo-repeater-item,
+.fi-tabs:not(.fi-contained),
+.fi-fieldset:not(.fi-fieldset-not-contained),
+.fi-wi-widget > .fi-section {
+    background-color: var(--olv-branco);
+    border: var(--olv-borda);
+    border-radius: var(--olv-raio);
+    box-shadow: var(--olv-sombra);
+}
+
+.fi-section:not(.fi-section-not-contained) > .fi-section-header,
+.fi-section-has-header:not(.fi-section-not-contained) > .fi-section-header {
+    background-color: var(--olv-creme);
+    border-bottom: var(--olv-borda);
+    border-radius: calc(var(--olv-raio) - 2px) calc(var(--olv-raio) - 2px) 0 0;
+}
+
+.fi-section:not(.fi-section-not-contained) > .fi-section-content-ctn {
+    border-top: none;
+}
+
+.fi-section:not(.fi-section-not-contained) > .fi-section-content-ctn > .fi-section-footer {
+    border-top: var(--olv-borda);
+}
+
+.fi-section-header-heading {
+    font-weight: 700;
+    color: var(--olv-tinta);
+}
+
+.fi-section-header-description {
+    color: var(--olv-marinho);
+}
+
+/* Cartões dentro de cartões: só borda, sem sombra, para não pesar */
+.fi-section .fi-section:not(.fi-section-not-contained),
+.fi-section .fi-fo-repeater-item,
+.fi-modal-window .fi-section:not(.fi-section-not-contained) {
+    box-shadow: var(--olv-sombra-p);
+}
+
+/* Estatísticas do painel */
+.fi-wi-stats-overview-stat-label {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--olv-azul);
+}
+
+.fi-wi-stats-overview-stat-value {
+    color: var(--olv-tinta);
+    font-weight: 700;
+}
+
+/* ---------- Tabelas ---------- */
+
+.fi-ta-header {
+    border-bottom: var(--olv-borda);
+}
+
+.fi-ta-table thead tr,
+.fi-ta-table > thead {
+    background-color: var(--olv-creme);
+}
+
+.fi-ta-header-cell {
+    color: var(--olv-tinta);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.72rem;
+}
+
+.fi-ta-table > thead > tr {
+    border-bottom: var(--olv-borda);
+}
+
+.fi-ta-row {
+    border-color: color-mix(in oklab, var(--olv-tinta) 18%, transparent);
+}
+
+.fi-ta-row:hover,
+.fi-ta-row.fi-striped:hover {
+    background-color: var(--olv-papel);
+}
+
+.fi-pagination {
+    border-top: var(--olv-borda);
+}
+
+/* ---------- Botões ---------- */
+
+.fi-btn {
+    border: var(--olv-borda);
+    border-radius: var(--olv-raio);
+    box-shadow: var(--olv-sombra-p);
+    font-weight: 700;
+    transition: transform 0.08s, box-shadow 0.08s, background-color 0.08s;
+}
+
+.fi-btn:not(.fi-disabled):not([disabled]):hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 0 var(--olv-tinta);
+}
+
+.fi-btn:not(.fi-disabled):not([disabled]):active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+}
+
+.fi-btn:not(.fi-disabled):not([disabled]):focus-visible {
+    outline: 3px solid var(--olv-amarelo);
+    outline-offset: 2px;
+}
+
+/* Botão principal no azul exato da marca (a paleta gerada pelo Filament clareia o tom) */
+.fi-btn:not(.fi-outlined).fi-color-primary:not(label):not([aria-pressed]) {
+    background-color: var(--olv-azul);
+    color: var(--olv-branco);
+}
+
+.fi-btn:not(.fi-outlined).fi-color-primary:not(label):not([aria-pressed]):not(.fi-disabled):not([disabled]):hover {
+    background-color: var(--olv-marinho);
+    color: var(--olv-branco);
+}
+
+/* Botão cinza (Cancelar etc.) fica branco com borda */
+.fi-btn.fi-color-gray:not(.fi-outlined) {
+    background-color: var(--olv-branco);
+    color: var(--olv-tinta);
+}
+
+.fi-btn.fi-color-gray:not(.fi-outlined):not(.fi-disabled):not([disabled]):hover {
+    background-color: var(--olv-papel);
+}
+
+/* Grupo de botões (ex.: "Total / Por embalagem"): a borda e a sombra ficam no grupo */
+.fi-btn-group {
+    border: var(--olv-borda);
+    border-radius: var(--olv-raio);
+    box-shadow: var(--olv-sombra-p);
+}
+
+.fi-btn-group .fi-btn,
+.fi-btn-group .fi-btn:not(.fi-disabled):not([disabled]):hover,
+.fi-btn-group .fi-btn:not(.fi-disabled):not([disabled]):active {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+}
+
+.fi-btn-group .fi-btn:nth-child(1 of .fi-btn) {
+    border-start-start-radius: 4px;
+    border-end-start-radius: 4px;
+}
+
+.fi-btn-group .fi-btn:nth-last-child(1 of .fi-btn) {
+    border-start-end-radius: 4px;
+    border-end-end-radius: 4px;
+}
+
+.fi-btn-group .fi-btn:not(:nth-child(1 of .fi-btn)) {
+    border-inline-start: var(--olv-borda);
+}
+
+.fi-fo-toggle-buttons.fi-btn-group {
+    grid-auto-columns: auto;
+}
+
+.fi-btn-group .fi-btn {
+    font-weight: 600;
+    padding-inline: 0.6rem;
+}
+
+input:checked + .fi-btn:not(.fi-outlined).fi-color:is(label, [aria-pressed]),
+.fi-btn:not(.fi-outlined).fi-color:is(label, [aria-pressed])[aria-pressed='true'] {
+    background-color: var(--olv-amarelo);
+    color: var(--olv-tinta);
+}
+
+/* Botões de ícone (ações de linha, fechar modal) continuam leves */
+.fi-icon-btn {
+    border-radius: var(--olv-raio);
+}
+
+.fi-icon-btn:hover {
+    background-color: var(--olv-creme);
+}
+
+/* ---------- Formulários ---------- */
+
+.fi-input-wrp,
+.fi-select-input .fi-input-wrp {
+    border: var(--olv-borda);
+    border-radius: var(--olv-raio);
+    box-shadow: none;
+    background-color: var(--olv-branco);
+}
+
+.fi-input-wrp:focus-within:not(.fi-disabled) {
+    box-shadow: 3px 3px 0 0 var(--olv-amarelo);
+    border-color: var(--olv-tinta);
+}
+
+.fi-input-wrp.fi-invalid {
+    border-color: var(--danger-600);
+}
+
+.fi-input-wrp.fi-disabled {
+    background-color: var(--olv-papel);
+    border-style: dashed;
+}
+
+.fi-input-wrp-prefix,
+.fi-input-wrp-suffix {
+    border-color: var(--olv-tinta);
+}
+
+.fi-fo-field-label-content {
+    color: var(--olv-tinta);
+    font-weight: 700;
+}
+
+.fi-checkbox-input {
+    border: var(--olv-borda);
+    border-radius: 3px;
+}
+
+.fi-checkbox-input:checked {
+    background-color: var(--olv-azul);
+}
+
+.fi-toggle {
+    border: var(--olv-borda);
+}
+
+.fi-toggle.fi-toggle-on {
+    background-color: var(--olv-azul);
+}
+
+/* ---------- Abas ---------- */
+
+.fi-tabs-item {
+    border: 2px solid transparent;
+    border-radius: var(--olv-raio);
+}
+
+.fi-tabs-item.fi-active {
+    background-color: var(--olv-amarelo);
+    border-color: var(--olv-tinta);
+    box-shadow: var(--olv-sombra-p);
+}
+
+.fi-tabs-item.fi-active .fi-tabs-item-label,
+.fi-tabs-item.fi-active .fi-icon {
+    color: var(--olv-tinta);
+}
+
+/* ---------- Selos (badges) ---------- */
+
+.fi-badge {
+    border: 1.5px solid var(--olv-tinta);
+    border-radius: 4px;
+    box-shadow: 1px 1px 0 0 var(--olv-tinta);
+    font-weight: 700;
+}
+
+/* ---------- Janelas, menus, avisos ---------- */
+
+.fi-modal-window {
+    border: 3px solid var(--olv-tinta);
+    border-radius: var(--olv-raio);
+    box-shadow: var(--olv-sombra-g);
+}
+
+.fi-modal-header {
+    border-bottom: var(--olv-borda);
+    background-color: var(--olv-creme);
+}
+
+.fi-modal-footer {
+    border-top: var(--olv-borda);
+}
+
+.fi-dropdown-panel {
+    border: var(--olv-borda);
+    border-radius: var(--olv-raio);
+    box-shadow: var(--olv-sombra);
+}
+
+.fi-dropdown-list-item:hover {
+    background-color: var(--olv-creme);
+}
+
+.fi-no-notification {
+    border: var(--olv-borda);
+    border-radius: var(--olv-raio);
+    box-shadow: var(--olv-sombra);
+}
+
+.fi-global-search-results-ctn {
+    border: var(--olv-borda);
+    box-shadow: var(--olv-sombra);
+}
+
+/* ---------- Logo ---------- */
+
+.olv-marca {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 100%;
+}
+
+.olv-marca img {
+    display: block;
+    height: 100%;
+    width: auto;
+}
+
+.olv-marca .olv-marca-janela {
+    height: 115%;
+}
+
+.olv-marca-sistema {
+    font-family: var(--olv-fonte);
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--olv-tinta);
+    border: 1.5px solid var(--olv-tinta);
+    border-radius: 4px;
+    padding: 0.1rem 0.35rem;
+    background: var(--olv-branco);
+    white-space: nowrap;
+}
+
+/* ---------- Tela de login ---------- */
+
+.fi-simple-layout {
+    background-color: var(--olv-amarelo);
+    background-image: url('../../images/marca/janela.svg');
+    background-size: 64px auto;
+    background-repeat: repeat;
+    background-position: center;
+    background-blend-mode: normal;
+    position: relative;
+}
+
+.fi-simple-layout::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: color-mix(in oklab, var(--olv-amarelo) 88%, transparent);
+    pointer-events: none;
+}
+
+.fi-simple-main-ctn {
+    position: relative;
+}
+
+.fi-simple-main {
+    background-color: var(--olv-branco);
+    border: 3px solid var(--olv-tinta);
+    border-radius: var(--olv-raio);
+    box-shadow: var(--olv-sombra-g);
+}
+
+/* ---------- Telas próprias (classes olv-*) ---------- */
+
+.olv-tabela th {
+    background-color: var(--olv-creme);
+    color: var(--olv-tinta);
+    opacity: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border-bottom: var(--olv-borda);
+}
+
+.olv-card {
+    background-color: var(--olv-branco);
+    border: var(--olv-borda);
+    border-radius: var(--olv-raio);
+    box-shadow: var(--olv-sombra-p);
+    padding: 0.75rem 0.9rem;
+}
+
+.olv-card span {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--olv-azul);
+    opacity: 1;
+}
+
+.olv-card strong {
+    color: var(--olv-tinta);
+}
+
+/* ---------- Impressão: sem sombras nem fundos ---------- */
+
+@media print {
+    .fi-body {
+        background: #fff;
+    }
+
+    .fi-section:not(.fi-section-not-contained),
+    .fi-ta-ctn,
+    .fi-wi-stats-overview-stat,
+    .olv-card,
+    .fi-btn {
+        box-shadow: none;
+    }
+
+    .fi-header-heading {
+        background: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-btn,
+    .fi-sidebar-item-btn {
+        transition: none;
+    }
+
+    .fi-btn:not(.fi-disabled):not([disabled]):hover,
+    .fi-btn:not(.fi-disabled):not([disabled]):active {
+        transform: none;
+    }
+}

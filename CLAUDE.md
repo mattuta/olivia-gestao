@@ -19,6 +19,7 @@ Idioma: interface, nomes de domínio e mensagens em **português do Brasil**. C�
 ## Stack
 - PHP 8.4.1+, **Laravel** 13, **Filament** 5 (painel admin) + Livewire
 - Formatação de exibição (R$, %, números pt_BR): `App\Support\Formato`
+- Visual: tema neo brutalista com as cores da marca em `public/css/olivia/tema.css` (CSS puro sobre as classes `fi-*`, sem build/Node; carregado no `AdminPanelProvider`). Logo e janela em `public/images/marca/` (vetores tirados de `docs/ID VISUAL OLIVIA CAFÉ PDF.pdf`). Sem modo escuro.
 - Banco: **SQLite** no desenvolvimento e no início da produção (migrations compatíveis com MySQL)
 - Testes: **Pest**
 - Precisão numérica: **brick/math** (`BigDecimal`) em toda conta de custo. Nunca usar `float` para dinheiro ou custo.
