@@ -54,6 +54,19 @@ A taxa média é a média das taxas, pesada pela participação. Ex.: Pix 50% a 
 
 A depreciação é o dinheiro que você precisa guardar para trocar o equipamento quando ele acabar.
 
+Equipamento comprado parcelado: cadastre **ou** o equipamento **ou** a parcela em contas fixas. Se cadastrar os dois, desmarque "entra no ponto de equilíbrio" no equipamento; senão ele pesa duas vezes na meta.
+
+### Onde lançar cada gasto
+
+| Gasto | Onde | Entra na meta? |
+|---|---|---|
+| Repete todo mês ou todo ano (aluguel, DAS, internet, pró-labore, alvará) | Contas fixas, mensal ou anual | Sim (anual ÷ 12) |
+| Acontece uma vez e não dura anos (conserto, licença avulsa) | Contas fixas, **eventual** | Não; só no realizado do mês |
+| Bem que dura anos (máquina, moedor, geladeira) | Equipamentos | Sim, pela depreciação |
+| O que foi gasto para abrir (reforma, equipamentos, estoque inicial) | Configuração financeira → Investimento inicial | Não; só no payback |
+
+O **payback** (em quantos meses o investimento volta) usa o caixa do mês: lucro + depreciação. A depreciação é custo, mas o dinheiro não sai; por isso a máquina não é cobrada duas vezes (no investimento e na depreciação).
+
 ## Feriados e exceções
 
 **Financeiro → Feriados e exceções**: datas fora da regra dos dias de funcionamento.

@@ -101,7 +101,7 @@
             <div class="olv-cards" style="margin-top: 12px;">
                 <div class="olv-card"><span>Lucro projetado</span><strong class="{{ $lucro->isNegative() ? 'olv-acima' : 'olv-ok' }}">{{ Formato::moeda($lucro) }}</strong></div>
                 <div class="olv-card"><span>Margem de segurança</span><strong>{{ $margemSeguranca ? Formato::percentual($margemSeguranca) : '—' }}</strong></div>
-                <div class="olv-card"><span>Payback de {{ Formato::moeda($investimento) }}</span><strong>{{ $payback ? Formato::numero($payback, 1).' meses' : 'não se paga' }}</strong></div>
+                <div class="olv-card"><span>Payback de {{ Formato::moeda($investimento) }}</span><strong>{{ $payback ? Formato::numero($payback, 1).' meses' : 'não se paga' }}</strong><div class="olv-nota">pelo caixa: lucro + depreciação ({{ Formato::moeda($depreciacao) }})</div></div>
             </div>
         @endif
     </x-filament::section>

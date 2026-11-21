@@ -90,13 +90,14 @@ Cenário de teste (valores fictícios, exceto o aluguel):
 | 5.9 mês 7 (aluguel 1.200 pela vigência) | custos_fixos 3810.00; ponto_equilibrio 5785.88 |
 | 5.10 margem_seguranca com faturamento 6.500 (mês 1) | 0.1566 |
 | 5.11 lucro_projetado com faturamento 6.500 | 670.25 |
-| 5.12 payback com faturamento = meta_mes (lucro 1.500) | 10 meses |
+| 5.12 payback com faturamento = meta_mes (lucro 1.500 + depreciação 100 = caixa 1.600) | 9.375 (9,4 meses) |
 | 5.13 projecao_fechamento: 3.000 faturados em 10 dias abertos de 22 | 6600.00 |
 | 5.14 conta anual de 600 (alvará) | soma 50.00 por mês |
 | 5.15 conta "eventual" | não entra na meta nem no ponto de equilíbrio |
-| 5.16 lucro ≤ 0 | payback = "não se paga" (sem divisão por zero) |
+| 5.16 caixa (lucro + depreciação) ≤ 0 | payback = "não se paga" (sem divisão por zero) |
 | 5.17 participação real: recebidos nos fechamentos Pix 600, débito 250, crédito 150 | Pix 0.6000; débito 0.2500; crédito 0.1500; taxa_media 0.0090 |
 | 5.18 participação real com sobra de arredondamento: três meios com o mesmo valor; e valores 1, 1, 4 | 0.3334 / 0.3333 / 0.3333 (empate: sobra no primeiro); 0.1667 / 0.1667 / 0.6666 (sobra −0,0001 no maior) |
+| 5.19 payback com lucro −50 e depreciação 100 (caixa 50) | 300 meses |
 
 ## 8. Estoque e CMV real
 

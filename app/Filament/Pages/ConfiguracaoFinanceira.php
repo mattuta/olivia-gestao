@@ -159,7 +159,7 @@ class ConfiguracaoFinanceira extends Page
                             ->minValue(0),
                         TextInput::make(Configuracao::INVESTIMENTO_INICIAL)
                             ->label('Investimento inicial')
-                            ->helperText('Para o payback.')
+                            ->helperText('Tudo que foi gasto para abrir: reforma, equipamentos, estoque inicial. Os equipamentos também entram na depreciação; o payback soma a depreciação de volta ao lucro.')
                             ->numeric()
                             ->prefix('R$')
                             ->minValue(0),

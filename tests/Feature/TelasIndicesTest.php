@@ -45,11 +45,12 @@ it('simula faturamento no painel: lucro, margem de segurança e payback (casos 5
         ->set('faturamento', '6500')
         ->assertSee('R$ 670,25')
         ->assertSee('15,7%')
-        // 15.000 ÷ 670,25
-        ->assertSee('22,4 meses')
+        // 15.000 ÷ (670,25 + 100 de depreciação)
+        ->assertSee('19,5 meses')
+        ->assertSee('pelo caixa: lucro + depreciação (R$ 100,00)')
         ->set('faturamento', '')
         ->assertSee('R$ 1.500,00')
-        ->assertSee('10,0 meses');
+        ->assertSee('9,4 meses');
 });
 
 it('avisa quando o ponto de equilíbrio é impossível e o payback não se paga (casos 5.16 e MC ≤ 0)', function () {

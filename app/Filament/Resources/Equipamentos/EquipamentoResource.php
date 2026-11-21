@@ -71,6 +71,7 @@ class EquipamentoResource extends Resource
                     ->live(onBlur: true),
                 Toggle::make('entra_no_pe')
                     ->label('Entra no ponto de equilíbrio')
+                    ->helperText('Se a parcela deste equipamento já está em Contas fixas, desmarque: senão ele pesa duas vezes na meta.')
                     ->default(true),
                 Text::make(fn (Get $get) => self::depreciacao($get('valor_compra'), $get('vida_util_meses')))
                     ->columnSpanFull(),

@@ -208,13 +208,16 @@ final class CalculadoraIndices
         return $faturamento->minus($pontoEquilibrio)->dividedBy($faturamento, self::ESCALA, RoundingMode::HalfUp);
     }
 
-    /** payback_meses = investimento ÷ lucro médio mensal; null ("não se paga") com lucro ≤ 0. */
-    public static function payback(BigDecimal|string $investimento, BigDecimal|string $lucroMedioMensal): ?BigDecimal
+    /**
+     * payback_meses = investimento ÷ caixa mensal, com caixa = lucro + depreciação (a depreciação não sai do caixa).
+     * Null ("não se paga") com caixa ≤ 0.
+     */
+    public static function payback(BigDecimal|string $investimento, BigDecimal|string $lucroMedioMensal, BigDecimal|string $depreciacao = '0'): ?BigDecimal
     {
-        $lucro = BigDecimal::of($lucroMedioMensal);
+        $caixa = BigDecimal::of($lucroMedioMensal)->plus($depreciacao);
 
-        return $lucro->isPositive()
-            ? BigDecimal::of($investimento)->dividedBy($lucro, self::ESCALA, RoundingMode::HalfUp)
+        return $caixa->isPositive()
+            ? BigDecimal::of($investimento)->dividedBy($caixa, self::ESCALA, RoundingMode::HalfUp)
             : null;
     }
 

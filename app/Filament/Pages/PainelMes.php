@@ -82,7 +82,8 @@ class PainelMes extends Page
             'usaMeta' => $usaMeta,
             'lucro' => $lucro,
             'margemSeguranca' => $faturamento ? CalculadoraIndices::margemSeguranca($faturamento, $r->pontoEquilibrio) : null,
-            'payback' => $lucro ? CalculadoraIndices::payback(Configuracao::valor(Configuracao::INVESTIMENTO_INICIAL) ?? '0', $lucro) : null,
+            'payback' => $lucro ? CalculadoraIndices::payback(Configuracao::valor(Configuracao::INVESTIMENTO_INICIAL) ?? '0', $lucro, $indices->custosFixos->depreciacao) : null,
+            'depreciacao' => $indices->custosFixos->depreciacao,
             'investimento' => Configuracao::valor(Configuracao::INVESTIMENTO_INICIAL) ?? '0',
             'tituloMes' => self::nomeMes($data),
         ];

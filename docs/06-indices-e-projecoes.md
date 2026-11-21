@@ -47,7 +47,7 @@ Recorrência: `mensal` (valor cheio), `anual` (valor ÷ 12, ex.: alvará, extint
 ### 1.5 Metas
 - Lucro desejado por mês (depois do pró-labore).
 - Ticket médio estimado (até existir ticket real).
-- Investimento inicial (para o payback).
+- Investimento inicial (para o payback): tudo que foi gasto para abrir (reforma, equipamentos, estoque inicial). Os equipamentos também são depreciados nos custos fixos; por isso o payback soma a depreciação de volta ao lucro, senão a máquina seria cobrada duas vezes.
 
 ## 2. Índices calculados
 
@@ -67,7 +67,8 @@ pe_dia             = ponto_equilibrio ÷ dias_abertos_mes         ("dia mínimo"
 
 lucro_projetado    = faturamento × mc_pct − custos_fixos_mes
 margem_seguranca   = (faturamento − ponto_equilibrio) ÷ faturamento
-payback_meses      = investimento_inicial ÷ lucro_medio_mensal  (só se lucro > 0; senão "não se paga")
+caixa_mensal       = lucro_projetado + depreciacao_mes           (a depreciação é custo, mas não sai do caixa)
+payback_meses      = investimento_inicial ÷ caixa_mensal         (só se caixa > 0; senão "não se paga")
 ```
 
 **Tradução em produtos** ("o que é essa meta na prática"): usando o mix de vendas (fase 4), a meta diária vira quantidades, ex.: *"R$ 352 ≈ 40 cafés + 25 pães de queijo + 8 fatias de bolo"*. Sem mix, usar o ticket médio.

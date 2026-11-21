@@ -116,13 +116,19 @@ it('calcula margem de segurança e lucro projetado (casos 5.10 e 5.11)', functio
         ->and(duas(CalculadoraIndices::lucroProjetado('6500', $r->mc, '3610')))->toBe('670.25');
 });
 
-it('calcula o payback com faturamento igual à meta (caso 5.12)', function () {
+it('calcula o payback pelo caixa com faturamento igual à meta (caso 5.12)', function () {
     $r = CalculadoraIndices::calcular(parametrosCenario5());
     $lucro = CalculadoraIndices::lucroProjetado($r->metaMes, $r->mc, '3610');
 
+    // 15.000 ÷ (1.500 de lucro + 100 de depreciação)
     expect(duas($lucro))->toBe('1500.00')
-        ->and((string) CalculadoraIndices::payback('15000', $lucro)->toScale(1, RoundingMode::HalfUp))->toBe('10.0')
+        ->and((string) CalculadoraIndices::payback('15000', $lucro, '100')->toScale(1, RoundingMode::HalfUp))->toBe('9.4')
+        ->and((string) CalculadoraIndices::payback('15000', '1500', '100'))->toBe('9.3750000000')
         ->and((string) CalculadoraIndices::payback('15000', '1500'))->toBe('10.0000000000');
+});
+
+it('paga o investimento pelo caixa mesmo com lucro negativo (caso 5.19)', function () {
+    expect((string) CalculadoraIndices::payback('15000', '-50', '100'))->toBe('300.0000000000');
 });
 
 it('projeta o fechamento do mês pelo ritmo atual (caso 5.13)', function () {
@@ -154,7 +160,9 @@ it('deixa a conta eventual fora da meta e do ponto de equilíbrio (caso 5.15)', 
 
 it('não calcula payback sem lucro (caso 5.16)', function () {
     expect(CalculadoraIndices::payback('15000', '0'))->toBeNull()
-        ->and(CalculadoraIndices::payback('15000', '-200'))->toBeNull();
+        ->and(CalculadoraIndices::payback('15000', '-200'))->toBeNull()
+        ->and(CalculadoraIndices::payback('15000', '-200', '100'))->toBeNull()
+        ->and(CalculadoraIndices::payback('15000', '-100', '100'))->toBeNull();
 });
 
 it('marca ponto de equilíbrio impossível quando a MC não é positiva', function () {
