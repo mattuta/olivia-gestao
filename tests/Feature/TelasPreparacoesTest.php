@@ -43,7 +43,7 @@ it('cria preparação com sub-receita e mostra o custo ao vivo', function () {
                 ['item' => 'insumo:'.idInsumo('Palito para café'), 'quantidade' => '10', 'unidade' => 'un', 'fator_correcao' => '1'],
             ],
         ])
-        ->assertSee('Custo do lote: R$ 3,30')
+        ->assertSeeHtmlInOrder(['Custo do lote', 'R$ 3,30'])
         ->assertSee('Custo incompleto: Palito para café')
         ->call('create')
         ->assertHasNoFormErrors();
@@ -104,6 +104,13 @@ it('abre a edição com os componentes carregados', function () {
 
     Livewire::test(EditPreparacao::class, ['record' => $lote->getRouteKey()])
         ->assertOk()
-        ->assertSee('Custo do lote: R$ 6,60')
-        ->assertSee('Custo por ml: R$ 0,003299');
+        ->assertSeeHtmlInOrder(['Custo do lote', 'R$ 6,60', 'Custo por ml', 'R$ 0,003299']);
+});
+
+it('mostra a composição em gramas da preparação', function () {
+    $lote = Preparacao::query()->firstWhere('nome', 'Café coado (lote)');
+
+    Livewire::test(EditPreparacao::class, ['record' => $lote->getRouteKey()])
+        ->assertSee('Composição em g')
+        ->assertSeeHtmlInOrder(['Composição em g', '150 g', '100,0%']);
 });

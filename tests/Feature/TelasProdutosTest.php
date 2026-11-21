@@ -38,12 +38,7 @@ it('mostra o quadro de resultado do café coado (caso 3.1)', function () {
     Livewire::test(EditProduto::class, ['record' => produtoCafe()->getRouteKey()])
         ->assertOk()
         ->assertFormSet(['cmv_alvo' => '25'])
-        ->assertSee('Custo unitário: R$ 0,7759')
-        ->assertSee('CMV: 23,9% (alvo 25,0%)')
-        ->assertSee('Status: ok')
-        ->assertSee('Preço sugerido: R$ 3,10')
-        ->assertSee('Margem de contribuição: R$ 2,47')
-        ->assertSee('Markup: 4,19×')
+        ->assertSeeHtmlInOrder(['Custo unitário', 'R$ 0,7759', 'CMV', '23,9%', 'alvo 25,0%', 'Status', 'ok', 'Preço sugerido', 'R$ 3,10', 'Margem de contribuição', 'R$ 2,47', 'Markup', '4,19×'])
         ->assertSee('Custo incompleto: Palito para café');
 });
 
@@ -69,8 +64,7 @@ it('cria produto com componentes e custo adicional, gravando CMV alvo como fraç
             ],
         ])
         // 0,6597 + 0,2945 + 0,10 = 1,0542 → 21,1% > 20%
-        ->assertSee('Custo unitário: R$ 1,0542')
-        ->assertSee('Status: acima do alvo')
+        ->assertSeeHtmlInOrder(['Custo unitário', 'R$ 1,0542', 'Status', 'acima do alvo'])
         ->call('create')
         ->assertHasNoFormErrors();
 
@@ -102,4 +96,13 @@ it('abre a ficha para impressão', function () {
         ->assertSee('R$ 0,78')
         ->assertSee('23,9%')
         ->assertSee('Palito para café');
+});
+
+it('mostra a composição do custo no resumo da ficha', function () {
+    // 0,32985 ÷ 0,77585 = 42,5% do custo é o café
+    Livewire::test(EditProduto::class, ['record' => produtoCafe()->getRouteKey()])
+        ->assertSee('Composição do custo')
+        ->assertSeeHtmlInOrder(['Café coado (lote)', 'R$ 0,3299', '42,5%'])
+        ->assertSee('Palito para café')
+        ->assertDontSee('Composição em');
 });

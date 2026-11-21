@@ -24,7 +24,13 @@ Uma preparação pode usar outra (calda dentro do bolo), mas uma ficha não pode
 - **Nome**, **Rendimento** e **Unidade do rendimento**: quanto o lote rende. Ex.: 2 l.
 - **Descrição** (opcional) e **Ativo**.
 - **Componentes** do lote inteiro.
-- **Resultado**: custo do lote e custo por unidade (por ml, g ou un).
+- **Resumo** (card à direita): composição e números do lote (veja abaixo).
+
+O card **Resumo** acompanha a edição:
+
+- **Composição do custo**: barra com quanto cada componente pesa no custo do lote, com o valor e o % de cada um. Componente sem compra aparece como "sem custo".
+- **Composição em g/ml/un**: quando todos os componentes estão na mesma unidade (ex.: tudo em gramas), uma segunda barra mostra a proporção de cada um na quantidade, como numa receita de padaria.
+- **Custo do lote**, **Rendimento**, **Custo por ml/g/un** e, se o lote e os componentes usam a mesma unidade, a **Soma dos componentes** (compare com o rendimento para ver a perda ou o ganho no preparo).
 - **Modo de preparo**: aparece em [Receitas](#receitas).
 
 Exemplo: **Café coado (lote)** com 150 g de café a R$ 0,043980/g:
@@ -43,9 +49,9 @@ custo do lote = 150 × 0,04398 = **R$ 6,597**; custo por ml = 6,597 ÷ 2000 = **
 - **Componentes** (para 1 unidade, ou para o lote se o rendimento for maior que 1).
 - **Custos adicionais por unidade**: valores fixos por unidade vendida, como "água + energia R$ 0,05". **Entra no CMV** ligado soma no custo.
 
-O quadro **Resultado** mostra, enquanto você edita:
+O card **Resumo**, à direita, mostra enquanto você edita a **composição do custo** de 1 unidade (barra com o valor e o % de cada componente e de cada custo adicional que entra no CMV; com componentes todos na mesma unidade, também a composição na quantidade) e os números:
 
-| Resultado | Conta |
+| Número | Conta |
 |---|---|
 | Custo unitário | soma das linhas ÷ rendimento + custos adicionais |
 | CMV | custo ÷ preço de venda (com o alvo ao lado) |
