@@ -137,6 +137,20 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] Conferido com um cupom real da SEFAZ-DF (`tests/fixtures/cupons/cupom-df.html`, CPF zerado)
 - [ ] Conferir um Ctrl+A/Ctrl+C real colado do navegador (o teste usa um texto montado a partir da página)
 
+## Fase 16 — Lista de ingredientes ✅ (concluída em 2026-11-28)
+- [x] Tela **Lista de ingredientes**: insumos usados pelas fichas ativas (direto e dentro das preparações, em cascata), por categoria, com embalagem de compra e os produtos que usam cada um; sem custos (aberta ao colaborador)
+- [x] `App\Domain\Compras\ListaIngredientes` sobre o `ExplosorFicha` (a mesma explosão da baixa pelas vendas); ficha inválida vira aviso
+- [x] **Marca na embalagem**: insumo com nome genérico; a marca é da embalagem (mesma embalagem pode existir em marcas diferentes); **marca em uso** = a da última compra (em cinza na lista de insumos e na lista de ingredientes); a ficha continua usando o insumo genérico
+- [x] **Cadastro rápido** (só o dono): "+" no insumo da compra, do cupom e da ficha técnica (na ficha, a embalagem é opcional) e "+" na embalagem da compra e do cupom (outra marca ou tamanho), já escolhidos na linha (`CadastroRapido`, `CadastroInsumoService`)
+
+## Fase 17 — Lista de compras com quantidades (próxima)
+Evolução da fase 16, a partir dos coeficientes por unidade que o `ExplosorFicha` já calcula:
+- [ ] Entrada: quantidades a produzir/vender digitadas por produto, **ou** a média de vendas dos fechamentos × N dias
+- [ ] Quantidade necessária de cada insumo (Σ produtos × consumo por unidade), somando o mesmo insumo de várias fichas
+- [ ] Descontar o saldo do estoque (opcional: dá para desligar enquanto o inventário não for confiável)
+- [ ] Converter em embalagens de compra, arredondando para cima ("1.140 g de manteiga → 6 tabletes de 200 g")
+- [ ] Custo estimado da compra (custo vigente) e versão para imprimir/mandar no celular
+
 ## Fase final — Manual de uso ✅ (concluída em 2026-11-13)
 - [x] Manual em Markdown em `docs/manual/` (um arquivo por capítulo), mostrado na página **Ajuda** do sistema (`Str::markdown`, sem pacote novo)
 - [x] **Manual da equipe** (o único que o colaborador vê) e manual do dono por tarefa: começar e backup, insumos e compras, fichas, CMV geral, metas, contas, dia a dia, estoque, cardápio, alta de custo, pessoas, perguntas comuns, glossário

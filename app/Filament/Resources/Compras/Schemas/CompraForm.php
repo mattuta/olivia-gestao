@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Compras\Schemas;
 
 use App\Domain\Custos\CalculadoraCustoInsumo;
 use App\Domain\Custos\CalculoInvalido;
+use App\Filament\Support\CadastroRapido;
 use App\Models\Embalagem;
 use App\Models\Insumo;
 use App\Support\Formato;
@@ -73,7 +74,8 @@ class CompraForm
     public static function camposItem(): array
     {
         return [
-            Select::make('insumo_id')
+            // "+" (só o dono): insumo novo com a embalagem em que veio, ou embalagem nova (outra marca ou tamanho)
+            CadastroRapido::insumo(Select::make('insumo_id')
                 ->label('Insumo')
                 ->options(fn () => Insumo::query()->where('ativo', true)->orderBy('nome')->pluck('nome', 'id'))
                 ->searchable()
@@ -86,16 +88,16 @@ class CompraForm
                     $set('embalagem_id', $padrao?->id);
                     $set('conteudo_base_snapshot', null);
                 })
-                ->columnSpan(4),
-            Select::make('embalagem_id')
+                ->columnSpan(4)),
+            CadastroRapido::embalagem(Select::make('embalagem_id')
                 ->label('Embalagem')
                 ->options(fn (Get $get) => Embalagem::query()
                     ->where('insumo_id', $get('insumo_id'))
                     ->where(fn ($query) => $query->where('ativo', true)->orWhere('id', $get('embalagem_id')))
                     ->get()
                     ->mapWithKeys(fn (Embalagem $embalagem) => [$embalagem->id => $embalagem->pendente()
-                        ? "{$embalagem->nome} (conteúdo pendente)"
-                        : $embalagem->fraseConferencia()]))
+                        ? $embalagem->nome.($embalagem->marca ? " · {$embalagem->marca}" : '').' (conteúdo pendente)'
+                        : $embalagem->rotulo()]))
                 ->disableOptionWhen(fn (string $value) => Embalagem::find($value)?->pendente() ?? false)
                 ->required()
                 ->live()
@@ -108,9 +110,9 @@ class CompraForm
                     },
                 ])
                 ->helperText(fn (Get $get) => filled($get('insumo_id')) && ! Embalagem::query()->where('insumo_id', $get('insumo_id'))->whereNotNull('conteudo_base')->exists()
-                    ? 'Este insumo não tem embalagem com conteúdo informado. Cadastre no insumo antes de comprar.'
+                    ? 'Este insumo não tem embalagem com conteúdo informado. '.(auth()->user()?->ehDono() ? 'Cadastre pelo + ao lado.' : 'Avise o dono.')
                     : null)
-                ->columnSpan(4),
+                ->columnSpan(4)),
             TextInput::make('qtd_embalagens')
                 ->label('Qtd. embalagens')
                 ->numeric()

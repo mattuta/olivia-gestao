@@ -5,6 +5,7 @@ namespace App\Filament\Fichas;
 use App\Domain\Custos\DadosComponente;
 use App\Domain\Custos\TipoItem;
 use App\Domain\Custos\Unidade;
+use App\Filament\Support\CadastroRapido;
 use App\Models\Componente;
 use App\Models\Insumo;
 use App\Models\Preparacao;
@@ -61,7 +62,8 @@ class ComponentesFicha
     private static function campos(): array
     {
         return [
-            Select::make('item')
+            // "+" (só o dono): insumo novo; a embalagem é opcional (dá para montar a ficha antes de comprar)
+            CadastroRapido::insumo(Select::make('item')
                 ->label('Insumo ou preparação')
                 ->options(fn (Livewire $livewire) => self::opcoes(self::preparacaoAtual($livewire)))
                 ->searchable()
@@ -73,7 +75,7 @@ class ComponentesFicha
                 ->afterStateUpdated(fn (Set $set, ?string $state) => $set('unidade', $state
                     ? app(CustoFichaService::class)->unidadeBaseDoItem($state)?->value
                     : null))
-                ->columnSpan(5),
+                ->columnSpan(5), embalagemObrigatoria: false, chave: fn (Insumo $insumo) => "insumo:{$insumo->id}"),
             TextInput::make('quantidade')
                 ->numeric()
                 ->required()

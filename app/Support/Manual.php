@@ -10,6 +10,7 @@ use App\Filament\Pages\ConfiguracaoFinanceira;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\EngenhariaCardapio;
 use App\Filament\Pages\ImprimirCardapio;
+use App\Filament\Pages\ListaIngredientes;
 use App\Filament\Pages\PainelCmv;
 use App\Filament\Pages\PainelMes;
 use App\Filament\Pages\PlanejarCardapio;
@@ -76,6 +77,7 @@ class Manual
         Acompanhamento::class => ['dia-a-dia#acompanhamento-do-mes', null],
         CompraResource::class => ['insumos-e-compras#compras', 'equipe#compras'],
         ImportarCupom::class => ['insumos-e-compras#importar-cupom-fiscal', 'equipe#compras'],
+        ListaIngredientes::class => ['insumos-e-compras#lista-de-ingredientes', 'equipe#lista-de-ingredientes'],
         InventarioResource::class => ['estoque#inventario', 'equipe#inventario'],
         MovimentoEstoqueResource::class => ['estoque#entradas-e-saidas-avulsas', 'equipe#perdas-e-consumo-interno'],
         InsumoResource::class => ['insumos-e-compras#insumos', null],

@@ -62,6 +62,10 @@ Troque o **Dia** no alto para ver a sugestão de amanhã. A sugestão só fica b
 
 Siga a quantidade da ficha: é ela que define o custo e o estoque. Se a receita mudou na prática, avise o dono para corrigir a ficha.
 
+## Lista de ingredientes
+
+**Lista de ingredientes** (no menu) tem todos os insumos que as fichas do cardápio usam, inclusive o que vai dentro das preparações, agrupados por categoria. Para cada um: a embalagem em que se compra e em quais produtos ele entra. Use para conferir o que falta antes de ir às compras.
+
 ## Compras
 
 Toda compra que chega é lançada em **Compras → Criar compra**, com a nota ou o cupom na mão.
@@ -75,9 +79,9 @@ Toda compra que chega é lançada em **Compras → Criar compra**, com a nota ou
    - **Preço**: o valor.
 3. Confira a linha de baixo de cada item (quantidade total e custo por unidade) e o **Total da compra**, que deve bater com a nota.
 
-Se a embalagem certa não aparece, ou o insumo não existe, avise o dono: só ele cadastra insumos e embalagens. Não lance com outra embalagem "parecida", porque isso estraga o custo.
+Se a embalagem certa não aparece (outro tamanho ou outra **marca**), ou o insumo não existe, avise o dono: só ele cadastra insumos e embalagens. Não lance com outra embalagem "parecida", porque isso estraga o custo.
 
-**Cupom fiscal com QR code?** Use **Compras → Importar cupom (QR code)**: leia o QR code (com o leitor ou copiando o link do celular) e clique em **Continuar**. Clique em **Abrir cupom no site da SEFAZ**, passe pela verificação "não sou robô" e, com os itens na tela, aperte **Ctrl+A** e **Ctrl+C**. Volte, cole na caixa (**Ctrl+V**), clique em **Ler cupom** e confira os itens. Os itens que já foram importados antes vêm preenchidos. Escolha insumo e embalagem dos outros, desligue **Importar este item** no que não é insumo e clique em **Registrar compra**. Se um insumo do cupom ainda não existe no sistema, avise o dono (o cadastro de insumo novo, no **+**, é só dele).
+**Cupom fiscal com QR code?** Use **Compras → Importar cupom (QR code)**: leia o QR code (com o leitor ou copiando o link do celular) e clique em **Continuar**. Clique em **Abrir cupom no site da SEFAZ**, passe pela verificação "não sou robô" e, com os itens na tela, aperte **Ctrl+A** e **Ctrl+C**. Volte, cole na caixa (**Ctrl+V**), clique em **Ler cupom** e confira os itens. Os itens que já foram importados antes vêm preenchidos. Escolha insumo e embalagem dos outros, desligue **Importar este item** no que não é insumo e clique em **Registrar compra**. Se um insumo do cupom ainda não existe no sistema, ou veio de uma marca que não aparece nas embalagens, avise o dono (o cadastro de insumo e de embalagem, no **+**, é só dele).
 
 ## Inventário
 

@@ -163,6 +163,7 @@ it('cadastra insumo novo a partir do item do cupom, com a embalagem sugerida', f
             'quantidade_contida' => '1',
             'unidade_contida' => 'kg',
         ], 'mountedActionSchema0')
+        ->fillForm(['embalagem_marca' => 'Tirolez'])
         ->callMountedAction()
         ->assertHasNoErrors();
 
@@ -171,7 +172,8 @@ it('cadastra insumo novo a partir do item do cupom, com a embalagem sugerida', f
 
     expect($queijo->categoria->nome)->toBe('Ingrediente')
         ->and($quilo->conteudo_base)->toBe('1000.000')
-        ->and($quilo->padrao_compra)->toBeTrue();
+        ->and($quilo->padrao_compra)->toBeTrue()
+        ->and($quilo->marca)->toBe('Tirolez');
 
     $pagina->assertSet('data.itens.2.insumo_id', $queijo->id)
         ->assertSet('data.itens.2.embalagem_id', $quilo->id)

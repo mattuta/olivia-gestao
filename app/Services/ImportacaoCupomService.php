@@ -11,7 +11,6 @@ use App\Models\Compra;
 use App\Models\CupomMapeamento;
 use App\Models\Embalagem;
 use App\Models\Fornecedor;
-use App\Models\Insumo;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 
@@ -139,33 +138,6 @@ class ImportacaoCupomService
             }
 
             return $compra;
-        });
-    }
-
-    /**
-     * Cadastra um insumo que ainda não existe, já com a embalagem em que veio no cupom (padrão de compra).
-     *
-     * @param  array{nome: string, categoria_insumo_id: int|string, unidade_base: string, embalagem_nome: string, quantidade_contida: string, unidade_contida: string}  $dados
-     */
-    public function criarInsumo(array $dados): Insumo
-    {
-        return DB::transaction(function () use ($dados) {
-            $insumo = Insumo::create([
-                'nome' => $dados['nome'],
-                'categoria_insumo_id' => $dados['categoria_insumo_id'],
-                'unidade_base' => $dados['unidade_base'],
-                'ativo' => true,
-            ]);
-
-            $insumo->embalagens()->create([
-                'nome' => $dados['embalagem_nome'],
-                'quantidade_contida' => $dados['quantidade_contida'],
-                'unidade_contida' => $dados['unidade_contida'],
-                'padrao_compra' => true,
-                'ativo' => true,
-            ]);
-
-            return $insumo;
         });
     }
 

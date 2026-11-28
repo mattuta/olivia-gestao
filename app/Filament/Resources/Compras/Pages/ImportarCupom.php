@@ -8,10 +8,10 @@ use App\Domain\Compras\SugestorInsumoCupom;
 use App\Domain\Custos\Unidade;
 use App\Filament\Resources\Compras\CompraResource;
 use App\Filament\Resources\Compras\Schemas\CompraForm;
+use App\Filament\Support\CadastroRapido;
 use App\Models\CategoriaInsumo;
 use App\Services\ImportacaoCupomService;
 use App\Support\Formato;
-use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
@@ -289,71 +289,15 @@ class ImportarCupom extends Page
         $this->paginaForm->fill();
     }
 
-    /** Campos do item de compra, com o "+" no insumo para cadastrar o que ainda não existe (só o dono). */
+    /** Campos do item de compra; o "+" do insumo vem preenchido com a sugestão lida da linha do cupom (só o dono). */
     private static function camposItem(): array
     {
         return array_map(
-            fn ($campo) => $campo instanceof Select && $campo->getName() === 'insumo_id' ? self::comNovoInsumo($campo) : $campo,
+            fn ($campo) => $campo instanceof Select && $campo->getName() === 'insumo_id'
+                ? CadastroRapido::insumo($campo, preencher: fn (Select $component) => self::dadosNovoInsumo($component))
+                : $campo,
             CompraForm::camposItem(),
         );
-    }
-
-    private static function comNovoInsumo(Select $insumo): Select
-    {
-        return $insumo
-            ->createOptionForm([
-                TextInput::make('nome')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique('insumos', 'nome'),
-                Grid::make(2)->schema([
-                    Select::make('categoria_insumo_id')
-                        ->label('Categoria')
-                        ->options(fn () => CategoriaInsumo::query()->orderBy('nome')->pluck('nome', 'id'))
-                        ->required(),
-                    Select::make('unidade_base')
-                        ->label('Unidade base')
-                        ->options(collect(Unidade::bases())->mapWithKeys(fn (Unidade $unidade) => [$unidade->value => $unidade->value]))
-                        ->helperText('Unidade de todos os cálculos de custo (g, ml ou un).')
-                        ->required()
-                        ->live(),
-                ]),
-                Grid::make(3)->schema([
-                    TextInput::make('embalagem_nome')
-                        ->label('Embalagem')
-                        ->helperText('Como vem: Pacote, Caixa…')
-                        ->required()
-                        ->maxLength(255)
-                        ->live(onBlur: true),
-                    TextInput::make('quantidade_contida')
-                        ->label('Contém')
-                        ->numeric()
-                        ->required()
-                        ->rules(['gt:0'])
-                        ->live(onBlur: true),
-                    Select::make('unidade_contida')
-                        ->label('Unidade')
-                        ->options(collect(Unidade::cases())->mapWithKeys(fn (Unidade $unidade) => [$unidade->value => $unidade->value]))
-                        ->required()
-                        ->live()
-                        ->rules([
-                            fn (Get $get) => function (string $attribute, mixed $value, Closure $fail) use ($get) {
-                                if (Unidade::tryFrom((string) $value)?->base()->value !== $get('unidade_base')) {
-                                    $fail("A unidade da embalagem não combina com a unidade base ({$get('unidade_base')}).");
-                                }
-                            },
-                        ]),
-                ]),
-                Text::make(fn (Get $get) => filled($get('embalagem_nome')) && filled($get('quantidade_contida')) && filled($get('unidade_contida'))
-                    ? 'Conferência: 1 '.$get('embalagem_nome').' = '.Formato::quantidade((string) $get('quantidade_contida')).' '.$get('unidade_contida')
-                    : null),
-            ])
-            ->createOptionModalHeading('Cadastrar insumo novo')
-            ->createOptionAction(fn (Action $action) => $action
-                ->tooltip('Cadastrar como insumo novo')
-                ->visible(fn () => auth()->user()?->ehDono() ?? false)
-                ->fillForm(fn (Select $component) => self::dadosNovoInsumo($component)))
-            ->createOptionUsing(fn (array $data) => app(ImportacaoCupomService::class)->criarInsumo($data)->getKey());
     }
 
     /** Cadastro sugerido pela linha do cupom: nome, categoria Ingrediente, unidade e embalagem lidas da descrição. */

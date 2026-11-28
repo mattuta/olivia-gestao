@@ -4,8 +4,8 @@ Insumo é tudo o que se compra: ingredientes, embalagens, descartáveis e produt
 
 **Insumos → Criar insumo**:
 
-- **Nome**: único. Se o nome descreve a embalagem ("Açúcar sachê CX 400 UN"), o sistema oferece **Criar a embalagem sugerida pelo nome**. Confira antes de marcar.
-- **Marca** (opcional) e **Categoria** (Ingrediente, Embalagem, Descartável, Limpeza…; crie uma nova pelo **+**).
+- **Nome**: único e **genérico**, sem marca nem tamanho: "Farinha de trigo", "Chocolate em pó". A marca e o tamanho ficam na [embalagem](#embalagens). Se o nome descreve a embalagem ("Açúcar sachê CX 400 UN"), o sistema oferece **Criar a embalagem sugerida pelo nome**, com a **Marca da embalagem**. Confira antes de marcar.
+- **Categoria** (Ingrediente, Embalagem, Descartável, Limpeza…; crie uma nova pelo **+**).
 - **Unidade base**: `g`, `ml` ou `un`. Todas as contas de custo são feitas nela: o café é por grama, o leite por ml, o copo por unidade. Depois que o insumo tem embalagens ou é usado em fichas, a unidade base fica fixa.
 - **Ativo**: desligue para tirar das listas sem perder o histórico.
 
@@ -20,6 +20,7 @@ Um insumo usado em ficha, compra, inventário ou movimento não pode ser excluí
 A compra é sempre feita em **embalagens**, nunca em quantidade solta. Cada insumo tem as suas, na parte **Embalagens de compra** da edição do insumo:
 
 - **Nome**: Pacote, Caixa, Sachê, Fardo…
+- **Marca** (opcional): a marca é da embalagem, porque é na compra que você escolhe a marca. O mesmo insumo pode ter embalagens de marcas diferentes, até com o mesmo nome (Caixa 1 kg · Nestlé e Caixa 1 kg · Melken); só não repete nome + marca.
 - **Contém**:
   - **Unidade base**: a **Quantidade** e a **Unidade** (`g`, `kg`, `ml`, `l`, `un`). Ex.: Pacote = 500 g; Pacote = 1 kg.
   - **Outra embalagem**: a **Quantidade** e a **Embalagem contida**, do mesmo insumo. Ex.: Caixa = 400 Sachês; Fardo = 10 Pacotes.
@@ -29,13 +30,17 @@ A compra é sempre feita em **embalagens**, nunca em quantidade solta. Cada insu
 
 Mudar uma embalagem não muda as compras antigas: cada compra guarda uma cópia do conteúdo do dia. Embalagem já usada não pode ser excluída, só desativada.
 
+**Marca em uso**: a marca da embalagem da **última compra** do insumo (a mesma compra que define o custo); sem compra, a da embalagem padrão. É ela que aparece em cinza embaixo do nome na lista de insumos e na [Lista de ingredientes](#lista-de-ingredientes). A ficha técnica usa o insumo genérico: comprou outra marca, a ficha acompanha sozinha (marca e custo), sem editar nada.
+
 ## Compras
 
 **Compras → Criar compra**, com a nota na mão:
 
 1. **Data** e **Fornecedor** (opcional; crie pelo **+**). **Observações**, se quiser.
 2. Em **Itens**, uma linha por produto da nota:
-   - **Insumo** e **Embalagem** (só aparecem as que têm conteúdo informado).
+   - **Insumo** e **Embalagem** (só aparecem as que têm conteúdo informado, com a marca ao lado).
+   - Comprou outra **marca** ou outro tamanho? Clique no **+** ao lado de **Embalagem**: nome, marca, quantidade e unidade. Ela é cadastrada no insumo e já fica escolhida na linha.
+   - O insumo ainda não existe? Clique no **+** ao lado de **Insumo**: nome genérico, categoria, unidade base e a embalagem em que veio (com a marca). Insumo e embalagem ficam escolhidos na linha.
    - **Qtd. embalagens**.
    - **Preço informado**: **Total** (o valor da linha na nota) ou **Por embalagem**. O sistema guarda sempre o total.
    - A prévia da linha mostra a quantidade total e o custo por unidade base.
@@ -52,6 +57,16 @@ Exemplos:
 | Copo de papel: 1 Caixa (1000 un), R$ 294,50 | 1000 un | R$ 0,294500/un |
 
 Se um insumo da compra subiu mais que o limite configurado em relação à compra anterior, aparece um aviso ao salvar, com os produtos que passaram do CMV alvo. Veja [Alta de custo](?capitulo=custos).
+
+## Lista de ingredientes
+
+**Lista de ingredientes** (no menu, perto de Compras) mostra todos os insumos que as fichas **ativas** usam, agrupados pela categoria do insumo (Ingrediente, Embalagem, Descartável…). Serve de base para a lista de compras.
+
+- Conta também o que vai **dentro das preparações**, em cascata. Ex.: o cookie usa a massa de cookie; a manteiga, a farinha e as gotas da massa aparecem na lista.
+- Para cada insumo: a **marca em uso** (em cinza, a da última compra), a **embalagem de compra** (a padrão; sem ela, a primeira com conteúdo informado) e os produtos que o usam.
+- Insumo **inativo** usado numa ficha ativa aparece marcado: reative-o ou troque-o na ficha.
+- Ficha que não pode ser lida (ex.: ciclo entre preparações) aparece como aviso no alto, e os insumos dela ficam fora da lista.
+- Ainda **sem quantidades**: para saber quanto de cada insumo sai por produto, veja as [Receitas](?capitulo=fichas#receitas).
 
 ## Importar cupom fiscal
 

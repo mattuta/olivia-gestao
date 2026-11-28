@@ -9,7 +9,7 @@ O custo é sempre calculado, nunca digitado. Quando o custo de um insumo muda, t
 
 Preparações e produtos têm a lista **Componentes**. Cada linha:
 
-- **Insumo ou preparação**: o que entra.
+- **Insumo ou preparação**: o que entra. O insumo ainda não existe? Clique no **+** ao lado: nome genérico, categoria e unidade base. A **embalagem** (com a marca) é opcional aqui: dá para montar a ficha antes de comprar e cadastrar a embalagem na primeira compra. Sem compra, o insumo entra como R$ 0 e a ficha mostra "custo incompleto".
 - **Quantidade** e **unidade** (`g`, `kg`, `ml`, `l`, `un`). Pode usar `kg` ou `l`: o sistema converte. Grama e ml não se misturam: um insumo em g não pode entrar em ml.
 - **FC** (fator de correção): cobre a perda de limpeza ou preparo. 1 = sem perda (padrão). Ex.: uma fruta com 20% de casca, FC 1,25.
 - **Observação**: aparece na receita ("bem quente", "sem açúcar").
