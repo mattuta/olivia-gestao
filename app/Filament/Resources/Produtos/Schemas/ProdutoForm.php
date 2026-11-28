@@ -68,7 +68,7 @@ class ProdutoForm
                             ->default('1')
                             ->required()
                             ->rules(['gt:0'])
-                            ->helperText('Mais que 1 quando a ficha é de um lote (1 assadeira = 12 fatias).')
+                            ->helperText('Quantas vendas saem de tudo o que está na ficha: o custo dos componentes é dividido por ele. Porção montada (ex.: 5 pães de queijo) = 1; mais que 1 só para lote (1 assadeira = 12 fatias).')
                             ->live(onBlur: true),
                         Toggle::make('ativo')
                             ->default(true)
@@ -147,9 +147,17 @@ class ProdutoForm
                 ['rotulo' => 'Margem de contribuição', 'valor' => Formato::moeda($resultado->margemContribuicao), 'nota' => $taxas->isZero() ? null : 'já descontadas as taxas de venda'],
                 ['rotulo' => 'Markup', 'valor' => $resultado->markup === null ? '—' : Formato::numero($resultado->markup).'×'],
             ],
-            'avisos' => $resultado->incompleto
-                ? ['Custo incompleto: '.implode(', ', $resultado->itensSemCusto).' sem compra registrada (entra como R$ 0).']
-                : [],
+            'avisos' => array_values(array_filter([
+                $resultado->incompleto
+                    ? 'Custo incompleto: '.implode(', ', $resultado->itensSemCusto).' sem compra registrada (entra como R$ 0).'
+                    : null,
+                // O custo das linhas é do lote inteiro; sem este aviso o preço sugerido parece menor que o custo
+                BigDecimal::of($candidata->rendimento)->isEqualTo(1)
+                    ? null
+                    : 'Rendimento '.Formato::quantidade($candidata->rendimento).': os componentes ('.Formato::moeda($resultado->custoComponentes, 4)
+                        .' nas linhas) são divididos por '.Formato::quantidade($candidata->rendimento).' — cada venda custa '.Formato::moeda($resultado->custoUnitario, 4)
+                        .'. Se a ficha já é uma porção, use rendimento 1.',
+            ])),
         ];
     }
 

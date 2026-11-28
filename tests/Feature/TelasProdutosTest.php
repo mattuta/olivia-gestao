@@ -106,3 +106,11 @@ it('mostra a composição do custo no resumo da ficha', function () {
         ->assertSee('Palito para café')
         ->assertDontSee('Composição em');
 });
+
+it('avisa no resumo que o rendimento divide o custo dos componentes', function () {
+    // componentes 0,72585 ÷ 4 = 0,181463 + 0,05 de água e energia = 0,231463
+    Livewire::test(EditProduto::class, ['record' => produtoCafe()->getRouteKey()])
+        ->assertDontSee('são divididos por')
+        ->fillForm(['rendimento' => '4'])
+        ->assertSee('Rendimento 4: os componentes (R$ 0,7259 nas linhas) são divididos por 4 — cada venda custa R$ 0,2315.');
+});

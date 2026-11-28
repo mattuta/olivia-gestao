@@ -43,7 +43,7 @@ custo do lote = 150 × 0,04398 = **R$ 6,597**; custo por ml = 6,597 ÷ 2000 = **
 - **Nome**, **Categoria** (Bebidas quentes, Salgados, Doces…) e **Porção** (100 ml, 1 fatia…).
 - **Preço de venda**.
 - **CMV alvo**: o CMV que você aceita para este produto (vem o padrão da configuração; de 5% a 95%). Ele define o preço sugerido.
-- **Rendimento**: 1, a não ser que a ficha seja de um lote. Ex.: a ficha de 1 assadeira de bolo que dá 12 fatias tem rendimento 12, e o produto vendido é a fatia.
+- **Rendimento**: quantas vendas saem de tudo o que está na ficha; o custo dos componentes é **dividido** por ele. Use 1, a não ser que a ficha seja de um lote. Ex.: a ficha de 1 assadeira de bolo que dá 12 fatias tem rendimento 12, e o produto vendido é a fatia. Uma porção montada com uma preparação (ex.: "Porção" = 5 pães de queijo) tem rendimento **1**, não 5. Com rendimento diferente de 1, o Resumo avisa quanto custam os componentes e por quanto são divididos.
 - **Ativo**: produto no cardápio. Inativo não aparece nos fechamentos nem nas receitas.
 - **Produzido antes de abrir**: entra na [sugestão de produção](?capitulo=dia-a-dia#producao-do-dia).
 - **Componentes** (para 1 unidade, ou para o lote se o rendimento for maior que 1).
