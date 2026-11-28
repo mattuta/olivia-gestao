@@ -6,16 +6,29 @@ Por enquanto o sistema roda **num computador da cafeteria**, acessível pelo cel
 - Dê dois cliques em **`iniciar-olivia.bat`** (na pasta do projeto). Ele:
   1. faz um backup do banco;
   2. aplica as migrations novas, se houver (`migrate --force`);
-  3. abre o **agendador** numa janela minimizada (backup diário ao meio-dia enquanto estiver ligado);
-  4. sobe o sistema na porta 8000 e mostra os endereços.
+  3. liga o **modo produção** e prepara os caches (config, rotas, eventos, views);
+  4. abre o **agendador** numa janela minimizada (backup diário ao meio-dia enquanto estiver ligado);
+  5. sobe o sistema na porta 8000 e mostra os endereços.
 - Neste computador: `http://127.0.0.1:8000/admin`. No celular: o endereço `http://192.168.x.x:8000/admin` que aparece na janela.
-- Na primeira vez, o Windows pergunta se o PHP pode acessar a rede: permita em **redes privadas**. Sem isso o celular não acessa.
+- Na primeira vez, o Windows pergunta se o **Apache HTTP Server** (ou o PHP) pode acessar a rede: permita em **redes privadas**. Sem isso o celular não acessa.
+- **Depois de atualizar o código, feche e abra de novo** o `iniciar-olivia.bat`: rotas e configurações ficam em cache até reiniciar.
+
+### Servidor (Apache)
+- O sistema roda num **Apache só da Olívia**: usa os binários do WAMP (`C:\wamp64\bin\apache\apache2.4.62.1` + o módulo do PHP 8.4.27), com a configuração de `servidor/apache.conf`. A configuração do WAMP não é alterada e ele não precisa estar ligado.
+- Diferente do `artisan serve` (uma requisição por vez no Windows), o Apache atende várias ao mesmo tempo: PC e celular juntos não fazem fila.
+- Só aceita acesso deste computador e da rede local (`10.x`, `172.16–31.x`, `192.168.x`). Erros do Apache: `storage/logs/apache-error.log`.
+- Se o Apache não existir ou a configuração tiver erro, o bat volta sozinho para o `artisan serve` (aparece "Servidor: artisan serve" na janela).
+- O modo produção (`APP_ENV=production`, `APP_DEBUG=false`) é ligado pelo próprio bat, sem mexer no `.env`. Os caches ficam em `storage/framework/servidor/` (não em `bootstrap/cache`), então `php artisan test` e o desenvolvimento continuam sem cache.
+
+### Como aplicativo
+- No Edge ou Chrome, com o sistema aberto em `http://127.0.0.1:8000/admin`: menu **⋯ → Aplicativos → Instalar este site como aplicativo** (Chrome: ícone de instalar na barra de endereço). Abre em janela própria, com o ícone da Olívia na barra de tarefas e no menu Iniciar.
+- No celular: menu do navegador → **Adicionar à tela inicial** (pelo IP da rede o navegador cria um atalho, não instala como app: isso exige HTTPS).
 - O IP do computador pode mudar quando o roteador reinicia. Para fixar, reserve o IP no roteador (DHCP reservado) para este computador.
 - Para desligar: feche a janela do sistema e a do agendador.
 - Para ligar junto com o Windows: atalho do `iniciar-olivia.bat` na pasta `shell:startup`.
 
 ## Ajustes do `.env` para uso real
-- `APP_ENV=production` e `APP_DEBUG=false` (com debug ligado, um erro mostra detalhes internos na tela).
+- `APP_ENV` e `APP_DEBUG` podem ficar como no desenvolvimento: o `iniciar-olivia.bat` já liga `production` / `false` para o uso real (com debug ligado, um erro mostra detalhes internos na tela).
 - `APP_URL=http://127.0.0.1:8000`.
 - `ADMIN_EMAIL` / `ADMIN_PASSWORD`: usados só para criar o primeiro usuário no `db:seed`. Depois, troque a senha em **Perfil** (menu do usuário) e cadastre outras pessoas em **Sistema → Usuários**.
 - Com `APP_ENV=production`, comandos destrutivos (`migrate:fresh`) pedem confirmação.

@@ -44,6 +44,8 @@ class AdminPanelProvider extends PanelProvider
                 'warning' => Color::hex('#f1c507'),
                 'gray' => Color::Slate,
             ])
+            // Instalável como aplicativo (Edge/Chrome: "Instalar este site como aplicativo")
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): HtmlString => new HtmlString('<link rel="manifest" href="'.asset('manifest.webmanifest').'"><meta name="theme-color" content="#3c60a9"><link rel="apple-touch-icon" href="'.asset('images/app/icone-192.png').'">'))
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn (): HtmlString => new HtmlString('<link rel="stylesheet" href="'.asset('css/olivia/tema.css').'?v='.filemtime(public_path('css/olivia/tema.css')).'">'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
