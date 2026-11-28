@@ -30,7 +30,8 @@ class ComprasTable
                 TextColumn::make('resumo')
                     ->label('Itens')
                     ->state(fn (Compra $record) => $record->itens
-                        ->map(fn (CompraItem $item) => $item->insumo->nome.' ('.Formato::quantidade($item->qtd_embalagens).' × '.$item->embalagem->nome.')')
+                        ->map(fn (CompraItem $item) => $item->insumo->nome.' ('.Formato::quantidade($item->qtd_embalagens).' × '.$item->embalagem->nome
+                            .($item->embalagem->marca ? ' · '.$item->embalagem->marca : '').')')
                         ->all())
                     ->listWithLineBreaks()
                     ->limitList(3)

@@ -26,7 +26,6 @@ class InsumosSeeder extends Seeder
 
         foreach ($this->csv('insumos.csv') as $linha) {
             Insumo::query()->updateOrCreate(['nome' => $linha['nome']], [
-                'marca' => $linha['marca'] ?: null,
                 'categoria_insumo_id' => CategoriaInsumo::query()->firstOrCreate(['nome' => $linha['categoria']])->id,
                 'unidade_base' => $linha['unidade_base'],
             ]);
@@ -44,6 +43,15 @@ class InsumosSeeder extends Seeder
                     : null,
                 'padrao_compra' => $linha['padrao_compra'] === 'sim',
             ]);
+        }
+
+        // A marca da planilha é de como se compra: vai para as embalagens do insumo
+        foreach ($this->csv('insumos.csv') as $linha) {
+            if ($linha['marca'] !== '') {
+                Embalagem::query()
+                    ->whereHas('insumo', fn ($query) => $query->where('nome', $linha['nome']))
+                    ->update(['marca' => $linha['marca']]);
+            }
         }
 
         if (Compra::query()->exists()) {

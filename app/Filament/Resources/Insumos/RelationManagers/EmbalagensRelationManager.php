@@ -52,7 +52,16 @@ class EmbalagensRelationManager extends RelationManager
                     ->required()
                     ->maxLength(255)
                     ->placeholder('Pacote, Caixa, Sachê, Fardo…')
-                    ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule->where('insumo_id', $this->ownerRecord->id))
+                    ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule, Get $get) => $rule
+                        ->where('insumo_id', $this->ownerRecord->id)
+                        ->where('marca', filled($get('marca')) ? $get('marca') : null))
+                    ->validationMessages(['unique' => 'Já existe esta embalagem com esta marca.'])
+                    ->live(onBlur: true),
+                TextInput::make('marca')
+                    ->maxLength(255)
+                    ->placeholder('Nestlé, União…')
+                    ->helperText('A marca é da embalagem: o mesmo insumo pode ter embalagens de marcas diferentes.')
+                    ->dehydrateStateUsing(fn (?string $state) => filled($state) ? trim($state) : null)
                     ->live(onBlur: true),
                 ToggleButtons::make('tipo_conteudo')
                     ->label('Contém')
@@ -81,7 +90,8 @@ class EmbalagensRelationManager extends RelationManager
                     ->label('Embalagem contida')
                     ->options(fn (?Embalagem $record) => $this->ownerRecord->embalagens()
                         ->when($record, fn ($query) => $query->whereKeyNot($record->id))
-                        ->pluck('nome', 'id'))
+                        ->get()
+                        ->mapWithKeys(fn (Embalagem $embalagem) => [$embalagem->id => $embalagem->nome.($embalagem->marca ? " · {$embalagem->marca}" : '')]))
                     ->required(fn (Get $get) => $get('tipo_conteudo') === 'embalagem')
                     ->visible(fn (Get $get) => $get('tipo_conteudo') === 'embalagem')
                     ->live()
@@ -103,6 +113,8 @@ class EmbalagensRelationManager extends RelationManager
             ->recordTitleAttribute('nome')
             ->columns([
                 TextColumn::make('nome'),
+                TextColumn::make('marca')
+                    ->placeholder('—'),
                 TextColumn::make('conferencia')
                     ->label('Conteúdo')
                     ->state(fn (Embalagem $record) => $record->fraseConferencia())

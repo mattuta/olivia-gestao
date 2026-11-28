@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use LogicException;
 
 #[Table('embalagens')]
-#[Fillable(['insumo_id', 'nome', 'quantidade_contida', 'unidade_contida', 'embalagem_filha_id', 'padrao_compra', 'ativo'])]
+#[Fillable(['insumo_id', 'nome', 'marca', 'quantidade_contida', 'unidade_contida', 'embalagem_filha_id', 'padrao_compra', 'ativo'])]
 class Embalagem extends Model
 {
     use RegistraAtividade;
@@ -99,6 +99,12 @@ class Embalagem extends Model
         return CalculadoraEmbalagem::fraseConferencia($this->id, $this->insumo->dadosEmbalagens(), $this->insumo->unidade_base);
     }
 
+    /** Frase de conferência com a marca, para escolher a embalagem na compra e no inventário: "1 Caixa = 1 kg = 1000 g · Nestlé". */
+    public function rotulo(): string
+    {
+        return $this->fraseConferencia().($this->marca ? " · {$this->marca}" : '');
+    }
+
     public function paraDados(): DadosEmbalagem
     {
         return new DadosEmbalagem(
@@ -113,6 +119,6 @@ class Embalagem extends Model
     /** Como aparece no registro de ações. */
     public function descricaoNoRegistro(): string
     {
-        return 'Embalagem “'.$this->nome.'” de '.($this->insumo?->nome ?? 'insumo '.$this->insumo_id);
+        return 'Embalagem “'.$this->nome.($this->marca ? " · {$this->marca}" : '').'” de '.($this->insumo?->nome ?? 'insumo '.$this->insumo_id);
     }
 }

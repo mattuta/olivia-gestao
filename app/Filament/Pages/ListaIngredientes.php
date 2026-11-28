@@ -7,6 +7,7 @@ use App\Models\Embalagem;
 use App\Models\Insumo;
 use App\Models\Produto;
 use App\Services\CustoFichaService;
+use App\Services\CustoInsumoService;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -34,6 +35,7 @@ class ListaIngredientes extends Page
         $produtos = Produto::query()->where('ativo', true)->with(['componentes', 'custosAdicionais'])->get();
 
         $lista = Lista::dasFichas($produtos->map(fn (Produto $produto) => $produto->paraDados())->all(), $preparacoes, $insumos);
+        $marcas = app(CustoInsumoService::class)->marcasEmUso(array_keys($lista->usos));
 
         $grupos = Insumo::query()
             ->whereKey(array_keys($lista->usos))
@@ -45,9 +47,9 @@ class ListaIngredientes extends Page
             ->sortKeys()
             ->map(fn ($insumosDaCategoria) => $insumosDaCategoria->map(fn (Insumo $insumo) => [
                 'nome' => $insumo->nome,
-                'marca' => $insumo->marca,
+                'marca' => $marcas[$insumo->id] ?? null,
                 'inativo' => ! $insumo->ativo,
-                'embalagem' => self::embalagemDeCompra($insumo)?->fraseConferencia(),
+                'embalagem' => self::embalagemDeCompra($insumo)?->rotulo(),
                 'produtos' => $lista->usos[$insumo->id],
             ])->all());
 

@@ -20,13 +20,14 @@
 > - **Fase 13:** `users` ganhou `perfil` (`dono` | `colaborador`, padrão `dono` para os já existentes) e `ativo`. Tabela `registros_atividade` (`user_id` null = Sistema, `acao` = `criou` | `alterou` | `excluiu` | `entrou` | `saiu` | `falha_login` | `acao`, `modelo` + `modelo_id` = nome curto da classe e id, `descricao`, `alteracoes` JSON `{campo: [antes, depois]}`, `ip`, `created_at`); só inserção.
 > - **Fase 14:** `cardapio_itens.produto_id` passou a ser opcional; item sem produto é uma **ideia** (`nome_ideia`, `custo_estimado` decimal(14,6) null = a definir). `quantidade_dia` decimal(12,3) (mix estimado, null = fora do mix). O mix e a projeção não são guardados.
 > - **Fase 15:** `fornecedores.cnpj` (14 dígitos, único, opcional) e `compras.chave_acesso` (44 dígitos, única, opcional: cupom importado). Tabela `cupom_mapeamentos` (`cnpj` + `codigo` únicos, `descricao`, `embalagem_id` cascade, `fator` decimal(14,6), `ignorar`): o de-para aprendido na importação do cupom. O domínio fica em `app/Domain/Compras/`; a ponte em `App\Services\ImportacaoCupomService`.
+> - **Fase 16:** a marca saiu de `insumos` e foi para `embalagens.marca` (nullable; a migration copiou a marca do insumo para as embalagens dele). O insumo é genérico ("Chocolate em pó"); embalagens únicas por (`insumo_id`, `nome`, `marca`). **Marca em uso** = marca da embalagem da última compra (mesma ordem do custo: data, id da compra, id do item), senão a da embalagem padrão (`CustoInsumoService::marcasEmUso`); não é guardada.
 > - `configuracoes` tem padrões em `Configuracao::PADROES` (`politica_custo = ultima_compra`, `taxas_venda_percentual = 0`, `cmv_alvo_padrao = 0.30`).
 
 ## categorias_insumo
 - id, nome (Ingrediente, Embalagem, Descartável, Limpeza…)
 
 ## insumos
-- id, nome, marca (nullable), categoria_insumo_id
+- id, nome (genérico, sem marca), categoria_insumo_id
 - unidade_base (`g` | `ml` | `un`)
 - densidade (decimal nullable — g/ml, fase futura)
 - custo_unitario_atual (decimal 14,6, cache — recalculável)
@@ -41,7 +42,7 @@
 
 ## embalagens (apresentações de compra de um insumo)
 - id, insumo_id
-- nome ("Sachê", "Pacote", "Caixa", "Fardo", "Milheiro")
+- nome ("Sachê", "Pacote", "Caixa", "Fardo", "Milheiro"), marca (nullable — a marca é de como se compra)
 - quantidade_contida (decimal 12,3, nullable enquanto pendente)
 - unidade_contida (`g`,`kg`,`ml`,`l`,`un`) — nullable; usado quando contém unidade base
 - embalagem_filha_id (nullable, FK embalagens do **mesmo** insumo) — usado quando contém outra embalagem

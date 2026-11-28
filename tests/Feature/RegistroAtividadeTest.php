@@ -109,7 +109,8 @@ it('lista, mostra as alterações e filtra o histórico de um registro', functio
     $this->actingAs(User::factory()->create(['name' => 'Matheus']));
     $produto = Produto::firstWhere('nome', 'Café coado 100 ml');
     $produto->update(['preco_venda' => '3.50']);
-    Insumo::firstWhere('nome', 'Café Estrada Real')->update(['marca' => 'Outra']);
+    Insumo::firstWhere('nome', 'Café Estrada Real')->update(['observacoes' => 'Outra']);
+    expect(RegistroAtividade::where('modelo', 'Insumo')->exists())->toBeTrue();
 
     Livewire::test(ListRegistrosAtividade::class)
         ->assertOk()

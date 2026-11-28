@@ -21,6 +21,7 @@ class CreateInsumo extends CreateRecord
 
         $this->record->embalagens()->create([
             'nome' => $sugestao->nome,
+            'marca' => filled($this->data['marca_embalagem'] ?? null) ? trim($this->data['marca_embalagem']) : null,
             'quantidade_contida' => $sugestao->quantidade,
             'unidade_contida' => $sugestao->unidade,
             'padrao_compra' => true,

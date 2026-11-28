@@ -15,6 +15,7 @@ use App\Models\Configuracao;
 use App\Models\Embalagem;
 use App\Models\Insumo;
 use Brick\Math\RoundingMode;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Ponte entre os models e o domínio de custos: lê do banco, chama as calculadoras e grava os caches.
@@ -123,6 +124,43 @@ class CustoInsumoService
             ));
 
         return CalculadoraCustoInsumo::custoVigente($compras);
+    }
+
+    /**
+     * Marca em uso de cada insumo: a da embalagem da última compra (maior data, desempate pelo maior id da compra e do item,
+     * como o custo); sem compra, a da embalagem padrão de compra. Null = sem marca.
+     *
+     * @param  list<int>|null  $insumoIds  null = todos
+     * @return array<int, ?string> insumo_id → marca
+     */
+    public function marcasEmUso(?array $insumoIds = null): array
+    {
+        $marcas = [];
+
+        DB::table('compra_itens')
+            ->join('compras', 'compras.id', '=', 'compra_itens.compra_id')
+            ->join('embalagens', 'embalagens.id', '=', 'compra_itens.embalagem_id')
+            ->when($insumoIds !== null, fn ($query) => $query->whereIn('compra_itens.insumo_id', $insumoIds))
+            ->orderByDesc('compras.data')
+            ->orderByDesc('compras.id')
+            ->orderByDesc('compra_itens.id')
+            ->get(['compra_itens.insumo_id', 'embalagens.marca'])
+            ->each(function (object $linha) use (&$marcas) {
+                if (! array_key_exists($linha->insumo_id, $marcas)) {
+                    $marcas[$linha->insumo_id] = $linha->marca;
+                }
+            });
+
+        Embalagem::query()
+            ->where('padrao_compra', true)
+            ->when($insumoIds !== null, fn ($query) => $query->whereIn('insumo_id', $insumoIds))
+            ->whereNotIn('insumo_id', array_keys($marcas))
+            ->get(['insumo_id', 'marca'])
+            ->each(function (Embalagem $embalagem) use (&$marcas) {
+                $marcas[$embalagem->insumo_id] = $embalagem->marca;
+            });
+
+        return $marcas;
     }
 
     /** Atualiza o custo vigente (cache) do insumo e avisa a cascata se ele mudou. */

@@ -121,7 +121,7 @@ class InventarioForm
                     ->whereNotNull('conteudo_base')
                     ->where(fn ($query) => $query->where('ativo', true)->orWhere('id', $get('embalagem_id')))
                     ->get()
-                    ->mapWithKeys(fn (Embalagem $embalagem) => [$embalagem->id => $embalagem->fraseConferencia()]))
+                    ->mapWithKeys(fn (Embalagem $embalagem) => [$embalagem->id => $embalagem->rotulo()]))
                 ->live()
                 ->columnSpan(['default' => 7, 'md' => 4]),
             TextInput::make('quantidade')

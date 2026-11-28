@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Insumos\Tables;
 
 use App\Models\Insumo;
+use App\Services\CustoInsumoService;
 use App\Support\Formato;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
@@ -23,7 +24,8 @@ class InsumosTable
                 TextColumn::make('nome')
                     ->searchable()
                     ->sortable()
-                    ->description(fn (Insumo $record) => $record->marca),
+                    // Marca em uso (da última compra); calculada uma vez para a página toda
+                    ->description(fn (Insumo $record) => once(fn () => app(CustoInsumoService::class)->marcasEmUso())[$record->id] ?? null),
                 TextColumn::make('categoria.nome')
                     ->label('Categoria')
                     ->sortable(),
@@ -32,7 +34,7 @@ class InsumosTable
                     ->state(function (Insumo $record) {
                         $padrao = $record->embalagens->firstWhere('padrao_compra', true) ?? $record->embalagens->first();
 
-                        return $padrao?->fraseConferencia();
+                        return $padrao?->rotulo();
                     })
                     ->placeholder('Nenhuma embalagem')
                     ->color(fn (Insumo $record) => $record->embalagens->contains(fn ($e) => $e->pendente()) ? 'warning' : null),

@@ -41,8 +41,13 @@ class InsumoForm
                             ->dehydrated(false)
                             ->visible(fn (Get $get, string $operation) => $operation === 'create' && self::sugestao($get) !== null)
                             ->columnSpanFull(),
-                        TextInput::make('marca')
-                            ->maxLength(255),
+                        // A marca é da embalagem: aqui só vai para a embalagem sugerida pelo nome
+                        TextInput::make('marca_embalagem')
+                            ->label('Marca da embalagem')
+                            ->maxLength(255)
+                            ->dehydrated(false)
+                            ->visible(fn (Get $get, string $operation) => $operation === 'create' && self::sugestao($get) !== null)
+                            ->columnSpanFull(),
                         Select::make('categoria_insumo_id')
                             ->label('Categoria')
                             ->relationship('categoria', 'nome')

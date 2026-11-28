@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use LogicException;
 
-#[Fillable(['nome', 'marca', 'categoria_insumo_id', 'unidade_base', 'densidade', 'ativo', 'observacoes'])]
+#[Fillable(['nome', 'categoria_insumo_id', 'unidade_base', 'densidade', 'ativo', 'observacoes'])]
 class Insumo extends Model
 {
     use RegistraAtividade;
