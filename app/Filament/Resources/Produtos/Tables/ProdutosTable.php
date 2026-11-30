@@ -80,9 +80,9 @@ class ProdutosTable
                     ->url(fn (Produto $record) => ProdutoResource::getUrl('imprimir', ['record' => $record]))
                     ->openUrlInNewTab(),
                 EditAction::make(),
-                // Com vendas lançadas: só desativar
+                // Com vendas lançadas ou em combo: só desativar
                 DeleteAction::make()
-                    ->hidden(fn (Produto $record) => $record->temVendas()),
+                    ->hidden(fn (Produto $record) => $record->temVendas() || $record->emCombos()),
             ]);
     }
 }

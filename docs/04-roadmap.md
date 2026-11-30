@@ -151,6 +151,13 @@ Evolução da fase 16, a partir dos coeficientes por unidade que o `ExplosorFich
 - [ ] Converter em embalagens de compra, arredondando para cima ("1.140 g de manteiga → 6 tabletes de 200 g")
 - [ ] Custo estimado da compra (custo vigente) e versão para imprimir/mandar no celular
 
+## Fase 18 — Combos ✅ (concluída em 2026-11-29)
+- [x] Cadastro de combos (só o dono): produtos com quantidade, preço do combo (opcional) e CMV alvo
+- [x] `App\Domain\Custos\CalculadoraCombo` (seção 14 de `02-dominio-e-calculos.md`): custo, preço avulso, desconto, CMV e status, preço sugerido, desconto máximo, margem do combo × margem avulsa, markup; custo incompleto vira aviso
+- [x] Card Resumo com a composição do custo por produto; lista com preço, avulso, desconto, custo, CMV, sugerido e margem
+- [x] Produto em combo não pode ser excluído
+- [ ] Depois: lançar combo vendido no fechamento do dia (contar no CMV geral, na baixa do estoque e no ABC pelos produtos do combo)
+
 ## Fase final — Manual de uso ✅ (concluída em 2026-11-13)
 - [x] Manual em Markdown em `docs/manual/` (um arquivo por capítulo), mostrado na página **Ajuda** do sistema (`Str::markdown`, sem pacote novo)
 - [x] **Manual da equipe** (o único que o colaborador vê) e manual do dono por tarefa: começar e backup, insumos e compras, fichas, CMV geral, metas, contas, dia a dia, estoque, cardápio, alta de custo, pessoas, perguntas comuns, glossário

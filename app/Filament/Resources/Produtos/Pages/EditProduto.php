@@ -13,9 +13,9 @@ class EditProduto extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            // Com vendas lançadas: só desativar
+            // Com vendas lançadas ou em combo: só desativar
             DeleteAction::make()
-                ->hidden(fn () => $this->record->temVendas()),
+                ->hidden(fn () => $this->record->temVendas() || $this->record->emCombos()),
         ];
     }
 }

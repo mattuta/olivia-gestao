@@ -24,6 +24,27 @@ final class CalculadoraComposicao
         return self::calcular($resultado->linhas, $rendimento, $custosAdicionais);
     }
 
+    /** Participação de cada produto (× quantidade) no custo do combo; sem composição na quantidade. */
+    public static function doCombo(ResultadoCombo $resultado): Composicao
+    {
+        return new Composicao(
+            fatias: array_map(fn (LinhaCombo $linha) => new FatiaComposicao(
+                nome: $linha->item->nome,
+                componente: null,
+                qtdBase: null,
+                custo: $linha->custo,
+                incompleto: $linha->item->incompleto,
+                fracaoCusto: $resultado->custo->isPositive()
+                    ? $linha->custo->dividedBy($resultado->custo, self::ESCALA_FRACAO, RoundingMode::HalfUp)
+                    : null,
+                fracaoQuantidade: null,
+            ), $resultado->linhas),
+            custoTotal: $resultado->custo,
+            unidadeComum: null,
+            quantidadeTotal: null,
+        );
+    }
+
     /**
      * Custos por unidade da ficha: linha ÷ rendimento; custos adicionais que entram no CMV como estão.
      *

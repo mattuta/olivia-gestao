@@ -7,6 +7,7 @@
 | **Política de custo** | Como o custo do insumo é escolhido: última compra ou média ponderada pelo estoque. |
 | **Preparação** | Sub-receita feita em lote, com rendimento (café coado, massa). |
 | **Produto** | Ficha de venda: o que o cliente compra. |
+| **Combo** | Produtos vendidos juntos por um preço (ex.: café + 2 pães de queijo). Veja [Combos](?capitulo=fichas#combos). |
 | **Componente** | Uma linha da ficha: insumo ou preparação, quantidade e unidade. |
 | **FC (fator de correção)** | Multiplicador que cobre a perda de limpeza ou preparo. 1 = sem perda. |
 | **Rendimento** | Quanto rende o lote (preparação) ou quantas unidades a ficha do produto faz. |

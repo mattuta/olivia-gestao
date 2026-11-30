@@ -270,3 +270,21 @@ Sem de-para, a sugestão é fator 1. A compra é gravada como uma compra digitad
 3. medida no nome ("1,01 KG", "18ML", "500G") → embalagem pela unidade do cupom (PCT → Pacote, CX → Caixa, UN → Unidade…) com essa medida;
 4. sem medida → embalagem pela unidade do cupom = 1 un.
 A unidade base sai da unidade da embalagem; embalagem incompatível com a unidade base é bloqueada. A quantidade sugerida continua sendo a do cupom (fator 1).
+
+## 14. Combos (fase 18)
+
+**Combo**: produtos (fichas de venda) vendidos juntos por um preço, cada um com uma quantidade. Só precificação: não entra nos fechamentos, no CMV geral nem na baixa do estoque. Usa o custo e o preço **vigentes** de cada produto (caches da ficha, recalculados em cascata); nada do combo é guardado.
+```
+custo_combo     = Σ custo_unitario_produto × qtd                     (6 casas por linha, HALF_UP)
+preco_avulso    = Σ preco_venda_produto × qtd
+desconto        = 1 − preco_combo ÷ preco_avulso                     (sem preço avulso → indefinido)
+cmv_percentual  = custo_combo ÷ preco_combo                          (sem preço → "sem preço")
+preco_sugerido  = custo_combo ÷ cmv_alvo
+desconto_maximo = 1 − preco_sugerido ÷ preco_avulso                  (≤ 0 → nenhum desconto cabe no alvo)
+margem_contrib  = preco_combo − custo_combo − preco_combo × taxas_venda_percentual
+margem_avulsa   = preco_avulso − custo_combo − preco_avulso × taxas_venda_percentual
+markup          = preco_combo ÷ custo_combo
+```
+Razões com 10 casas. Status como no produto (ok se CMV ≤ alvo). Produto com custo incompleto deixa o combo incompleto (aviso). Quantidade ≤ 0 é bloqueada; produto em combo não pode ser excluído.
+
+Exemplo (alvo 30%): 2 pães de queijo (custo 0,80, preço 4,00) + 1 café coado 100 ml (0,7759; 3,25) a R$ 10,00 → custo 2,3759; avulso 11,25; desconto 11,1%; CMV 23,8% (ok); sugerido 7,92; desconto máximo 29,6%; margem 7,62 (avulsa 8,87).

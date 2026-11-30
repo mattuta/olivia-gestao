@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Custos\DadosItemCombo;
 use App\Domain\Custos\DadosProduto;
 use App\Domain\Custos\StatusCmv;
 use App\Models\Concerns\RegistraAtividade;
@@ -32,6 +33,10 @@ class Produto extends Model
         static::deleting(function (Produto $produto) {
             if ($produto->temVendas()) {
                 throw new LogicException("O produto \"{$produto->nome}\" tem vendas lançadas e não pode ser excluído; desative-o.");
+            }
+
+            if ($produto->emCombos()) {
+                throw new LogicException("O produto \"{$produto->nome}\" está em combo e não pode ser excluído; tire-o do combo ou desative-o.");
             }
 
             $produto->componentes()->delete();
@@ -77,6 +82,23 @@ class Produto extends Model
         return $this->vendas()->exists()
             || FechamentoVenda::query()->where('produto_id', $this->id)->exists()
             || ProducaoSobra::query()->where('produto_id', $this->id)->exists();
+    }
+
+    public function emCombos(): bool
+    {
+        return ComboItem::query()->where('produto_id', $this->id)->exists();
+    }
+
+    /** Este produto como item de combo, com o custo e o preço vigentes (caches recalculados em cascata). */
+    public function paraItemCombo(string $quantidade): DadosItemCombo
+    {
+        return new DadosItemCombo(
+            nome: $this->nome,
+            quantidade: $quantidade,
+            custoUnitario: $this->custo_unitario ?? '0',
+            precoVenda: $this->preco_venda ?? '0',
+            incompleto: (bool) $this->custo_incompleto,
+        );
     }
 
     public function paraDados(): DadosProduto

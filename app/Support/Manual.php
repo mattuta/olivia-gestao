@@ -21,6 +21,7 @@ use App\Filament\Pages\SaldoEstoque;
 use App\Filament\Pages\Simulador;
 use App\Filament\Pages\SimuladorCenarios;
 use App\Filament\Resources\CalendarioExcecoes\CalendarioExcecaoResource;
+use App\Filament\Resources\Combos\ComboResource;
 use App\Filament\Resources\Compras\CompraResource;
 use App\Filament\Resources\Compras\Pages\ImportarCupom;
 use App\Filament\Resources\ContasFixas\ContaFixaResource;
@@ -83,6 +84,7 @@ class Manual
         InsumoResource::class => ['insumos-e-compras#insumos', null],
         PreparacaoResource::class => ['fichas#preparacoes', null],
         ProdutoResource::class => ['fichas#produtos', null],
+        ComboResource::class => ['fichas#combos', null],
         PeriodoVendaResource::class => ['cmv-geral#periodos-de-venda', null],
         PainelCmv::class => ['cmv-geral#painel-de-cmv', null],
         Simulador::class => ['cmv-geral#simulador-de-variacao-de-insumo', null],

@@ -86,6 +86,31 @@ A lista mostra preço, custo, CMV, alvo e preço sugerido. Os filtros **Status d
 
 A taxa da maquininha entra na margem de contribuição de cada produto, não no CMV. Ela fica em **Configuração financeira → Fichas técnicas → Taxas de venda nas fichas**.
 
+## Combos
+
+**Combos → Criar combo** monta um combo com os produtos que já têm ficha (ex.: "Café com pão de queijo" = 2 pães de queijo + 1 café coado 100 ml) e mostra se o preço do combo cabe no CMV:
+
+- **Nome**, **Preço do combo** (pode ficar vazio enquanto você decide: o Resumo dá o preço sugerido) e **CMV alvo** (vem o padrão da configuração).
+- **Produtos do combo**: o produto e a **quantidade**. Cada linha mostra o custo e o preço avulso daquela quantidade.
+
+O custo do combo é a soma do custo atual de cada ficha × a quantidade. Quando um insumo muda de preço, o combo acompanha sozinho. O card **Resumo** mostra:
+
+| Número | Conta |
+|---|---|
+| Custo do combo | Σ custo do produto × quantidade |
+| Preço avulso | Σ preço de venda do produto × quantidade (os produtos vendidos separados) |
+| CMV | custo ÷ preço do combo (com o alvo ao lado) e o status |
+| Preço sugerido | custo ÷ CMV alvo |
+| Desconto | 1 − preço do combo ÷ preço avulso |
+| Desconto máximo | o maior desconto sem passar do CMV alvo: 1 − preço sugerido ÷ preço avulso ("nenhum" quando nem o preço avulso cabe no alvo) |
+| Margem de contribuição | preço do combo − custo − taxas de venda |
+| Margem avulsa | a margem dos mesmos produtos vendidos separados, e quanto o combo dá a menos (o custo do desconto) |
+| Markup | preço ÷ custo |
+
+Exemplo, com alvo de 30%: 2 pães de queijo (custo R$ 0,80, preço R$ 4,00) + 1 café coado 100 ml (custo R$ 0,7759, preço R$ 3,25) a **R$ 10,00**: custo R$ 2,3759; avulso R$ 11,25; desconto 11,1%; CMV 23,8% (ok); preço sugerido R$ 7,92; desconto máximo 29,6%; margem R$ 7,62 contra R$ 8,87 avulso.
+
+O combo é só para precificar: ainda não é lançado no fechamento do dia (venda os produtos dele normalmente). Um produto que está em combo não pode ser excluído: tire-o do combo ou desative-o.
+
 ## Receitas
 
 **Dia a dia → Receitas** mostra as fichas para a cozinha: ingredientes, quantidades, FC, observações e modo de preparo, **sem custo nem preço**. É a tela que o colaborador usa. Só aparecem produtos e preparações ativos.
