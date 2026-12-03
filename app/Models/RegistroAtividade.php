@@ -30,6 +30,8 @@ class RegistroAtividade extends Model
 
     /** Nome de cada model na tela ("Produto “Café coado 100 ml” …"). */
     public const MODELOS = [
+        'Caixa' => 'Caixa (PDV)',
+        'CaixaMovimento' => 'Sangria/suprimento',
         'CalendarioExcecao' => 'Feriado/exceção',
         'CategoriaInsumo' => 'Categoria de insumo',
         'Componente' => 'Componente de ficha',
@@ -54,6 +56,7 @@ class RegistroAtividade extends Model
         'ProducaoSobra' => 'Produção/sobra',
         'Produto' => 'Produto',
         'User' => 'Usuário',
+        'Venda' => 'Venda (PDV)',
     ];
 
     protected static function booted(): void

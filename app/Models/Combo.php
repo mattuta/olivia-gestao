@@ -10,6 +10,7 @@ use App\Services\CustoFichaService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use LogicException;
 
 /**
  * Produtos vendidos juntos por um preço só. Só análise: não entra nos fechamentos nem no estoque.
@@ -19,6 +20,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Combo extends Model
 {
     use RegistraAtividade;
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Combo $combo) {
+            if (VendaItem::query()->where('combo_id', $combo->id)->exists()) {
+                throw new LogicException("O combo \"{$combo->nome}\" tem vendas no PDV e não pode ser excluído; desative-o.");
+            }
+        });
+    }
 
     protected function casts(): array
     {

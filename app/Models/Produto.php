@@ -81,7 +81,8 @@ class Produto extends Model
     {
         return $this->vendas()->exists()
             || FechamentoVenda::query()->where('produto_id', $this->id)->exists()
-            || ProducaoSobra::query()->where('produto_id', $this->id)->exists();
+            || ProducaoSobra::query()->where('produto_id', $this->id)->exists()
+            || VendaItem::query()->where('produto_id', $this->id)->exists();
     }
 
     public function emCombos(): bool

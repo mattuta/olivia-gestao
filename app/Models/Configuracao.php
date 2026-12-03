@@ -54,6 +54,15 @@ class Configuracao extends Model
     /** Alerta quando a compra de um insumo sai mais cara que a anterior acima deste limite (fração; 0 desliga). */
     public const ALERTA_ALTA_INSUMO = 'alerta_alta_insumo';
 
+    // PDV (fase 19): desligado, o sistema fica como antes
+    public const PDV_ATIVO = 'pdv_ativo';
+
+    /** Meio de pagamento que é o dinheiro da gaveta (troco e conferência do caixa). */
+    public const PDV_MEIO_DINHEIRO_ID = 'pdv_meio_dinheiro_id';
+
+    /** Desconto máximo que o colaborador dá numa venda (fração do bruto; cortesia incluída). */
+    public const PDV_DESCONTO_MAX_COLABORADOR = 'pdv_desconto_max_colaborador';
+
     public const PADROES = [
         self::POLITICA_CUSTO => 'ultima_compra',
         self::TAXAS_VENDA_PERCENTUAL => '0',
@@ -70,6 +79,9 @@ class Configuracao extends Model
         self::INVESTIMENTO_INICIAL => '0',
         self::MARGEM_SEGURANCA_PRODUCAO => '0.10',
         self::ALERTA_ALTA_INSUMO => '0.10',
+        self::PDV_ATIVO => '0',
+        self::PDV_MEIO_DINHEIRO_ID => null,
+        self::PDV_DESCONTO_MAX_COLABORADOR => '0.10',
     ];
 
     public static function valor(string $chave): ?string
@@ -85,6 +97,11 @@ class Configuracao extends Model
     public static function json(string $chave): array
     {
         return json_decode(self::valor($chave) ?? '[]', true) ?: [];
+    }
+
+    public static function pdvAtivo(): bool
+    {
+        return self::valor(self::PDV_ATIVO) === '1';
     }
 
     public static function politicaCusto(): PoliticaCusto

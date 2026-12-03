@@ -167,8 +167,8 @@ Módulo **à parte**, que não pode comprometer o que já funciona (seção 15 d
 - não é fiscal (sem NFC-e), sem integração com maquininha (TEF), sem impressora térmica
 
 ### 19a — Caixa e venda
-- [ ] Migrations das tabelas do PDV e chaves `pdv_ativo`, `pdv_meio_dinheiro_id`, `pdv_desconto_max_colaborador`
-- [ ] Domínio puro `app/Domain/Vendas/`: `CalculadoraVenda` (itens, desconto e rateio, total, pagamentos e troco), `ConferenciaCaixa` (dinheiro esperado e diferença), `ConsolidadorDia` (vendas pagas → dados do fechamento, combo pela composição gravada)
+- [x] Migrations das tabelas do PDV e chaves `pdv_ativo`, `pdv_meio_dinheiro_id`, `pdv_desconto_max_colaborador`
+- [x] Domínio puro `app/Domain/Vendas/`: `CalculadoraVenda` (itens, desconto e rateio, total, pagamentos e troco), `ConferenciaCaixa` (dinheiro esperado e diferença), `ConsolidadorDia` (vendas pagas → dados do fechamento, combo pela composição gravada)
 - [ ] Tela **PDV** (tablet/celular): grade por categoria, carrinho com quantidade, observação e desconto, combos, cortesia, Receber com vários meios e troco
 - [ ] Caixa: abrir com fundo, sangria e suprimento, fechar contando o dinheiro (esperado × contado); lista de vendas do caixa com cancelamento
 - [ ] Fechar caixa → gera ou atualiza o fechamento do dia (com prévia da diferença se já existir)
