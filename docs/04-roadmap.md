@@ -158,6 +158,31 @@ Evolução da fase 16, a partir dos coeficientes por unidade que o `ExplosorFich
 - [x] Produto em combo não pode ser excluído
 - [ ] Depois: lançar combo vendido no fechamento do dia (contar no CMV geral, na baixa do estoque e no ABC pelos produtos do combo)
 
+## Fase 19 — PDV (venda no balcão)
+Módulo **à parte**, que não pode comprometer o que já funciona (seção 15 de `02-dominio-e-calculos.md`):
+- só tabelas novas; nenhuma coluna, regra ou cálculo existente muda
+- desligado por padrão (`pdv_ativo`); desligado, menu, permissões e Início ficam iguais
+- único contato com o sistema: **fechar o caixa gera o fechamento do dia**, pelos models do fechamento; fechamento já existente só é substituído com confirmação (sobras, horas e observações ficam)
+- feito no branch `pdv`; a suíte inteira e os casos de `05-casos-de-teste.md` verdes em cada commit
+- não é fiscal (sem NFC-e), sem integração com maquininha (TEF), sem impressora térmica
+
+### 19a — Caixa e venda
+- [ ] Migrations das tabelas do PDV e chaves `pdv_ativo`, `pdv_meio_dinheiro_id`, `pdv_desconto_max_colaborador`
+- [ ] Domínio puro `app/Domain/Vendas/`: `CalculadoraVenda` (itens, desconto e rateio, total, pagamentos e troco), `ConferenciaCaixa` (dinheiro esperado e diferença), `ConsolidadorDia` (vendas pagas → dados do fechamento, combo pela composição gravada)
+- [ ] Tela **PDV** (tablet/celular): grade por categoria, carrinho com quantidade, observação e desconto, combos, cortesia, Receber com vários meios e troco
+- [ ] Caixa: abrir com fundo, sangria e suprimento, fechar contando o dinheiro (esperado × contado); lista de vendas do caixa com cancelamento
+- [ ] Fechar caixa → gera ou atualiza o fechamento do dia (com prévia da diferença se já existir)
+- [ ] Permissões: colaborador vende e opera o caixa; desconto acima do limite e cancelar venda paga só o dono; nada de custo para o colaborador
+- [ ] Configuração do PDV (ligar, meio dinheiro, limite de desconto); produto e combo com venda não podem ser excluídos
+- [ ] Testes: casos 19.x; PDV desligado não muda menu nem permissões; fechamento gerado dá os mesmos índices que o digitado
+- [ ] Manual (capítulo PDV, manual da equipe) e "Como usar"
+- **Pronto quando:** casos 19.x passam e a suíte anterior continua verde.
+
+### 19b — Depois
+- [ ] CMV praticado (preço real, com descontos, cortesias e combos) × CMV teórico, em tela própria
+- [ ] Vendas por hora (faturamento por hora real)
+- [ ] Comanda/mesa (venda `aberta`) e impressão de pedido em 80 mm pelo navegador
+
 ## Fase final — Manual de uso ✅ (concluída em 2026-11-13)
 - [x] Manual em Markdown em `docs/manual/` (um arquivo por capítulo), mostrado na página **Ajuda** do sistema (`Str::markdown`, sem pacote novo)
 - [x] **Manual da equipe** (o único que o colaborador vê) e manual do dono por tarefa: começar e backup, insumos e compras, fichas, CMV geral, metas, contas, dia a dia, estoque, cardápio, alta de custo, pessoas, perguntas comuns, glossário

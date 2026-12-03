@@ -22,6 +22,7 @@
 > - **Fase 15:** `fornecedores.cnpj` (14 dígitos, único, opcional) e `compras.chave_acesso` (44 dígitos, única, opcional: cupom importado). Tabela `cupom_mapeamentos` (`cnpj` + `codigo` únicos, `descricao`, `embalagem_id` cascade, `fator` decimal(14,6), `ignorar`): o de-para aprendido na importação do cupom. O domínio fica em `app/Domain/Compras/`; a ponte em `App\Services\ImportacaoCupomService`.
 > - **Fase 16:** a marca saiu de `insumos` e foi para `embalagens.marca` (nullable; a migration copiou a marca do insumo para as embalagens dele). O insumo é genérico ("Chocolate em pó"); embalagens únicas por (`insumo_id`, `nome`, `marca`). **Marca em uso** = marca da embalagem da última compra (mesma ordem do custo: data, id da compra, id do item), senão a da embalagem padrão (`CustoInsumoService::marcasEmUso`); não é guardada.
 > - **Fase 18:** `combos` (`nome` único, `preco_venda` decimal(12,2) padrão 0 = sem preço, `cmv_alvo` fração, `ativo`, `observacoes`) e `combo_itens` (`combo_id` cascade, `produto_id` restrict, `quantidade` decimal(12,3), `ordem`; único por combo e produto). Nada é cacheado: o combo é calculado (`CalculadoraCombo`) com os caches de custo dos produtos.
+> - **Fase 19 (PDV, proposta):** só tabelas novas, nenhuma coluna existente alterada; ligado por `pdv_ativo` em `configuracoes` (padrão desligado). Domínio em `app/Domain/Vendas/`. `caixas` guarda o vínculo com o fechamento gerado (`fechamento_diario_id`); `fechamentos_diarios` não muda. Chaves novas: `pdv_ativo`, `pdv_meio_dinheiro_id`, `pdv_desconto_max_colaborador` (0.10). Produto e combo com venda no PDV não podem ser excluídos (restrict, como nos fechamentos).
 > - `configuracoes` tem padrões em `Configuracao::PADROES` (`politica_custo = ultima_compra`, `taxas_venda_percentual = 0`, `cmv_alvo_padrao = 0.30`).
 
 ## categorias_insumo
@@ -112,3 +113,10 @@
 - movimentos_estoque: id, insumo_id, data, tipo (`entrada`|`saida`), quantidade (unidade base), motivo, observacoes — só avulsos
 - inventarios: id, data (unique), status (`aberto`|`fechado`), fechado_em, observacoes
 - inventario_itens: id, inventario_id, insumo_id, embalagem_id (nullable), quantidade, conteudo_base_snapshot, quantidade_base, custo_unitario_base (gravado ao fechar)
+
+## PDV (fase 19)
+- caixas: id, aberto_em, fechado_em (null = aberto; um aberto por vez), user_abertura_id, user_fechamento_id, fundo_troco (12,2), dinheiro_contado (12,2, null até fechar), fechamento_diario_id (nullable, nullOnDelete), observacoes, timestamps
+- caixa_movimentos: id, caixa_id (cascade), tipo (`sangria`|`suprimento`), valor (12,2), motivo, user_id, timestamps
+- vendas: id, caixa_id (restrict), numero (sequencial do dia), status (`aberta`|`paga`|`cancelada`; `aberta` reservado para comanda), subtotal, desconto, total (12,2), motivo_cancelamento, cancelada_por_id, user_id, pago_em, timestamps
+- venda_itens: id, venda_id (cascade), produto_id | combo_id (restrict; exatamente um), quantidade (12,3), preco_unitario (12,2, cópia), desconto (12,2, do item), desconto_rateado (12,2), valor (12,2), custo_unitario (14,6, cópia; null = custo incompleto), composicao (JSON, só combo: `[{produto_id, quantidade}]`), observacao, ordem
+- venda_pagamentos: id, venda_id (cascade), meio_pagamento_id (restrict), valor (12,2), valor_recebido (12,2, nullable; só dinheiro)

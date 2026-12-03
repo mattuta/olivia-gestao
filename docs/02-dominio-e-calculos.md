@@ -288,3 +288,56 @@ markup          = preco_combo ÷ custo_combo
 Razões com 10 casas. Status como no produto (ok se CMV ≤ alvo). Produto com custo incompleto deixa o combo incompleto (aviso). Quantidade ≤ 0 é bloqueada; produto em combo não pode ser excluído.
 
 Exemplo (alvo 30%): 2 pães de queijo (custo 0,80, preço 4,00) + 1 café coado 100 ml (0,7759; 3,25) a R$ 10,00 → custo 2,3759; avulso 11,25; desconto 11,1%; CMV 23,8% (ok); sugerido 7,92; desconto máximo 29,6%; margem 7,62 (avulsa 8,87).
+
+## 15. PDV — venda no balcão (fase 19)
+
+O PDV é **controle interno** (não é documento fiscal: o MEI está dispensado de NFC-e para consumidor pessoa física). É um módulo à parte, ligado pela configuração `pdv_ativo` (padrão desligado): só tabelas novas, e o único contato com o resto do sistema é **gerar o fechamento do dia** (15.5), pelo mesmo caminho do fechamento digitado. Desligado, o sistema fica exatamente como antes.
+
+Fluxo de balcão: pede e paga na hora. Um caixa aberto por vez; vários aparelhos vendem nele. Vende produtos ativos com preço e combos ativos com preço.
+
+### 15.1 Itens e desconto
+```
+bruto_item    = preco_unitario × quantidade                     (preço copiado do produto/combo na venda)
+liquido_item  = bruto_item − desconto_item                      (0 ≤ desconto_item ≤ bruto_item)
+subtotal      = Σ liquido_item
+total         = subtotal − desconto_venda                       (0 ≤ desconto_venda ≤ subtotal)
+```
+Desconto em % vira R$ com 2 casas, `HALF_UP`. O **desconto da venda é rateado** pelos itens como o desconto do cupom (seção 13): proporcional ao `liquido_item`, 2 casas `HALF_UP`, a diferença de centavos no item de maior valor (o primeiro, se empatar). `valor_item = liquido_item − parte_do_desconto` e Σ `valor_item` = `total`.
+
+**Cortesia** = item com desconto de 100% (valor 0): conta como vendido (baixa o estoque), não fatura.
+
+O item guarda cópia do **custo unitário** na hora da venda (cache do produto; no combo, `custo_combo` da seção 14), para a fase 19b comparar o CMV praticado sem depender de custos futuros. Item de combo guarda também a **composição** do combo naquele momento (produto e quantidade), usada na consolidação.
+
+### 15.2 Pagamento
+```
+Σ valor_pagamento = total                                       (exato; senão não fecha a venda)
+troco             = valor_recebido − valor_pagamento            (só no meio "dinheiro")
+```
+O meio "dinheiro" é escolhido na configuração (`pdv_meio_dinheiro_id`); só ele aceita `valor_recebido` > valor. Pode dividir em vários meios. Venda com total 0 (só cortesia) não tem pagamento.
+
+### 15.3 Cancelamento e permissões
+Venda cancelada (com motivo) não entra em nada. O colaborador vende, abre e fecha o caixa, lança sangria e suprimento; **desconto acima de `pdv_desconto_max_colaborador`** (padrão 0,10 do bruto da venda; cortesia incluída) e **cancelar venda já paga** são só do dono.
+
+### 15.4 Conferência do caixa
+```
+dinheiro_esperado = fundo_troco + Σ pagamentos em dinheiro (valor, já sem o troco)
+                    + Σ suprimentos − Σ sangrias
+diferenca         = dinheiro_contado − dinheiro_esperado        (> 0 sobra; < 0 falta)
+```
+Não fecha caixa com venda em aberto.
+
+### 15.5 Gerar o fechamento do dia
+O dia do caixa é a data de **abertura**. Ao fechar o caixa, consolida todas as vendas **pagas** dos caixas fechados daquele dia:
+```
+pagamento por meio = Σ valor_pagamento do meio
+faturamento_total  = Σ pagamentos por meio                       (= Σ total das vendas)
+num_vendas         = nº de vendas pagas com total > 0              (cortesia não é atendimento)
+vendas por produto = Σ quantidade dos itens de produto
+                     + Σ quantidade do combo × quantidade do produto na composição gravada
+```
+- Sem fechamento no dia: cria.
+- Já existe fechamento: mostra a diferença (atual × PDV) e só substitui pagamentos, vendas por produto, faturamento e nº de vendas **com confirmação**. Sobras, horas abertas e observações ficam como estão.
+- O fechamento continua editável como qualquer outro; o PDV não trava nada.
+- Grava pelos models do fechamento: período automático do mês, metas, estoque e registro de ações seguem como no fechamento digitado.
+
+O CMV teórico continua usando o preço de tabela (seção 7.1); o **CMV praticado** (com descontos, cortesias e combos) fica para a fase 19b, em tela própria.

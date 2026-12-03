@@ -165,3 +165,19 @@ Cupom de teste `tests/fixtures/cupons/nfce-padrao.html`: café 3 UN 65,97; açú
 | 15.2 | Importar café (3 Pacotes de 500 g) e açúcar (2 Caixas de 400), queijo desligado | café **0,043653/g**, açúcar **0,049125/un**; de-para do queijo = ignorar; açúcar fator 1; no próximo cupom, café com fator 2 → 6 Pacotes |
 | 15.3 | Cupom real da SEFAZ-DF (`cupom-df.html` e o mesmo colado em texto) | RR COMERCIO DE EMBALAGENS EIRELI, emissão 17/11/2026, 4 itens (quantidade "1.0000" → 1), valor a pagar **80,69** = soma dos itens; colado de outro cupom → erro "outro cupom"; página do captcha → erro |
 | 15.4 | Insumo novo pelo cupom: "QUEIJO MUSSARELA KG" (0,456 KG, 475,22 rateado) | sugere g, Quilo = 1 kg (conteúdo 1000 g, padrão de compra), categoria Ingrediente; registrado → custo **1,042149/g**; "PCT 100 UN" → Pacote = 100 un; "1,01 KG" em PCT → Pacote = 1,01 kg; "18ML" em UN → Unidade = 18 ml; unidade incompatível → erro; colaborador não vê o + |
+
+## 19. PDV
+
+Produtos: Café coado 100 ml **3,25** (custo 0,7759), Pão de queijo **4,00** (custo 0,80), Suco 300 ml **3,00**. Combo: 2 pães de queijo + 1 café coado a **10,00** (custo 2,3759). Meios: Dinheiro (meio dinheiro do PDV), Pix, Crédito. Limite de desconto do colaborador 0,10.
+
+| Caso | Cenário | Esperado |
+|---|---|---|
+| 19.1 | 1 café + 2 pães, Dinheiro recebido 20,00 | total **11,25**; pagamento Dinheiro 11,25; troco **8,75** |
+| 19.2 | Mesma venda, Pix 5,00 + Dinheiro recebido 10,00 | Dinheiro 6,25, troco **3,75**; Pix 5,00 + Crédito 6,00 → bloqueia (faltam 0,25); Pix 12,00 → bloqueia (só dinheiro passa do total) |
+| 19.3 | 1 café + 2 pães + 1 suco (14,25), desconto da venda 0,03 | rateio 0,01 / 0,02 / 0,01 → sobra −0,01 no maior (pães): **0,01 / 0,01 / 0,01**; total **14,22**. Desconto 10% → **1,43** (1,425 `HALF_UP`): **0,33 / 0,80 / 0,30**, total **12,82** |
+| 19.4 | 1 combo | total **10,00**; custo gravado **2,375900**; no fechamento: Pão de queijo **2**, Café coado **1**; mudar o combo depois não muda o consolidado |
+| 19.5 | Cortesia de 1 pão de queijo | total **0**, sem pagamento; fechamento: Pão de queijo 1; não conta no nº de vendas; colaborador → bloqueado (100% > 10%) |
+| 19.6 | Conferência: fundo 100,00; vendas em dinheiro 11,25 (19.1) e 6,25 (19.2); suprimento 50,00; sangria 80,00; contado 87,00 | esperado **87,50**; diferença **−0,50** (falta) |
+| 19.7 | Dia com 19.1, 19.2, 19.4 (Crédito 10,00), 19.5 e uma venda cancelada (1 café, Pix 3,25) | Dinheiro **17,50**, Pix **5,00**, Crédito **10,00**; faturamento **32,50**; nº de vendas **3**; vendas: Café coado **3**, Pão de queijo **7**; a cancelada não entra |
+| 19.8 | Já existe fechamento digitado no dia (com sobras e observação) | sem confirmação nada muda; confirmado → pagamentos, vendas, faturamento e nº de vendas do PDV; sobras e observação mantidas |
+| 19.9 | `pdv_ativo` desligado | menu, permissões e Início iguais aos de antes da fase; rotas do PDV bloqueadas |
