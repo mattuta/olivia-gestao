@@ -1,5 +1,5 @@
 @php
-    use App\Filament\Pages\CaixaPdv;
+    use App\Filament\Pdv\Pages\CaixaPdv;
     use App\Support\Formato;
 @endphp
 
@@ -53,7 +53,7 @@
     @if ($caixa === null)
         <x-filament::section>
             O caixa está fechado. Abra o caixa para começar a vender.
-            <x-filament::button tag="a" :href="CaixaPdv::getUrl()" style="margin-left: 8px;">Ir para o caixa</x-filament::button>
+            <x-filament::button tag="a" :href="CaixaPdv::getUrl(panel: 'pdv')" style="margin-left: 8px;">Ir para o caixa</x-filament::button>
         </x-filament::section>
     @else
         {{-- Fila de toques: o Livewire junta/interrompe chamadas feitas enquanto outra está pendente;

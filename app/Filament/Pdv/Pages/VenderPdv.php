@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Pages;
+namespace App\Filament\Pdv\Pages;
 
 use App\Domain\Vendas\CalculadoraVenda;
 use App\Domain\Vendas\ResultadoVenda;
@@ -19,7 +19,6 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
-use UnitEnum;
 
 /**
  * Tela de venda do balcão: grade de produtos e combos, carrinho, desconto, cortesia e recebimento com troco.
@@ -31,15 +30,13 @@ class VenderPdv extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingCart;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Dia a dia';
-
     protected static ?string $navigationLabel = 'Vender';
 
     protected static ?string $title = 'Vender';
 
-    protected static ?string $slug = 'pdv/vender';
+    protected static ?string $slug = 'vender';
 
-    protected static ?int $navigationSort = -2;
+    protected static ?int $navigationSort = 1;
 
     protected string $view = 'filament.pages.vender-pdv';
 

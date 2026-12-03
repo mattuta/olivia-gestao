@@ -2,8 +2,8 @@
 
 use App\Domain\Vendas\StatusVenda;
 use App\Domain\Vendas\VendaInvalida;
-use App\Filament\Pages\CaixaPdv;
-use App\Filament\Pages\VenderPdv;
+use App\Filament\Pdv\Pages\CaixaPdv;
+use App\Filament\Pdv\Pages\VenderPdv;
 use App\Models\Caixa;
 use App\Models\Combo;
 use App\Models\Configuracao;
@@ -256,8 +256,8 @@ it('sem caixa aberto, mostra o aviso e não grava venda', function () {
 it('desligado, a tela de venda é bloqueada', function () {
     Configuracao::definir(Configuracao::PDV_ATIVO, '0');
 
-    $this->get(VenderPdv::getUrl())->assertForbidden();
-    $this->actingAs($this->colaborador)->get(VenderPdv::getUrl())->assertForbidden();
+    $this->get(VenderPdv::getUrl(panel: 'pdv'))->assertForbidden();
+    $this->actingAs($this->colaborador)->get(VenderPdv::getUrl(panel: 'pdv'))->assertForbidden();
 });
 
 it('toque repetido no Receber depois da venda não grava outra', function () {

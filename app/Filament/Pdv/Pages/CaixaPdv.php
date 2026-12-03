@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Pages;
+namespace App\Filament\Pdv\Pages;
 
 use App\Domain\Vendas\StatusVenda;
 use App\Domain\Vendas\VendaInvalida;
@@ -25,7 +25,6 @@ use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
-use UnitEnum;
 
 /**
  * Caixa do PDV: abrir com fundo de troco, sangria e suprimento, fechar contando o dinheiro da gaveta.
@@ -36,15 +35,13 @@ class CaixaPdv extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Dia a dia';
-
     protected static ?string $navigationLabel = 'Caixa';
 
     protected static ?string $title = 'Caixa';
 
-    protected static ?string $slug = 'pdv/caixa';
+    protected static ?string $slug = 'caixa';
 
-    protected static ?int $navigationSort = -1;
+    protected static ?int $navigationSort = 2;
 
     protected string $view = 'filament.pages.caixa-pdv';
 

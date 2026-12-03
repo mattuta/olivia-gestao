@@ -1,5 +1,5 @@
 @php
-    use App\Filament\Pages\CaixaPdv;
+    use App\Filament\Pdv\Pages\CaixaPdv;
     use App\Models\CaixaMovimento;
     use App\Support\Formato;
 @endphp

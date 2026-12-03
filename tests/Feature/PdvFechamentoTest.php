@@ -1,6 +1,6 @@
 <?php
 
-use App\Filament\Pages\CaixaPdv;
+use App\Filament\Pdv\Pages\CaixaPdv;
 use App\Filament\Resources\FechamentosDiarios\Pages\CreateFechamentoDiario;
 use App\Models\Caixa;
 use App\Models\Combo;

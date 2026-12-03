@@ -163,6 +163,7 @@ Módulo **à parte**, que não pode comprometer o que já funciona (seção 15 d
 - só tabelas novas; nenhuma coluna, regra ou cálculo existente muda
 - desligado por padrão (`pdv_ativo`); desligado, menu, permissões e Início ficam iguais — a única coisa a mais é **Sistema → Configuração do PDV**, só para o dono, onde ele é ligado
 - único contato com o sistema: **fechar o caixa gera o fechamento do dia**, pelos models do fechamento; fechamento já existente só é substituído com confirmação (sobras, horas e observações ficam)
+- **outro módulo**: painel Filament próprio em `/pdv` (`PdvPanelProvider`, telas em `app/Filament/Pdv/`), menu no alto; seletor **Gestão | PDV** ao lado da logo nos dois painéis (só com o PDV ligado). O menu da Gestão não ganha telas do PDV; a configuração do PDV fica na Gestão (Sistema)
 - feito no branch `pdv`; a suíte inteira e os casos de `05-casos-de-teste.md` verdes em cada commit
 - não é fiscal (sem NFC-e), sem integração com maquininha (TEF), sem impressora térmica
 
@@ -181,7 +182,16 @@ Módulo **à parte**, que não pode comprometer o que já funciona (seção 15 d
 ### 19b — Depois
 - [ ] CMV praticado (preço real, com descontos, cortesias e combos) × CMV teórico, em tela própria
 - [ ] Vendas por hora (faturamento por hora real)
-- [ ] Comanda/mesa (venda `aberta`) e impressão de pedido em 80 mm pelo navegador
+- [ ] Impressão de pedido em 80 mm pelo navegador
+
+### 19c — Mesas (proposta, aguardando aprovação)
+Decisões do dono (2026-12-03): número da mesa variável, conta **por mesa**, **sem taxa de serviço**, **dividir a conta**.
+- [ ] Mesa sem cadastro fixo: abre-se uma conta digitando o número (qualquer, ex.: 7, 12, "Varanda 2"); só uma conta aberta por número; a mesa "existe" enquanto a conta está aberta
+- [ ] Tela **Mesas** no PDV: mapa (grade de cartões) das mesas abertas, com tempo desde a abertura, nº de itens e total até agora; botão "Abrir mesa"
+- [ ] Conta da mesa = venda `aberta` ligada ao número (`vendas.mesa`, nova coluna só na tabela do PDV); tocar na mesa abre a tela de venda com os itens dela e "Lançar na mesa" (grava sem receber); trocar o número (transferir) e juntar duas mesas
+- [ ] **Dividir a conta**: em partes iguais (N pessoas, centavos no primeiro) ou por itens (escolhe os itens de cada parte); cada parte é recebida com seus meios e troco; a conta fecha quando tudo foi pago
+- [ ] Regras: caixa não fecha com mesa aberta (já vale); só a venda paga entra no fechamento do dia; desconto e cortesia como no balcão
+- [ ] Casos de teste 19.10+ (divisão igual e por itens com rateio de desconto, transferência, junção)
 
 ## Fase final — Manual de uso ✅ (concluída em 2026-11-13)
 - [x] Manual em Markdown em `docs/manual/` (um arquivo por capítulo), mostrado na página **Ajuda** do sistema (`Str::markdown`, sem pacote novo)

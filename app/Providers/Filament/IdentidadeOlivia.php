@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Providers\Filament;
+
+use App\Models\Configuracao;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\AuthenticateSession;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Panel;
+use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\View\View;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+/**
+ * O que os painéis da Olívia (Gestão e PDV) têm em comum: marca, cores, tema, login e o seletor de módulo.
+ */
+final class IdentidadeOlivia
+{
+    /** Módulos que aparecem no seletor ao lado da logo: id do painel => rótulo. */
+    public const MODULOS = ['admin' => 'Gestão', 'pdv' => 'PDV'];
+
+    public static function aplicar(Panel $panel, string $nome): Panel
+    {
+        return $panel
+            ->login()
+            ->brandName("Olívia — {$nome}")
+            // Identidade visual: docs/ID VISUAL OLIVIA CAFÉ PDF.pdf; estilo neo brutalista em public/css/olivia/tema.css
+            ->brandLogo(fn (): View => view('filament.partials.marca', ['modulo' => $nome, 'comSeletor' => self::comSeletor()]))
+            ->brandLogoHeight('2.25rem')
+            ->favicon(asset('images/marca/janela.svg'))
+            ->font('Questrial')
+            ->darkMode(false)
+            ->colors([
+                'primary' => Color::hex('#3c60a9'),
+                'warning' => Color::hex('#f1c507'),
+                'gray' => Color::Slate,
+            ])
+            // Instalável como aplicativo (Edge/Chrome: "Instalar este site como aplicativo")
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): HtmlString => new HtmlString('<link rel="manifest" href="'.asset('manifest.webmanifest').'"><meta name="theme-color" content="#3c60a9"><link rel="apple-touch-icon" href="'.asset('images/app/icone-192.png').'">'))
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn (): HtmlString => new HtmlString('<link rel="stylesheet" href="'.asset('css/olivia/tema.css').'?v='.filemtime(public_path('css/olivia/tema.css')).'">'))
+            // Gestão | PDV ao lado da logo (só com o PDV ligado; desligado, a marca fica como sempre foi)
+            ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn (): ?View => self::seletor())
+            ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_AFTER, fn (): ?View => self::seletor())
+            ->middleware([
+                EncryptCookies::class,
+                AddQueuedCookiesToResponse::class,
+                StartSession::class,
+                AuthenticateSession::class,
+                ShareErrorsFromSession::class,
+                PreventRequestForgery::class,
+                SubstituteBindings::class,
+                DisableBladeIconComponents::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([
+                Authenticate::class,
+            ]);
+    }
+
+    private static function comSeletor(): bool
+    {
+        return auth()->check() && Configuracao::pdvAtivo();
+    }
+
+    private static function seletor(): ?View
+    {
+        return self::comSeletor() ? view('filament.partials.modulos', ['modulos' => self::MODULOS]) : null;
+    }
+}

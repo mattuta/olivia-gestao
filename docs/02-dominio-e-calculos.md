@@ -293,7 +293,7 @@ Exemplo (alvo 30%): 2 pães de queijo (custo 0,80, preço 4,00) + 1 café coado 
 
 O PDV é **controle interno** (não é documento fiscal: o MEI está dispensado de NFC-e para consumidor pessoa física). É um módulo à parte, ligado pela configuração `pdv_ativo` (padrão desligado): só tabelas novas, e o único contato com o resto do sistema é **gerar o fechamento do dia** (15.5), pelo mesmo caminho do fechamento digitado. Desligado, o sistema fica exatamente como antes.
 
-Fluxo de balcão: pede e paga na hora. Um caixa aberto por vez; vários aparelhos vendem nele. Vende produtos ativos com preço e combos ativos com preço.
+Fluxo de balcão: pede e paga na hora. Um caixa aberto por vez; vários aparelhos vendem nele. Vende produtos ativos com preço e combos ativos com preço. As telas ficam num módulo próprio (`/pdv`), alternado com a Gestão pelo seletor ao lado da logo.
 
 ### 15.1 Itens e desconto
 ```

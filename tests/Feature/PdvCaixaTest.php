@@ -2,8 +2,10 @@
 
 use App\Domain\Vendas\StatusVenda;
 use App\Domain\Vendas\VendaInvalida;
-use App\Filament\Pages\CaixaPdv;
 use App\Filament\Pages\ConfiguracaoPdv;
+use App\Filament\Pages\Dashboard;
+use App\Filament\Pdv\Pages\CaixaPdv;
+use App\Filament\Pdv\Pages\VenderPdv;
 use App\Models\Caixa;
 use App\Models\CaixaMovimento;
 use App\Models\Configuracao;
@@ -30,12 +32,12 @@ function ligarPdv(object $teste): void
 
 it('desligado, o caixa não existe para ninguém e só o dono vê a configuração do PDV', function () {
     $this->actingAs($this->dono);
-    $this->get(CaixaPdv::getUrl())->assertForbidden();
-    $this->get(ConfiguracaoPdv::getUrl())->assertOk();
+    $this->get(CaixaPdv::getUrl(panel: 'pdv'))->assertForbidden();
+    $this->get(ConfiguracaoPdv::getUrl(panel: 'admin'))->assertOk();
 
     $this->actingAs($this->colaborador);
-    $this->get(CaixaPdv::getUrl())->assertForbidden();
-    $this->get(ConfiguracaoPdv::getUrl())->assertForbidden();
+    $this->get(CaixaPdv::getUrl(panel: 'pdv'))->assertForbidden();
+    $this->get(ConfiguracaoPdv::getUrl(panel: 'admin'))->assertForbidden();
 });
 
 it('o dono liga o PDV escolhendo o meio dinheiro', function () {
@@ -57,7 +59,7 @@ it('o dono liga o PDV escolhendo o meio dinheiro', function () {
         ->and(Configuracao::valor(Configuracao::PDV_MEIO_DINHEIRO_ID))->toBe((string) $this->dinheiro->id)
         ->and(Configuracao::valor(Configuracao::PDV_DESCONTO_MAX_COLABORADOR))->toBe('0.1500');
 
-    $this->actingAs($this->colaborador)->get(CaixaPdv::getUrl())->assertOk();
+    $this->actingAs($this->colaborador)->get(CaixaPdv::getUrl(panel: 'pdv'))->assertOk();
 });
 
 it('o colaborador abre, lança sangria e suprimento e fecha o caixa com a diferença (19.6)', function () {
@@ -142,4 +144,30 @@ it('bloqueia valores inválidos, caixa fechado e venda em aberto', function () {
 
     expect(fn () => $caixas->fechar($caixa, '100.00'))->toThrow(VendaInvalida::class, 'já foi fechado')
         ->and(fn () => $caixas->movimentar($caixa, CaixaMovimento::SUPRIMENTO, '10'))->toThrow(VendaInvalida::class, 'já foi fechado');
+});
+
+it('o PDV é outro módulo: seletor Gestão | PDV ao lado da logo só com ele ligado', function () {
+    $this->actingAs($this->dono);
+    $inicio = Dashboard::getUrl(panel: 'admin');
+
+    // desligado: a marca fica como sempre foi
+    $this->get($inicio)->assertOk()
+        ->assertSee('olv-marca-sistema', escape: false)
+        ->assertDontSee('olv-modulos', escape: false);
+
+    ligarPdv($this);
+
+    $this->get($inicio)->assertOk()
+        ->assertSee('olv-modulos', escape: false)
+        ->assertSee(VenderPdv::getUrl(panel: 'pdv'))
+        // o menu da Gestão não ganha as telas do PDV
+        ->assertDontSee(CaixaPdv::getUrl(panel: 'pdv'));
+
+    $this->get(VenderPdv::getUrl(panel: 'pdv'))->assertOk()
+        ->assertSee('olv-modulos', escape: false)
+        ->assertSee(CaixaPdv::getUrl(panel: 'pdv'))
+        ->assertSee($inicio);
+
+    // o colaborador também alterna entre os dois
+    $this->actingAs($this->colaborador)->get(VenderPdv::getUrl(panel: 'pdv'))->assertOk();
 });
