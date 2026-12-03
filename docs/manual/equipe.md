@@ -123,15 +123,17 @@ Desconto: só até o limite que o dono definiu. Cortesia (item de graça) e desc
 
 ## Mesas
 
-**PDV → Mesas** mostra as mesas abertas, com o total e há quanto tempo estão abertas.
+**PDV → Mesas** mostra as mesas abertas, com o total e há quanto tempo estão abertas. Se o dono cadastrou as mesas do salão, a tela é um mapa: **verde** livre, **vermelho** ocupada, **amarelo** reservada.
 
-1. **Abrir mesa**: digite o número da mesa.
+1. **Abrir conta** na mesa livre (ou reservada: a reserva acaba). Sem o mapa, ou numa mesa extra, **Abrir mesa** / **Abrir mesa avulsa** e digite o número.
 2. Toque na mesa, monte o pedido na grade e toque em **Lançar na mesa**. Repita a cada novo pedido.
 3. Na hora de pagar, em **Receber**:
    - **Tudo**: a mesa paga de uma vez.
    - **Partes iguais**: escolha em quantas pessoas dividir e receba uma parte de cada vez.
    - **Por itens**: marque os itens de quem está pagando e receba.
-4. Cada parte é recebida como no balcão (meio de pagamento, recebido e troco). Quando tudo for pago, a mesa sai do mapa.
+4. Cada parte é recebida como no balcão (meio de pagamento, recebido e troco). Quando tudo for pago, a mesa fica livre de novo.
+
+Ligaram para reservar? Na mesa livre, **Reservar**: nome, horário e observação. A reserva vale só para hoje; **Cancelar reserva** libera a mesa.
 
 Mudaram de mesa? **Trocar de mesa**. Juntaram duas mesas? **Juntar com outra mesa**. O caixa só fecha com todas as mesas pagas.
 

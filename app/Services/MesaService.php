@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Domain\Vendas\CalculadoraVenda;
+use App\Domain\Vendas\MapaSalao;
 use App\Domain\Vendas\StatusVenda;
 use App\Domain\Vendas\VendaInvalida;
 use App\Models\Caixa;
+use App\Models\Mesa;
 use App\Models\Venda;
 use App\Models\VendaItem;
 use App\Support\Formato;
@@ -43,6 +45,10 @@ class MesaService
 
         return DB::transaction(function () use ($caixa, $mesa) {
             $this->garantirLivre($mesa);
+
+            // a reserva da mesa do mapa acaba quando a conta abre
+            Mesa::query()->doNumero($mesa)->whereNotNull('reserva_em')
+                ->each(fn (Mesa $cadastro) => $cadastro->update(['reserva_nome' => null, 'reserva_em' => null, 'reserva_obs' => null]));
 
             return Venda::create([
                 'caixa_id' => $caixa->id,
@@ -239,13 +245,7 @@ class MesaService
 
     private function normalizar(string $mesa): string
     {
-        $mesa = trim(preg_replace('/\s+/', ' ', $mesa));
-
-        if ($mesa === '') {
-            throw VendaInvalida::mesaSemNumero();
-        }
-
-        return mb_substr($mesa, 0, 30);
+        return MapaSalao::normalizarNumero($mesa);
     }
 
     private function garantirLivre(string $mesa, ?Venda $exceto = null): void

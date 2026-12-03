@@ -203,3 +203,14 @@ Dia do caso 19.7 (a cancelada fora); as duas primeiras vendas às 8h, o combo e 
 | 19.15 | CMV praticado do dia | a preço de tabela **36,50**; cortesias **4,00**; descontos **0**; cobrado **32,50**; custo **7,9277**; CMV tabela **21,7%** (0,2171972603), praticado **24,4%** (0,2439292308), **+2,7 p.p.**; pão de queijo: 5 un, 20,00 → 16,00, custo 4,00, 20,0% → 25,0% |
 | 19.16 | Vendas por hora | 8h: **2** atendimentos, **22,50**, ticket **11,25**; 9h: **1** atendimento (a cortesia não conta), **10,00**; num período de 2 dias com venda, a média por dia divide por 2 |
 | 19.17 | Impressos | comprovante da venda 1 com recebido 20,00 e troco **8,75** e "NÃO É DOCUMENTO FISCAL"; pedido do combo sem nenhum "R$", com os produtos do combo; pedido da mesa só com o último lançamento; conta da mesa 10,50 com 1,50 pago dividida por 3 → **3,00** cada; sem login → login do PDV; PDV desligado → 403 |
+
+### 19.18–19.21 Mapa do salão (fase 19d)
+
+Mesas 1 a 6 (área Salão, 4 lugares) e Varanda 1 (área Varanda); agora = 03/12/2026.
+
+| Caso | Cenário | Esperado |
+|---|---|---|
+| 19.18 | Situação | conta aberta → **ocupada** (mesmo com reserva); reserva de hoje → **reservada** (às 19:15, vista às 19:40: **atrasada 25 min**); reserva de outro dia → **livre** |
+| 19.19 | Criar de 1 a N | com 2 e 5 já cadastradas, "1 a 6" cria **1, 3, 4, 6**; "1 a 8" depois do salão cria **7, 8**, no fim da ordem; "varanda  1" repete Varanda 1 → recusado; 0 a 5, 5 a 4 e 1 a 101 → recusados |
+| 19.20 | Mapa | conta na 2, conta "Balcão alto" e reserva na 4 → **5 livres, 1 ocupada, 1 reservada**, áreas Salão e Varanda, "Balcão alto" **fora do mapa**; mesa 2 inativa → a conta dela vai para fora do mapa |
+| 19.21 | Reserva do dia | reservar a 4 para Joana às 19:30 → reservada; abrir a conta da 4 → a reserva acaba (ocupada); reservar mesa ocupada → recusado; reserva da 5 hoje → livre amanhã |

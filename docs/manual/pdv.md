@@ -40,16 +40,32 @@ No celular, a barra amarela no pé da tela mostra o total e leva até o pedido.
 
 ## Mesas
 
-**PDV → Mesas** mostra o mapa das mesas abertas: número, total até agora, quantos itens e há quanto tempo está aberta. Em creme, a mesa que já pagou uma parte. A mesa não tem cadastro: ela existe enquanto a conta está aberta.
+**PDV → Mesas** mostra as contas de mesa abertas: número, total até agora, quantos itens, há quanto tempo está aberta e, se já pagou uma parte, quanto falta.
 
-- **Abrir mesa**: digite o número (qualquer um: 7, 12, "Varanda 2"). Não dá para abrir duas contas no mesmo número.
+- **Abrir mesa**: digite o número (qualquer um: 7, 12, "Varanda 2"). Não dá para abrir duas contas no mesmo número. Com o mapa do salão (abaixo), toque em **Abrir conta** na mesa; o botão de digitar vira **Abrir mesa avulsa**, para uma mesa extra fora do cadastro.
 - Toque na mesa para abrir a conta. Monte o pedido na grade, como no balcão, e toque em **Lançar na mesa**. Dá para lançar quantas vezes precisar. O preço e o custo são os da hora do lançamento.
 - **Na mesa** lista o que já foi lançado; **✕** tira um item que ainda não foi pago.
 - **Desconto na conta** (R$ ou %), só antes do primeiro pagamento. Fica dividido entre os itens, como no balcão.
-- **Trocar de mesa** muda o número (a mesa nova precisa estar livre). **Juntar com outra mesa** leva os itens e o que já foi pago para a outra conta.
+- **Trocar de mesa** muda o número (a mesa nova precisa estar livre; as mesas livres do mapa aparecem como sugestão). **Juntar com outra mesa** leva os itens e o que já foi pago para a outra conta.
 - **Cancelar conta** é só do dono.
 
 Não há taxa de serviço.
+
+## Mapa do salão
+
+Cadastre as mesas em **Gestão → Sistema → Mesas do salão** (só o dono, com o PDV ligado) e a tela **Mesas** do PDV vira o mapa do salão:
+
+- **Criar várias mesas**: "da mesa 1 até a 12" cria as doze de uma vez (até 100 por vez; números que já existem ficam como estão). Dá para dar uma **área** (Salão, Varanda) e os **lugares**.
+- **Nova mesa** cria uma com nome livre ("Varanda 2", "Balcão alto"). Arraste as linhas para mudar a ordem no mapa. Desmarque **Aparece no mapa** para tirar uma mesa sem excluir.
+- Mesa com a conta aberta não muda de número nem pode ser excluída.
+
+No mapa, as mesas ficam agrupadas por área, na ordem do cadastro, cada uma com a cor e a palavra:
+
+- **Verde, Livre**: **Abrir conta** ou **Reservar**.
+- **Vermelho, Ocupada**: total, itens, tempo aberta e quanto falta. Toque para entrar na conta.
+- **Amarelo, Reservada**: nome e horário da reserva (e "atrasada" depois do horário). **Abrir conta** (a reserva acaba), **Editar** ou **Cancelar reserva**.
+
+A reserva é **só do dia**: nome, horário e uma observação. No dia seguinte a mesa volta a ficar livre sozinha. O colaborador também reserva. Uma conta aberta num número fora do cadastro aparece em **Fora do mapa**.
 
 ## Dividir a conta
 

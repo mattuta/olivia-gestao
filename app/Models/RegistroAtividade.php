@@ -49,6 +49,7 @@ class RegistroAtividade extends Model
         'Insumo' => 'Insumo',
         'Inventario' => 'Inventário',
         'MeioPagamento' => 'Meio de pagamento',
+        'Mesa' => 'Mesa (PDV)',
         'MovimentoEstoque' => 'Entrada/saída avulsa',
         'PagamentoConta' => 'Pagamento de conta',
         'PeriodoVenda' => 'Período de venda',

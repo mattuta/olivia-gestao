@@ -158,4 +158,24 @@ final class VendaInvalida extends DomainException
     {
         return new self('Escolha qual meio de pagamento é o dinheiro na Configuração do PDV antes de abrir o caixa.');
     }
+
+    public static function faixaDeMesasInvalida(int $maximo): self
+    {
+        return new self("Informe uma faixa a partir de 1, com o fim maior ou igual ao início e no máximo {$maximo} mesas.");
+    }
+
+    public static function mesaJaCadastrada(string $mesa): self
+    {
+        return new self("Já existe a mesa {$mesa}.");
+    }
+
+    public static function mesaOcupada(string $mesa): self
+    {
+        return new self("A mesa {$mesa} está com a conta aberta. Feche a conta antes.");
+    }
+
+    public static function reservaSemNome(): self
+    {
+        return new self('Informe o nome de quem reservou.');
+    }
 }

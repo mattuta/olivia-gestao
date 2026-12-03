@@ -371,6 +371,16 @@ Quando `parte = restante`, a conta vira **paga** (e os itens que faltavam ficam 
 
 Exemplo: Mesa 7 com 2 cafés (3,25), 2 pães de queijo (4,00) e 1 suco (3,00) = 17,50 → 3 partes iguais: 5,84 + 5,83 + 5,83. Com 10% de desconto (1,75): 15,75; os cafés por itens (5,85), o resto (9,90) em 2: 4,95 + 4,95.
 
+**Mapa do salão (fase 19d).** Mesas podem ser cadastradas (número único sem diferenciar maiúsculas, área, lugares, ordem). O cadastro só desenha o mapa: a conta continua ligada pelo número, e uma conta num número fora do cadastro aparece "fora do mapa".
+```
+situacao = ocupada    se há conta aberta com o número (a reserva não importa)
+           reservada  se a reserva é de hoje (mesma data)
+           livre      senão (reserva de outro dia é ignorada)
+atraso   = minutos desde o horário da reserva (só hoje, só depois do horário)
+criar X a Y: números X..Y que ainda não existem (1 ≤ X ≤ Y, no máximo 100)
+```
+Abrir a conta da mesa apaga a reserva. Reservar mesa ocupada é recusado. Mesa com conta aberta não muda de número nem é excluída.
+
 ### 15.7 CMV praticado (fase 19b)
 
 Sobre as vendas **pagas** do PDV num período (pela data do pagamento; canceladas fora), com as **cópias gravadas** em cada item (preço, valor cobrado e custo da hora da venda):

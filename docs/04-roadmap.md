@@ -194,6 +194,15 @@ Decisões do dono (2026-12-03): número da mesa variável, conta **por mesa**, *
 - [x] Regras: caixa não fecha com mesa aberta (já vale); só a venda paga entra no fechamento do dia; desconto e cortesia como no balcão
 - [x] Casos 19.10–19.14 (divisão igual e por itens com rateio de desconto, troco, fechamento do dia, troca e junção de mesas); telas Mesas e conta da mesa conferidas no navegador
 
+### 19d — Mapa do salão ✅ (concluída em 2026-12-03)
+Decisões do dono (2026-12-03): criar N mesas, mapa em **grade de cartões** (verde livre, vermelho ocupada, amarelo reservada), **reserva só do dia**.
+- [x] Cadastro **Mesas do salão** (Gestão → Sistema; só o dono, só com o PDV ligado): criar várias (da mesa X até a Y, até 100), nova mesa com nome livre, área e lugares, ordem arrastando, "aparece no mapa"
+- [x] Tabela nova `mesas` (com a reserva do dia); a conta continua ligada pelo número (`vendas.mesa`): mesa avulsa continua funcionando ("Fora do mapa")
+- [x] Situação calculada (`MapaSalao`, seção 15.6): ocupada se tem conta aberta, reservada se a reserva é de hoje, senão livre; atraso da reserva
+- [x] Mapa no PDV agrupado por área: abrir conta (a reserva acaba), reservar, editar e cancelar a reserva; sugestões de mesas livres em "Trocar de mesa"
+- [x] Mesa com conta aberta não muda de número nem é excluída; sem mesas cadastradas a tela fica como na 19c
+- [x] Casos 19.18–19.21; manual (Mapa do salão) e "Como usar"
+
 ## Fase final — Manual de uso ✅ (concluída em 2026-11-13)
 - [x] Manual em Markdown em `docs/manual/` (um arquivo por capítulo), mostrado na página **Ajuda** do sistema (`Str::markdown`, sem pacote novo)
 - [x] **Manual da equipe** (o único que o colaborador vê) e manual do dono por tarefa: começar e backup, insumos e compras, fichas, CMV geral, metas, contas, dia a dia, estoque, cardápio, alta de custo, pessoas, perguntas comuns, glossário

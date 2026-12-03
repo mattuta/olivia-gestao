@@ -36,6 +36,7 @@ use App\Filament\Resources\FechamentosDiarios\FechamentoDiarioResource;
 use App\Filament\Resources\Insumos\InsumoResource;
 use App\Filament\Resources\Inventarios\InventarioResource;
 use App\Filament\Resources\MeiosPagamento\MeioPagamentoResource;
+use App\Filament\Resources\Mesas\MesaResource;
 use App\Filament\Resources\MovimentosEstoque\MovimentoEstoqueResource;
 use App\Filament\Resources\PagamentosContas\PagamentoContaResource;
 use App\Filament\Resources\PeriodosVenda\PeriodoVendaResource;
@@ -113,6 +114,7 @@ class Manual
         Backups::class => ['comecar#backup', null],
         ConfiguracaoPdv::class => ['pdv#ligar-o-pdv', null],
         RelatorioPdv::class => ['pdv#relatorio-do-pdv', null],
+        MesaResource::class => ['pdv#mapa-do-salao', null],
         VenderPdv::class => ['pdv#vender', 'equipe#vender-no-pdv'],
         CaixaPdv::class => ['pdv#caixa', 'equipe#caixa'],
         MesasPdv::class => ['pdv#mesas', 'equipe#mesas'],

@@ -12,6 +12,7 @@ use App\Filament\Support\SoComPdv;
 use App\Models\Venda;
 use App\Models\VendaItem;
 use App\Services\MesaService;
+use App\Services\SalaoService;
 use App\Services\VendaService;
 use App\Support\Formato;
 use Brick\Math\BigDecimal;
@@ -225,7 +226,10 @@ class ContaMesaPdv extends Page
                         TextInput::make('mesa')
                             ->label('Nova mesa')
                             ->required()
-                            ->maxLength(30),
+                            ->maxLength(30)
+                            // sugestões: mesas do mapa sem conta aberta (dá para digitar outro número)
+                            ->datalist(fn (SalaoService $salao) => collect($salao->mapa()['areas'])->pluck('mesas')->flatten(1)
+                                ->reject(fn (array $item) => $item['conta'] !== null)->map(fn (array $item) => $item['mesa']->numero)->values()->all()),
                     ])
                     ->action(function (array $data, Action $action, MesaService $mesas) {
                         $this->executar(fn () => $mesas->transferir($this->vendaAberta(), $data['mesa']), $action);
