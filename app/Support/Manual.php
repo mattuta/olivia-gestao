@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Filament\Pages\Acompanhamento;
+use App\Filament\Pages\Aparencia;
 use App\Filament\Pages\Backups;
 use App\Filament\Pages\CmvReal;
 use App\Filament\Pages\ComparativoDias;
@@ -112,6 +113,7 @@ class Manual
         SaldoEstoque::class => ['estoque#saldo-do-estoque', null],
         CmvReal::class => ['estoque#cmv-real-e-teorico', null],
         Backups::class => ['comecar#backup', null],
+        Aparencia::class => ['comecar#aparencia', null],
         ConfiguracaoPdv::class => ['pdv#ligar-o-pdv', null],
         RelatorioPdv::class => ['pdv#relatorio-do-pdv', null],
         MesaResource::class => ['pdv#mapa-do-salao', null],

@@ -7,6 +7,7 @@ use App\Models\Concerns\RegistraAtividade;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 
 /**
  * Configurações globais (chave/valor). Percentuais gravados como fração ("0.30" = 30%).
@@ -63,6 +64,18 @@ class Configuracao extends Model
     /** Desconto máximo que o colaborador dá numa venda (fração do bruto; cortesia incluída). */
     public const PDV_DESCONTO_MAX_COLABORADOR = 'pdv_desconto_max_colaborador';
 
+    /** Visual do sistema (Gestão e PDV): uma das chaves de TEMAS. */
+    public const TEMA = 'tema';
+
+    public const TEMA_NEO_BRUTALISTA = 'neo_brutalista';
+
+    public const TEMA_BAUHAUS = 'bauhaus';
+
+    public const TEMAS = [
+        self::TEMA_NEO_BRUTALISTA => 'Neo brutalista (cores da marca, sombras duras)',
+        self::TEMA_BAUHAUS => 'Bauhaus (formas geométricas, cores primárias, sem sombras)',
+    ];
+
     public const PADROES = [
         self::POLITICA_CUSTO => 'ultima_compra',
         self::TAXAS_VENDA_PERCENTUAL => '0',
@@ -82,6 +95,7 @@ class Configuracao extends Model
         self::PDV_ATIVO => '0',
         self::PDV_MEIO_DINHEIRO_ID => null,
         self::PDV_DESCONTO_MAX_COLABORADOR => '0.10',
+        self::TEMA => self::TEMA_NEO_BRUTALISTA,
     ];
 
     public static function valor(string $chave): ?string
@@ -102,6 +116,18 @@ class Configuracao extends Model
     public static function pdvAtivo(): bool
     {
         return self::valor(self::PDV_ATIVO) === '1';
+    }
+
+    /** Tema em uso; valor desconhecido (ou sem a tabela ainda) volta ao padrão. */
+    public static function tema(): string
+    {
+        try {
+            $tema = self::valor(self::TEMA);
+        } catch (QueryException) {
+            return self::TEMA_NEO_BRUTALISTA;
+        }
+
+        return array_key_exists((string) $tema, self::TEMAS) ? $tema : self::TEMA_NEO_BRUTALISTA;
     }
 
     public static function politicaCusto(): PoliticaCusto

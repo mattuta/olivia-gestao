@@ -56,6 +56,15 @@ Tudo o que foi lançado depois daquele backup se perde: lance de novo.
 
 Clique no seu nome (canto de cima, à direita) → **Perfil** para trocar nome, e-mail e senha. Para cadastrar outras pessoas, veja [Pessoas e perfis](?capitulo=pessoas).
 
+## Aparência
+
+**Sistema → Aparência** troca o visual do sistema inteiro (Gestão, PDV e a tela de entrada), para todo mundo:
+
+- **Neo brutalista**: o visual de sempre, com as cores da marca e sombras duras.
+- **Bauhaus**: formas geométricas (círculo, quadrado, triângulo), amarelo, azul, vermelho e preto, cantos retos e sem sombras.
+
+Só muda o visual: telas, regras e números continuam iguais. As cores que avisam alguma coisa (mesa livre, ocupada ou reservada; erro; acima do alvo) são as mesmas nos dois. A impressão de 58 mm e o cardápio impresso não mudam. Dá para voltar a qualquer hora.
+
 ## Uso real: ajustes do arquivo .env
 
 Para a cafeteria, o `.env` deve ter `APP_ENV=production` e `APP_DEBUG=false`: com o debug ligado, um erro mostra detalhes internos na tela. O `ADMIN_EMAIL` e o `ADMIN_PASSWORD` só servem para criar o primeiro usuário; depois, troque a senha pelo Perfil.
@@ -70,6 +79,6 @@ Para a cafeteria, o `.env` deve ter `APP_ENV=production` e `APP_DEBUG=false`: co
 | **CMV geral** | Períodos de venda, CMV pelo mix, simulador de insumo, engenharia de cardápio |
 | **Estoque** | Saldo, inventários, entradas e saídas avulsas, CMV real |
 | **Financeiro** | Configuração financeira, contas fixas, pagamentos, equipamentos, meios de pagamento, feriados |
-| **Sistema** | Backups, usuários, registro de ações, esta ajuda |
+| **Sistema** | Backups, usuários, registro de ações, aparência, esta ajuda |
 
 Em cada tela, **Como usar** (no alto, à direita) abre a parte deste manual sobre ela.

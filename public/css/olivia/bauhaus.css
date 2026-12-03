@@ -1,0 +1,458 @@
+/*
+ * Tema Bauhaus — carregado DEPOIS de tema.css quando escolhido em Gestão → Sistema → Aparência.
+ * Formas geométricas (círculo, quadrado, triângulo), cores primárias chapadas, preto, cantos retos, sem sombras.
+ * Mantém o amarelo e o azul da marca; o vermelho é só decorativo (formas), para não ser confundido com erro.
+ * Cores com significado (mapa das mesas, avisos, "acima do alvo") não mudam.
+ */
+
+@font-face {
+    font-family: 'Jost';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('../../fonts/jost/jost-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Jost';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('../../fonts/jost/jost-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+    /* amarelo e azul exatos da marca; vermelho e preto da Bauhaus */
+    --olv-amarelo: #f1c507;
+    --olv-azul: #3c60a9;
+    --olv-vermelho: #d4372a;
+    --olv-marinho: #24427f;
+    --olv-tinta: #141414;
+    --olv-creme: #ebe5d6;
+    --olv-papel: #f4f0e6;
+    --olv-branco: #ffffff;
+
+    --olv-borda: 2px solid var(--olv-tinta);
+    --olv-raio: 0;
+    --olv-sombra: none;
+    --olv-sombra-p: none;
+    --olv-sombra-g: none;
+
+    /* faixa de três cores (topo, janelas) */
+    --olv-faixa: linear-gradient(to right, var(--olv-amarelo) 0 33.34%, var(--olv-vermelho) 33.34% 66.67%, var(--olv-azul) 66.67% 100%);
+
+    --olv-fonte: 'Jost', 'Futura', 'Century Gothic', 'CenturyGothic', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- Base ---------- */
+
+.fi-body {
+    font-family: var(--olv-fonte);
+    background-color: var(--olv-papel);
+    color: var(--olv-tinta);
+}
+
+/* Título da página: caixa alta, com um círculo vermelho e um quadrado azul */
+.fi-header-heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    background: none;
+    padding-inline: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+}
+
+.fi-header-heading::before {
+    content: '';
+    flex: none;
+    width: 1.1em;
+    height: 0.8em;
+    background:
+        radial-gradient(circle at 0.4em 50%, var(--olv-vermelho) 0 0.4em, transparent calc(0.4em + 0.5px)),
+        linear-gradient(var(--olv-azul), var(--olv-azul)) right center / 0.42em 0.42em no-repeat;
+}
+
+.fi-simple-header-heading,
+.fi-modal-heading {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.fi-header-subheading,
+.fi-section-header-description,
+.fi-breadcrumbs a,
+.fi-breadcrumbs span {
+    color: #4a4a4a;
+}
+
+/* ---------- Topo e menu lateral ---------- */
+
+.fi-topbar {
+    border-bottom: 0;
+}
+
+/* faixa amarelo | vermelho | azul embaixo do topo */
+.fi-topbar::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -6px;
+    height: 6px;
+    background: var(--olv-faixa);
+    pointer-events: none;
+}
+
+.fi-topbar {
+    position: relative;
+}
+
+.fi-sidebar-header {
+    background-color: var(--olv-branco);
+}
+
+.fi-sidebar-group-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--olv-tinta);
+    letter-spacing: 0.16em;
+}
+
+/* uma forma por grupo do menu, em rodízio: círculo amarelo, quadrado azul, triângulo vermelho */
+.fi-sidebar-group-label::before {
+    content: '';
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    background: var(--olv-amarelo);
+    border-radius: 50%;
+}
+
+.fi-sidebar-group:nth-of-type(3n + 2) .fi-sidebar-group-label::before {
+    background: var(--olv-azul);
+    border-radius: 0;
+}
+
+.fi-sidebar-group:nth-of-type(3n) .fi-sidebar-group-label::before {
+    background: var(--olv-vermelho);
+    border-radius: 0;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.fi-sidebar-item-btn {
+    border: 0;
+    border-radius: 0;
+}
+
+.fi-sidebar-item-btn:hover {
+    background-color: var(--olv-papel);
+}
+
+/* item ativo: bloco amarelo com uma barra preta à esquerda */
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: var(--olv-amarelo);
+    box-shadow: inset 5px 0 0 0 var(--olv-tinta);
+}
+
+/* menu no topo (PDV): item ativo em bloco amarelo com barra preta embaixo */
+.fi-topbar-item-btn {
+    border-radius: 0;
+}
+
+.fi-topbar-item.fi-active > .fi-topbar-item-btn {
+    background-color: var(--olv-amarelo);
+    box-shadow: inset 0 -4px 0 0 var(--olv-tinta);
+}
+
+.fi-topbar-item.fi-active .fi-topbar-item-label,
+.fi-topbar-item.fi-active .fi-topbar-item-icon {
+    color: var(--olv-tinta);
+}
+
+/* ---------- Cartões: seções, tabelas, widgets ---------- */
+
+.fi-section:not(.fi-section-not-contained) > .fi-section-header,
+.fi-section-has-header:not(.fi-section-not-contained) > .fi-section-header {
+    background-color: var(--olv-branco);
+    border-radius: 0;
+}
+
+.fi-section-header-heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.85rem;
+}
+
+/* marcador do título da seção: quadrado azul, círculo amarelo, triângulo vermelho em rodízio */
+.fi-section-header-heading::before {
+    content: '';
+    flex: none;
+    width: 0.65rem;
+    height: 0.65rem;
+    background: var(--olv-azul);
+}
+
+.fi-section:nth-of-type(3n + 2) .fi-section-header-heading::before {
+    background: var(--olv-amarelo);
+    border-radius: 50%;
+}
+
+.fi-section:nth-of-type(3n) .fi-section-header-heading::before {
+    background: var(--olv-vermelho);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* Estatísticas: uma forma grande no canto, em rodízio */
+.fi-wi-stats-overview-stat {
+    position: relative;
+    overflow: hidden;
+}
+
+.fi-wi-stats-overview-stat::after {
+    content: '';
+    position: absolute;
+    top: -22px;
+    right: -22px;
+    width: 64px;
+    height: 64px;
+    background: var(--olv-amarelo);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.fi-wi-stats-overview-stat:nth-child(3n + 2)::after {
+    top: -14px;
+    right: -14px;
+    width: 48px;
+    height: 48px;
+    background: var(--olv-azul);
+    border-radius: 0;
+}
+
+.fi-wi-stats-overview-stat:nth-child(3n)::after {
+    background: var(--olv-vermelho);
+    border-radius: 0;
+    clip-path: polygon(100% 0, 100% 100%, 0 0);
+}
+
+.fi-wi-stats-overview-stat > * {
+    position: relative;
+    z-index: 1;
+}
+
+.fi-wi-stats-overview-stat-label {
+    color: var(--olv-tinta);
+}
+
+/* ---------- Tabelas: cabeçalho preto ---------- */
+
+.fi-ta-table thead tr,
+.fi-ta-table > thead {
+    background-color: var(--olv-tinta);
+}
+
+.fi-ta-header-cell,
+.fi-ta-header-cell .fi-ta-header-cell-sort-btn,
+.fi-ta-header-cell .fi-icon {
+    color: var(--olv-branco);
+}
+
+.fi-ta-table > thead .fi-checkbox-input {
+    border-color: var(--olv-branco);
+}
+
+.olv-tabela th {
+    background-color: var(--olv-tinta);
+    color: var(--olv-branco);
+}
+
+/* ---------- Botões: retângulos de cor chapada ---------- */
+
+.fi-btn,
+.fi-btn:not(.fi-disabled):not([disabled]):hover,
+.fi-btn:not(.fi-disabled):not([disabled]):active {
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+}
+
+.fi-btn {
+    letter-spacing: 0.03em;
+}
+
+.fi-btn:not(.fi-outlined).fi-color-primary:not(label):not([aria-pressed]):not(.fi-disabled):not([disabled]):hover {
+    background-color: var(--olv-tinta);
+}
+
+.fi-btn.fi-color-gray:not(.fi-outlined):not(.fi-disabled):not([disabled]):hover {
+    background-color: var(--olv-amarelo);
+}
+
+.fi-btn:not(.fi-disabled):not([disabled]):active {
+    outline: 3px solid var(--olv-amarelo);
+    outline-offset: 0;
+}
+
+.fi-btn-group,
+.fi-btn-group .fi-btn:nth-child(1 of .fi-btn),
+.fi-btn-group .fi-btn:nth-last-child(1 of .fi-btn) {
+    border-radius: 0;
+}
+
+/* botões de ícone: redondos (o círculo da Bauhaus) */
+.fi-icon-btn {
+    border-radius: 50%;
+}
+
+.fi-icon-btn:hover {
+    background-color: var(--olv-amarelo);
+}
+
+/* ---------- Formulários ---------- */
+
+.fi-input-wrp:focus-within:not(.fi-disabled) {
+    border-color: var(--olv-azul);
+    box-shadow: inset 0 0 0 1px var(--olv-azul);
+}
+
+.fi-input-wrp.fi-disabled {
+    border-style: dotted;
+}
+
+.fi-checkbox-input {
+    border-radius: 0;
+}
+
+/* rádio: círculo cheio azul */
+.fi-radio-input {
+    border: var(--olv-borda);
+}
+
+.fi-radio-input:checked {
+    background-color: var(--olv-azul);
+}
+
+/* ---------- Abas e selos ---------- */
+
+.fi-tabs-item {
+    border: 0;
+    border-radius: 0;
+}
+
+.fi-tabs-item.fi-active {
+    box-shadow: inset 0 -4px 0 0 var(--olv-tinta);
+}
+
+.fi-badge {
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* ---------- Janelas, menus, avisos ---------- */
+
+.fi-modal-window {
+    border-width: 2px;
+    position: relative;
+}
+
+/* faixa de três cores no alto das janelas */
+.fi-modal-window::before {
+    content: '';
+    display: block;
+    height: 6px;
+    background: var(--olv-faixa);
+}
+
+.fi-modal-header {
+    background-color: var(--olv-branco);
+}
+
+.fi-dropdown-list-item:hover {
+    background-color: var(--olv-amarelo);
+}
+
+/* ---------- Logo e seletor de módulo ---------- */
+
+.olv-marca-sistema,
+.olv-modulos {
+    border-radius: 0;
+    border-width: 2px;
+}
+
+.olv-modulos a + a {
+    border-inline-start-width: 2px;
+}
+
+.olv-modulos a:not(.ativo):hover {
+    background: var(--olv-papel);
+}
+
+/* ---------- Tela de login: um cartaz de formas ---------- */
+
+.fi-simple-layout {
+    background-color: var(--olv-papel);
+    background-image:
+        /* círculo azul grande */
+        radial-gradient(circle at 16% 26%, var(--olv-azul) 0 min(22vmin, 190px), transparent calc(min(22vmin, 190px) + 1px)),
+        /* quarto de círculo vermelho no canto */
+        radial-gradient(circle at 100% 100%, var(--olv-vermelho) 0 min(34vmin, 300px), transparent calc(min(34vmin, 300px) + 1px)),
+        /* quadrado amarelo */
+        linear-gradient(var(--olv-amarelo), var(--olv-amarelo)),
+        /* barra preta e linha fina */
+        linear-gradient(var(--olv-tinta), var(--olv-tinta)),
+        linear-gradient(var(--olv-tinta), var(--olv-tinta));
+    background-size: auto, auto, min(18vmin, 150px) min(18vmin, 150px), 46% 14px, 3px 60%;
+    background-position: 0 0, 0 0, 84% 12%, 0 72%, 78% 100%;
+    background-repeat: no-repeat;
+}
+
+.fi-simple-layout::before {
+    display: none;
+}
+
+.fi-simple-main {
+    border-width: 2px;
+}
+
+.fi-simple-main {
+    background: var(--olv-faixa) top / 100% 6px no-repeat, var(--olv-branco);
+}
+
+/* ---------- Telas próprias (classes olv-*) ---------- */
+
+/* cartões de número: barra de cor no alto, em rodízio */
+.olv-card {
+    border-top-width: 6px;
+    border-top-color: var(--olv-amarelo);
+}
+
+.olv-card:nth-child(3n + 2) {
+    border-top-color: var(--olv-azul);
+}
+
+.olv-card:nth-child(3n) {
+    border-top-color: var(--olv-vermelho);
+}
+
+.olv-card span {
+    color: var(--olv-tinta);
+}
+
+/* PDV: chips de categoria redondos, produto tocado fica amarelo */
+.olv-pdv-produto:active {
+    background: var(--olv-amarelo);
+}
+
+@media print {
+    .fi-topbar::after,
+    .fi-modal-window::before {
+        display: none;
+    }
+}

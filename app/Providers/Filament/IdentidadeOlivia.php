@@ -34,7 +34,7 @@ final class IdentidadeOlivia
         return $panel
             ->login()
             ->brandName("Olívia — {$nome}")
-            // Identidade visual: docs/ID VISUAL OLIVIA CAFÉ PDF.pdf; estilo neo brutalista em public/css/olivia/tema.css
+            // Identidade visual: docs/ID VISUAL OLIVIA CAFÉ PDF.pdf; estilo neo brutalista em public/css/olivia/tema.css (ou Bauhaus, bauhaus.css por cima)
             ->brandLogo(fn (): View => view('filament.partials.marca', ['modulo' => $nome, 'comSeletor' => self::comSeletor()]))
             ->brandLogoHeight('2.25rem')
             ->favicon(asset('images/marca/janela.svg'))
@@ -47,7 +47,8 @@ final class IdentidadeOlivia
             ])
             // Instalável como aplicativo (Edge/Chrome: "Instalar este site como aplicativo")
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): HtmlString => new HtmlString('<link rel="manifest" href="'.asset('manifest.webmanifest').'"><meta name="theme-color" content="#3c60a9"><link rel="apple-touch-icon" href="'.asset('images/app/icone-192.png').'">'))
-            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn (): HtmlString => new HtmlString('<link rel="stylesheet" href="'.asset('css/olivia/tema.css').'?v='.filemtime(public_path('css/olivia/tema.css')).'">'))
+            // tema.css sempre; o tema Bauhaus (Gestão → Sistema → Aparência) vem por cima dele
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn (): HtmlString => self::estilos())
             // Gestão | PDV ao lado da logo (só com o PDV ligado; desligado, a marca fica como sempre foi)
             ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn (): ?View => self::seletor())
             ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_AFTER, fn (): ?View => self::seletor())
@@ -67,6 +68,15 @@ final class IdentidadeOlivia
             ->authMiddleware([
                 Authenticate::class,
             ]);
+    }
+
+    private static function estilos(): HtmlString
+    {
+        $arquivos = Configuracao::tema() === Configuracao::TEMA_BAUHAUS ? ['tema.css', 'bauhaus.css'] : ['tema.css'];
+
+        return new HtmlString(collect($arquivos)
+            ->map(fn (string $arquivo) => '<link rel="stylesheet" href="'.asset("css/olivia/{$arquivo}").'?v='.filemtime(public_path("css/olivia/{$arquivo}")).'">')
+            ->join(''));
     }
 
     /** @param  list<string>  $scopes  classe da página (e do resource, nas páginas de resource) */
