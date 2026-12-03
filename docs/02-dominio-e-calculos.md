@@ -335,8 +335,10 @@ num_vendas         = nº de vendas pagas com total > 0              (cortesia n�
 vendas por produto = Σ quantidade dos itens de produto
                      + Σ quantidade do combo × quantidade do produto na composição gravada
 ```
-- Sem fechamento no dia: cria.
-- Já existe fechamento: mostra a diferença (atual × PDV) e só substitui pagamentos, vendas por produto, faturamento e nº de vendas **com confirmação**. Sobras, horas abertas e observações ficam como estão.
+- Sem fechamento no dia: cria, com horas abertas = soma do tempo dos caixas do dia (2 casas) e um meio de pagamento por meio ativo (0 quando não houve), como o formulário.
+- Fechamento lançado pelo PDV que ninguém alterou (ex.: segundo caixa do dia): atualiza direto.
+- Fechamento digitado, ou alterado depois: mostra a diferença (atual × PDV) e só substitui pagamentos, vendas por produto, faturamento e nº de vendas **com confirmação**; também dá para manter como está. Sobras, horas abertas e observações ficam como estão.
+- Fechamento excluído depois não volta a ser perguntado.
 - O fechamento continua editável como qualquer outro; o PDV não trava nada.
 - Grava pelos models do fechamento: período automático do mês, metas, estoque e registro de ações seguem como no fechamento digitado.
 

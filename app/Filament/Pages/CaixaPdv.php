@@ -10,10 +10,12 @@ use App\Models\CaixaMovimento;
 use App\Models\Venda;
 use App\Models\VendaPagamento;
 use App\Services\CaixaService;
+use App\Services\FechamentoPdvService;
 use App\Services\VendaService;
 use App\Support\Formato;
 use BackedEnum;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -97,12 +99,48 @@ class CaixaPdv extends Page
                     });
 
                     $diferenca = $caixa->conferencia()->diferenca;
+                    ['fechamento' => $fechamento, 'pendente' => $pendente] = app(FechamentoPdvService::class)->aoFecharCaixa($caixa);
+
                     Notification::make()->success()
                         ->title('Caixa fechado')
-                        ->body('Diferença: '.self::textoDiferenca($diferenca))
+                        ->body('Diferença: '.self::textoDiferenca($diferenca).'. '.($pendente
+                            ? 'Já havia fechamento lançado neste dia: confira a diferença e decida abaixo.'
+                            : 'Fechamento do dia lançado: '.Formato::moeda($fechamento->faturamento_total).'.'))
                         ->send();
                 }),
         ];
+    }
+
+    /** Fechamento do dia já existia: substitui pelo que o PDV vendeu (sobras, horas e observações ficam). */
+    public function atualizarFechamentoAction(): Action
+    {
+        return Action::make('atualizarFechamento')
+            ->label('Atualizar com o PDV')
+            ->color('warning')
+            ->modalHeading(fn (array $arguments) => 'Atualizar o fechamento de '.CarbonImmutable::parse($arguments['data'])->format('d/m/Y'))
+            ->modalDescription('Pagamentos, vendas por produto, faturamento e atendimentos passam a ser os do PDV. Sobras, horas abertas e observações ficam como estão.')
+            ->modalContent(fn (array $arguments, FechamentoPdvService $fechamentos) => view('filament.partials.diferencas-fechamento', [
+                'diferencas' => $fechamentos->diferencas($arguments['data']),
+            ]))
+            ->modalSubmitActionLabel('Atualizar fechamento')
+            ->action(function (array $arguments, FechamentoPdvService $fechamentos) {
+                $fechamento = $fechamentos->aplicar($arguments['data']);
+                Notification::make()->success()->title('Fechamento atualizado: '.Formato::moeda($fechamento->faturamento_total))->send();
+            });
+    }
+
+    public function manterFechamentoAction(): Action
+    {
+        return Action::make('manterFechamento')
+            ->label('Manter o fechamento atual')
+            ->color('gray')
+            ->requiresConfirmation()
+            ->modalHeading('Manter o fechamento como está?')
+            ->modalDescription('As vendas do PDV deste dia continuam guardadas, mas não entram no fechamento.')
+            ->action(function (array $arguments, FechamentoPdvService $fechamentos) {
+                $fechamentos->manter($arguments['data']);
+                Notification::make()->success()->title('Fechamento mantido')->send();
+            });
     }
 
     /** Cancelar venda do caixa aberto: só o dono, com motivo. */
@@ -202,6 +240,7 @@ class CaixaPdv extends Page
             'conferencia' => $caixa?->conferencia(),
             'resumo' => $caixa ? self::resumoVendas($caixa) : null,
             'movimentos' => $caixa?->movimentos()->with('usuario')->latest()->get() ?? collect(),
+            'pendentes' => app(FechamentoPdvService::class)->pendentes(),
             'vendas' => $caixa?->vendas()->with(['itens.produto', 'itens.combo', 'pagamentos.meio', 'usuario'])->latest('id')->get() ?? collect(),
             'anteriores' => Caixa::query()->whereNotNull('fechado_em')->with(['abertoPor', 'fechadoPor'])->latest('aberto_em')->limit(10)->get(),
         ];

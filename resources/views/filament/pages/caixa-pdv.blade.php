@@ -7,6 +7,16 @@
 <x-filament-panels::page>
     @include('filament.partials.estilos-tabela')
 
+    @foreach ($pendentes as $dataPendente)
+        <x-filament::section heading="Fechamento de {{ \Carbon\CarbonImmutable::parse($dataPendente)->format('d/m/Y') }} a decidir" wire:key="pendente-{{ $dataPendente }}">
+            Este dia já tinha fechamento lançado quando o caixa foi fechado. Confira a diferença e escolha: atualizar com as vendas do PDV ou manter o que foi lançado.
+            <div style="display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap;">
+                {{ ($this->atualizarFechamentoAction)(['data' => $dataPendente]) }}
+                {{ ($this->manterFechamentoAction)(['data' => $dataPendente]) }}
+            </div>
+        </x-filament::section>
+    @endforeach
+
     @if ($caixa === null)
         <x-filament::section>
             Nenhum caixa aberto. Use <strong>Abrir caixa</strong> com o dinheiro que está na gaveta (fundo de troco) para começar a vender.
