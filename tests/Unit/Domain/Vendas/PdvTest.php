@@ -6,6 +6,7 @@ use App\Domain\Vendas\ConsolidadorDia;
 use App\Domain\Vendas\DadosItemVenda;
 use App\Domain\Vendas\DadosPagamento;
 use App\Domain\Vendas\DadosVendaDia;
+use App\Domain\Vendas\DivisaoConta;
 use App\Domain\Vendas\StatusVenda;
 use App\Domain\Vendas\VendaInvalida;
 
@@ -150,4 +151,14 @@ it('dia sem venda paga não tem faturamento nem vendas', function () {
         ->and((string) $dia->faturamento)->toBe('0.00')
         ->and($dia->numVendas)->toBe(0)
         ->and($dia->vendas)->toBe([]);
+});
+
+it('divide a conta em partes iguais com os centavos na primeira e calcula o que falta (19.10)', function () {
+    expect(DivisaoConta::partesIguais('17.50', 3))->toBe(['5.84', '5.83', '5.83'])
+        ->and(DivisaoConta::partesIguais('9.90', 2))->toBe(['4.95', '4.95'])
+        ->and(DivisaoConta::partesIguais('0.05', 3))->toBe(['0.03', '0.01', '0.01'])
+        ->and(DivisaoConta::partesIguais('10', 1))->toBe(['10.00'])
+        ->and((string) DivisaoConta::restante('15.75', ['5.85', '4.95']))->toBe('4.95');
+
+    expect(fn () => DivisaoConta::partesIguais('10', 0))->toThrow(VendaInvalida::class);
 });

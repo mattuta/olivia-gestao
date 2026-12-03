@@ -90,7 +90,8 @@ class Caixa extends Model
 
         $dinheiro = $meioDinheiro === null ? [] : VendaPagamento::query()
             ->where('meio_pagamento_id', $meioDinheiro)
-            ->whereHas('venda', fn (Builder $venda) => $venda->where('caixa_id', $this->id)->where('status', StatusVenda::Paga))
+            // conta de mesa paga em partes: o dinheiro de cada parte já está na gaveta
+            ->whereHas('venda', fn (Builder $venda) => $venda->where('caixa_id', $this->id)->where('status', '!=', StatusVenda::Cancelada))
             ->pluck('valor')
             ->all();
 

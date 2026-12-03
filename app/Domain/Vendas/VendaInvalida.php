@@ -99,6 +99,46 @@ final class VendaInvalida extends DomainException
         return new self('O caixa desta venda já foi fechado: corrija pelo fechamento do dia.');
     }
 
+    public static function divisaoInvalida(): self
+    {
+        return new self('Divida por pelo menos 1 pessoa.');
+    }
+
+    public static function mesaSemNumero(): self
+    {
+        return new self('Informe o número da mesa.');
+    }
+
+    public static function mesaJaAberta(string $mesa): self
+    {
+        return new self("A mesa {$mesa} já está aberta.");
+    }
+
+    public static function mesaFechada(): self
+    {
+        return new self('Esta conta não está mais aberta.');
+    }
+
+    public static function parteInvalida(string $restante): self
+    {
+        return new self("O valor da parte deve ser maior que zero e no máximo o que falta (R$ {$restante}).");
+    }
+
+    public static function itemJaPago(): self
+    {
+        return new self('Este item já foi pago.');
+    }
+
+    public static function descontoComPagamento(): self
+    {
+        return new self('A conta já tem pagamento: o desconto não pode mais mudar.');
+    }
+
+    public static function totalAbaixoDoPago(): self
+    {
+        return new self('A conta ficaria menor do que o que já foi pago.');
+    }
+
     public static function semCaixaAberto(): self
     {
         return new self('Não há caixa aberto.');

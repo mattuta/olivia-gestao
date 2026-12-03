@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Domain\Vendas\DadosVendaDia;
+use App\Domain\Vendas\DivisaoConta;
 use App\Domain\Vendas\StatusVenda;
 use App\Models\Concerns\RegistraAtividade;
+use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Venda do PDV (controle interno, não fiscal). No balcão já nasce paga; cancelada não entra em nada.
  */
-#[Fillable(['caixa_id', 'numero', 'status', 'subtotal', 'desconto', 'total', 'motivo_cancelamento', 'cancelada_por_id', 'user_id', 'pago_em'])]
+#[Fillable(['caixa_id', 'numero', 'mesa', 'status', 'subtotal', 'desconto', 'total', 'motivo_cancelamento', 'cancelada_por_id', 'user_id', 'pago_em'])]
 class Venda extends Model
 {
     use RegistraAtividade;
@@ -31,7 +33,18 @@ class Venda extends Model
 
     public function descricaoNoRegistro(): string
     {
-        return "Venda nº {$this->numero}";
+        return "Venda nº {$this->numero}".($this->mesa !== null ? " (mesa {$this->mesa})" : '');
+    }
+
+    /** Quanto já foi pago (sem o troco). */
+    public function pago(): BigDecimal
+    {
+        return BigDecimal::sum(BigDecimal::zero()->toScale(2), ...$this->pagamentos->pluck('valor')->map(fn ($valor) => (string) $valor)->all());
+    }
+
+    public function restante(): BigDecimal
+    {
+        return DivisaoConta::restante((string) $this->total, $this->pagamentos->pluck('valor')->map(fn ($valor) => (string) $valor)->all());
     }
 
     /** @return BelongsTo<Caixa, $this> */
@@ -69,8 +82,9 @@ class Venda extends Model
     {
         $pagamentos = [];
 
+        // mesa paga em partes: o mesmo meio pode aparecer mais de uma vez
         foreach ($this->pagamentos as $pagamento) {
-            $pagamentos[$pagamento->meio_pagamento_id] = (string) $pagamento->valor;
+            $pagamentos[$pagamento->meio_pagamento_id] = (string) BigDecimal::of($pagamentos[$pagamento->meio_pagamento_id] ?? '0')->plus($pagamento->valor)->toScale(2);
         }
 
         return new DadosVendaDia(

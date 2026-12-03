@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Item vendido: um produto ou um combo, com cópia do preço, do custo e (no combo) da composição na hora da venda.
  */
 #[Table('venda_itens')]
-#[Fillable(['venda_id', 'produto_id', 'combo_id', 'quantidade', 'preco_unitario', 'desconto', 'desconto_rateado', 'valor', 'custo_unitario', 'composicao', 'observacao', 'ordem'])]
+#[Fillable(['venda_id', 'produto_id', 'combo_id', 'quantidade', 'preco_unitario', 'desconto', 'desconto_rateado', 'valor', 'custo_unitario', 'composicao', 'observacao', 'ordem', 'pago_em'])]
 class VendaItem extends Model
 {
     protected function casts(): array
@@ -25,6 +25,7 @@ class VendaItem extends Model
             'valor' => 'decimal:2',
             'custo_unitario' => 'decimal:6',
             'composicao' => 'array',
+            'pago_em' => 'datetime',
         ];
     }
 

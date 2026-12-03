@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Domain\Vendas\CalculadoraVenda;
 use App\Domain\Vendas\DadosItemVenda;
 use App\Domain\Vendas\DadosPagamento;
+use App\Domain\Vendas\LinhaVenda;
 use App\Domain\Vendas\ResultadoVenda;
 use App\Domain\Vendas\StatusVenda;
 use App\Domain\Vendas\VendaInvalida;
@@ -54,19 +55,8 @@ class VendaService
         }
 
         $resultado = $this->calcular($carrinho, $descontoVenda);
-        $limite = (string) Configuracao::valor(Configuracao::PDV_DESCONTO_MAX_COLABORADOR);
-
-        if (! auth()->user()?->ehDono() && CalculadoraVenda::excedeLimiteDesconto($resultado, $limite)) {
-            throw VendaInvalida::descontoAcimaDoLimite(Formato::percentual($limite));
-        }
-
-        $meioDinheiro = (int) Configuracao::valor(Configuracao::PDV_MEIO_DINHEIRO_ID);
-        $dadosPagamentos = array_map(fn (array $pagamento) => new DadosPagamento(
-            meioPagamentoId: (int) $pagamento['meio_pagamento_id'],
-            valor: (string) $pagamento['valor'],
-            dinheiro: (int) $pagamento['meio_pagamento_id'] === $meioDinheiro,
-            valorRecebido: blank($pagamento['valor_recebido'] ?? null) ? null : (string) $pagamento['valor_recebido'],
-        ), $pagamentos);
+        $this->conferirLimiteDesconto($resultado);
+        $dadosPagamentos = $this->dadosPagamentos($pagamentos);
 
         $troco = CalculadoraVenda::troco((string) $resultado->total, $dadosPagamentos);
 
@@ -82,39 +72,91 @@ class VendaService
                 'pago_em' => now(),
             ]);
 
-            foreach ($resultado->linhas as $ordem => $linha) {
-                $item = $carrinho[$ordem];
-                $ehCombo = $item['tipo'] === self::COMBO;
-
-                $venda->itens()->create([
-                    'produto_id' => $ehCombo ? null : $item['id'],
-                    'combo_id' => $ehCombo ? $item['id'] : null,
-                    'quantidade' => $linha->item->quantidade,
-                    'preco_unitario' => $linha->item->precoUnitario,
-                    'desconto' => (string) BigDecimal::of($linha->item->desconto)->toScale(2),
-                    'desconto_rateado' => (string) $linha->descontoRateado,
-                    'valor' => (string) $linha->valor,
-                    'custo_unitario' => $this->custoUnitario($item),
-                    'composicao' => $ehCombo
-                        ? array_map(fn ($produto, $quantidade) => ['produto_id' => $produto, 'quantidade' => $quantidade], array_keys($linha->item->composicao), $linha->item->composicao)
-                        : null,
-                    'observacao' => blank($item['observacao'] ?? null) ? null : $item['observacao'],
-                    'ordem' => $ordem,
-                ]);
-            }
-
-            foreach ($dadosPagamentos as $pagamento) {
-                $venda->pagamentos()->create([
-                    'meio_pagamento_id' => $pagamento->meioPagamentoId,
-                    'valor' => $pagamento->valor,
-                    'valor_recebido' => $pagamento->dinheiro ? $pagamento->valorRecebido : null,
-                ]);
-            }
+            $this->gravarItens($venda, $carrinho, $resultado->linhas);
+            $this->gravarPagamentos($venda, $dadosPagamentos);
 
             return $venda;
         });
 
         return ['venda' => $venda, 'troco' => $troco];
+    }
+
+    /**
+     * Itens do carrinho gravados na venda, com cópia do preço, do custo e (no combo) da composição.
+     *
+     * @param  list<array<string, mixed>>  $carrinho
+     * @param  list<LinhaVenda>  $linhas  o carrinho calculado (mesma ordem)
+     */
+    public function gravarItens(Venda $venda, array $carrinho, array $linhas, int $ordemInicial = 0): void
+    {
+        foreach ($linhas as $indice => $linha) {
+            $item = $carrinho[$indice];
+            $ehCombo = $item['tipo'] === self::COMBO;
+
+            $venda->itens()->create([
+                'produto_id' => $ehCombo ? null : $item['id'],
+                'combo_id' => $ehCombo ? $item['id'] : null,
+                'quantidade' => $linha->item->quantidade,
+                'preco_unitario' => $linha->item->precoUnitario,
+                'desconto' => (string) BigDecimal::of($linha->item->desconto)->toScale(2),
+                'desconto_rateado' => (string) $linha->descontoRateado,
+                'valor' => (string) $linha->valor,
+                'custo_unitario' => $this->custoUnitario($item),
+                'composicao' => $ehCombo
+                    ? array_map(fn ($produto, $quantidade) => ['produto_id' => $produto, 'quantidade' => $quantidade], array_keys($linha->item->composicao), $linha->item->composicao)
+                    : null,
+                'observacao' => blank($item['observacao'] ?? null) ? null : $item['observacao'],
+                'ordem' => $ordemInicial + $indice,
+            ]);
+        }
+    }
+
+    /**
+     * @param  list<DadosPagamento>  $pagamentos
+     */
+    public function gravarPagamentos(Venda $venda, array $pagamentos): void
+    {
+        foreach ($pagamentos as $pagamento) {
+            $venda->pagamentos()->create([
+                'meio_pagamento_id' => $pagamento->meioPagamentoId,
+                'valor' => $pagamento->valor,
+                'valor_recebido' => $pagamento->dinheiro ? $pagamento->valorRecebido : null,
+            ]);
+        }
+    }
+
+    /**
+     * Pagamentos digitados na tela, com o meio dinheiro marcado (só ele dá troco).
+     *
+     * @param  list<array{meio_pagamento_id: int, valor: string, valor_recebido?: ?string}>  $pagamentos
+     * @return list<DadosPagamento>
+     */
+    public function dadosPagamentos(array $pagamentos): array
+    {
+        $meioDinheiro = (int) Configuracao::valor(Configuracao::PDV_MEIO_DINHEIRO_ID);
+
+        return array_map(fn (array $pagamento) => new DadosPagamento(
+            meioPagamentoId: (int) $pagamento['meio_pagamento_id'],
+            valor: (string) $pagamento['valor'],
+            dinheiro: (int) $pagamento['meio_pagamento_id'] === $meioDinheiro,
+            valorRecebido: blank($pagamento['valor_recebido'] ?? null) ? null : (string) $pagamento['valor_recebido'],
+        ), $pagamentos);
+    }
+
+    /** Colaborador não dá desconto acima do limite da configuração (dono pode). */
+    public function conferirLimiteDesconto(ResultadoVenda $resultado): void
+    {
+        $limite = (string) Configuracao::valor(Configuracao::PDV_DESCONTO_MAX_COLABORADOR);
+
+        if (! auth()->user()?->ehDono() && CalculadoraVenda::excedeLimiteDesconto($resultado, $limite)) {
+            throw VendaInvalida::descontoAcimaDoLimite(Formato::percentual($limite));
+        }
+    }
+
+    /** Número sequencial do dia (recomeça a cada dia). */
+    public function proximoNumero(): int
+    {
+        return (int) Venda::query()->whereDate('created_at', today())->max('numero') + 1;
     }
 
     /** Cancela uma venda paga do caixa aberto (só o dono). */
@@ -190,11 +232,5 @@ class VendaService
         $produto = Produto::find($item['id']);
 
         return $produto->custo_incompleto ? null : (string) $produto->custo_unitario;
-    }
-
-    /** Número sequencial do dia (recomeça a cada dia). */
-    private function proximoNumero(): int
-    {
-        return (int) Venda::query()->whereDate('created_at', today())->max('numero') + 1;
     }
 }
