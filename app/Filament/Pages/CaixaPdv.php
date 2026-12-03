@@ -7,8 +7,10 @@ use App\Domain\Vendas\VendaInvalida;
 use App\Filament\Support\SoComPdv;
 use App\Models\Caixa;
 use App\Models\CaixaMovimento;
+use App\Models\Venda;
 use App\Models\VendaPagamento;
 use App\Services\CaixaService;
+use App\Services\VendaService;
 use App\Support\Formato;
 use BackedEnum;
 use Brick\Math\BigDecimal;
@@ -103,6 +105,30 @@ class CaixaPdv extends Page
         ];
     }
 
+    /** Cancelar venda do caixa aberto: só o dono, com motivo. */
+    public function cancelarAction(): Action
+    {
+        return Action::make('cancelar')
+            ->label('Cancelar')
+            ->icon(Heroicon::OutlinedXCircle)
+            ->color('danger')
+            ->size('sm')
+            ->link()
+            ->visible(fn () => auth()->user()->ehDono())
+            ->modalHeading(fn (array $arguments) => 'Cancelar a venda nº '.Venda::find($arguments['venda'] ?? null)?->numero)
+            ->modalDescription('A venda sai do caixa e do fechamento do dia. Fica no registro de ações.')
+            ->schema([
+                TextInput::make('motivo')
+                    ->required()
+                    ->maxLength(255),
+            ])
+            ->modalSubmitActionLabel('Cancelar venda')
+            ->action(function (array $data, array $arguments, Action $action, VendaService $vendas) {
+                $this->executar($action, fn () => $vendas->cancelar(Venda::findOrFail($arguments['venda']), $data['motivo']));
+                Notification::make()->success()->title('Venda cancelada')->send();
+            });
+    }
+
     private function acaoMovimento(string $tipo, Heroicon $icone, string $ajuda): Action
     {
         return Action::make($tipo)
@@ -176,6 +202,7 @@ class CaixaPdv extends Page
             'conferencia' => $caixa?->conferencia(),
             'resumo' => $caixa ? self::resumoVendas($caixa) : null,
             'movimentos' => $caixa?->movimentos()->with('usuario')->latest()->get() ?? collect(),
+            'vendas' => $caixa?->vendas()->with(['itens.produto', 'itens.combo', 'pagamentos.meio', 'usuario'])->latest('id')->get() ?? collect(),
             'anteriores' => Caixa::query()->whereNotNull('fechado_em')->with(['abertoPor', 'fechadoPor'])->latest('aberto_em')->limit(10)->get(),
         ];
     }

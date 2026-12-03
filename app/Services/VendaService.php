@@ -1,0 +1,200 @@
+<?php
+
+namespace App\Services;
+
+use App\Domain\Vendas\CalculadoraVenda;
+use App\Domain\Vendas\DadosItemVenda;
+use App\Domain\Vendas\DadosPagamento;
+use App\Domain\Vendas\ResultadoVenda;
+use App\Domain\Vendas\StatusVenda;
+use App\Domain\Vendas\VendaInvalida;
+use App\Models\Caixa;
+use App\Models\Combo;
+use App\Models\ComboItem;
+use App\Models\Configuracao;
+use App\Models\Produto;
+use App\Models\Venda;
+use App\Support\Formato;
+use Brick\Math\BigDecimal;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Ponte da venda do PDV com o banco. Os preços vêm sempre do cadastro (nunca da tela);
+ * as contas ficam em `App\Domain\Vendas\CalculadoraVenda`.
+ *
+ * Item do carrinho: ['tipo' => 'produto'|'combo', 'id' => int, 'quantidade' => string, 'desconto' => string, 'observacao' => ?string].
+ */
+class VendaService
+{
+    public const PRODUTO = 'produto';
+
+    public const COMBO = 'combo';
+
+    /**
+     * Carrinho calculado com os preços vigentes (prévia da tela e base do registro).
+     *
+     * @param  list<array<string, mixed>>  $carrinho
+     */
+    public function calcular(array $carrinho, string $descontoVenda = '0'): ResultadoVenda
+    {
+        return CalculadoraVenda::calcular($this->itens($carrinho), $descontoVenda);
+    }
+
+    /**
+     * Registra a venda paga no caixa aberto.
+     *
+     * @param  list<array<string, mixed>>  $carrinho
+     * @param  list<array{meio_pagamento_id: int, valor: string, valor_recebido?: ?string}>  $pagamentos
+     * @return array{venda: Venda, troco: BigDecimal}
+     */
+    public function registrar(Caixa $caixa, array $carrinho, string $descontoVenda, array $pagamentos): array
+    {
+        if (! $caixa->estaAberto()) {
+            throw VendaInvalida::caixaFechado();
+        }
+
+        $resultado = $this->calcular($carrinho, $descontoVenda);
+        $limite = (string) Configuracao::valor(Configuracao::PDV_DESCONTO_MAX_COLABORADOR);
+
+        if (! auth()->user()?->ehDono() && CalculadoraVenda::excedeLimiteDesconto($resultado, $limite)) {
+            throw VendaInvalida::descontoAcimaDoLimite(Formato::percentual($limite));
+        }
+
+        $meioDinheiro = (int) Configuracao::valor(Configuracao::PDV_MEIO_DINHEIRO_ID);
+        $dadosPagamentos = array_map(fn (array $pagamento) => new DadosPagamento(
+            meioPagamentoId: (int) $pagamento['meio_pagamento_id'],
+            valor: (string) $pagamento['valor'],
+            dinheiro: (int) $pagamento['meio_pagamento_id'] === $meioDinheiro,
+            valorRecebido: blank($pagamento['valor_recebido'] ?? null) ? null : (string) $pagamento['valor_recebido'],
+        ), $pagamentos);
+
+        $troco = CalculadoraVenda::troco((string) $resultado->total, $dadosPagamentos);
+
+        $venda = DB::transaction(function () use ($caixa, $carrinho, $resultado, $dadosPagamentos) {
+            $venda = Venda::create([
+                'caixa_id' => $caixa->id,
+                'numero' => $this->proximoNumero(),
+                'status' => StatusVenda::Paga,
+                'subtotal' => (string) $resultado->subtotal,
+                'desconto' => (string) $resultado->descontoVenda,
+                'total' => (string) $resultado->total,
+                'user_id' => auth()->id(),
+                'pago_em' => now(),
+            ]);
+
+            foreach ($resultado->linhas as $ordem => $linha) {
+                $item = $carrinho[$ordem];
+                $ehCombo = $item['tipo'] === self::COMBO;
+
+                $venda->itens()->create([
+                    'produto_id' => $ehCombo ? null : $item['id'],
+                    'combo_id' => $ehCombo ? $item['id'] : null,
+                    'quantidade' => $linha->item->quantidade,
+                    'preco_unitario' => $linha->item->precoUnitario,
+                    'desconto' => (string) BigDecimal::of($linha->item->desconto)->toScale(2),
+                    'desconto_rateado' => (string) $linha->descontoRateado,
+                    'valor' => (string) $linha->valor,
+                    'custo_unitario' => $this->custoUnitario($item),
+                    'composicao' => $ehCombo
+                        ? array_map(fn ($produto, $quantidade) => ['produto_id' => $produto, 'quantidade' => $quantidade], array_keys($linha->item->composicao), $linha->item->composicao)
+                        : null,
+                    'observacao' => blank($item['observacao'] ?? null) ? null : $item['observacao'],
+                    'ordem' => $ordem,
+                ]);
+            }
+
+            foreach ($dadosPagamentos as $pagamento) {
+                $venda->pagamentos()->create([
+                    'meio_pagamento_id' => $pagamento->meioPagamentoId,
+                    'valor' => $pagamento->valor,
+                    'valor_recebido' => $pagamento->dinheiro ? $pagamento->valorRecebido : null,
+                ]);
+            }
+
+            return $venda;
+        });
+
+        return ['venda' => $venda, 'troco' => $troco];
+    }
+
+    /** Cancela uma venda paga do caixa aberto (só o dono). */
+    public function cancelar(Venda $venda, string $motivo): Venda
+    {
+        if (! auth()->user()?->ehDono()) {
+            throw VendaInvalida::cancelamentoSoDono();
+        }
+
+        if (blank($motivo)) {
+            throw VendaInvalida::cancelamentoSemMotivo();
+        }
+
+        if ($venda->status === StatusVenda::Cancelada) {
+            throw VendaInvalida::vendaJaCancelada();
+        }
+
+        if (! $venda->caixa->estaAberto()) {
+            throw VendaInvalida::cancelamentoCaixaFechado();
+        }
+
+        $venda->update([
+            'status' => StatusVenda::Cancelada,
+            'motivo_cancelamento' => trim($motivo),
+            'cancelada_por_id' => auth()->id(),
+        ]);
+
+        return $venda;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $carrinho
+     * @return list<DadosItemVenda>
+     */
+    private function itens(array $carrinho): array
+    {
+        $produtos = Produto::query()
+            ->whereIn('id', array_column(array_filter($carrinho, fn ($item) => $item['tipo'] === self::PRODUTO), 'id'))
+            ->get()->keyBy('id');
+        $combos = Combo::query()->with('itens')
+            ->whereIn('id', array_column(array_filter($carrinho, fn ($item) => $item['tipo'] === self::COMBO), 'id'))
+            ->get()->keyBy('id');
+
+        return array_map(function (array $item) use ($produtos, $combos) {
+            $cadastro = $item['tipo'] === self::COMBO ? $combos->get($item['id']) : $produtos->get($item['id']);
+
+            if ($cadastro === null || ! $cadastro->ativo || ! BigDecimal::of($cadastro->preco_venda ?? '0')->isPositive()) {
+                throw VendaInvalida::itemIndisponivel();
+            }
+
+            return new DadosItemVenda(
+                nome: $cadastro->nome,
+                quantidade: (string) $item['quantidade'],
+                precoUnitario: (string) $cadastro->preco_venda,
+                desconto: blank($item['desconto'] ?? null) ? '0' : (string) $item['desconto'],
+                produtoId: $cadastro instanceof Produto ? $cadastro->id : null,
+                composicao: $cadastro instanceof Combo
+                    ? $cadastro->itens->mapWithKeys(fn (ComboItem $linha) => [$linha->produto_id => (string) $linha->quantidade])->all()
+                    : [],
+            );
+        }, array_values($carrinho));
+    }
+
+    /** Cópia do custo na hora da venda (null = custo incompleto). */
+    private function custoUnitario(array $item): ?string
+    {
+        if ($item['tipo'] === self::COMBO) {
+            $combo = Combo::with('itens.produto')->find($item['id'])->calcular();
+
+            return $combo->incompleto ? null : (string) $combo->custo;
+        }
+
+        $produto = Produto::find($item['id']);
+
+        return $produto->custo_incompleto ? null : (string) $produto->custo_unitario;
+    }
+
+    /** Número sequencial do dia (recomeça a cada dia). */
+    private function proximoNumero(): int
+    {
+        return (int) Venda::query()->whereDate('created_at', today())->max('numero') + 1;
+    }
+}

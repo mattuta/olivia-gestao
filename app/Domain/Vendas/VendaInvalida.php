@@ -69,6 +69,36 @@ final class VendaInvalida extends DomainException
         return new self('Já existe um caixa aberto. Feche-o antes de abrir outro.');
     }
 
+    public static function itemIndisponivel(): self
+    {
+        return new self('Um item do carrinho não está mais à venda (inativo ou sem preço). Tire-o e tente de novo.');
+    }
+
+    public static function descontoAcimaDoLimite(string $limite): self
+    {
+        return new self("Desconto acima de {$limite} da venda: só o dono pode dar.");
+    }
+
+    public static function cancelamentoSoDono(): self
+    {
+        return new self('Só o dono pode cancelar uma venda paga.');
+    }
+
+    public static function cancelamentoSemMotivo(): self
+    {
+        return new self('Informe o motivo do cancelamento.');
+    }
+
+    public static function vendaJaCancelada(): self
+    {
+        return new self('Esta venda já foi cancelada.');
+    }
+
+    public static function cancelamentoCaixaFechado(): self
+    {
+        return new self('O caixa desta venda já foi fechado: corrija pelo fechamento do dia.');
+    }
+
     public static function semCaixaAberto(): self
     {
         return new self('Não há caixa aberto.');

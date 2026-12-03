@@ -36,6 +36,38 @@
             @endif
         </x-filament::section>
 
+        @if ($vendas->isNotEmpty())
+            <x-filament::section heading="Vendas deste caixa" collapsible>
+                <div class="olv-rolagem">
+                    <table class="olv-tabela">
+                        <thead>
+                            <tr><th>Nº</th><th>Hora</th><th>Itens</th><th class="num">Total</th><th>Pagamento</th><th>Quem</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($vendas as $venda)
+                                @php($cancelada = $venda->status === App\Domain\Vendas\StatusVenda::Cancelada)
+                                <tr wire:key="venda-{{ $venda->id }}" @style(['opacity: .55; text-decoration: line-through' => $cancelada])>
+                                    <td>{{ $venda->numero }}</td>
+                                    <td>{{ $venda->created_at->format('H:i') }}</td>
+                                    <td>{{ $venda->itens->map(fn ($item) => Formato::quantidade($item->quantidade).'× '.$item->nome())->join(', ') }}</td>
+                                    <td class="num">{{ Formato::moeda($venda->total) }}</td>
+                                    <td>{{ $venda->pagamentos->map(fn ($pagamento) => $pagamento->meio->nome)->join(' + ') ?: 'cortesia' }}</td>
+                                    <td>{{ $venda->usuario?->name ?? '—' }}</td>
+                                    <td style="text-decoration: none;">
+                                        @if ($cancelada)
+                                            <span class="olv-nota" title="{{ $venda->motivo_cancelamento }}">Cancelada</span>
+                                        @else
+                                            {{ ($this->cancelarAction)(['venda' => $venda->id]) }}
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </x-filament::section>
+        @endif
+
         @if ($movimentos->isNotEmpty())
             <x-filament::section heading="Sangrias e suprimentos">
                 <div class="olv-rolagem">
