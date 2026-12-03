@@ -259,3 +259,13 @@ it('desligado, a tela de venda é bloqueada', function () {
     $this->get(VenderPdv::getUrl())->assertForbidden();
     $this->actingAs($this->colaborador)->get(VenderPdv::getUrl())->assertForbidden();
 });
+
+it('toque repetido no Receber depois da venda não grava outra', function () {
+    Livewire::test(VenderPdv::class)
+        ->call('adicionar', 'produto', $this->cafe->id)
+        ->call('pagarCom', $this->pix->id)
+        ->call('receber')
+        ->call('receber');
+
+    expect(Venda::count())->toBe(1);
+});

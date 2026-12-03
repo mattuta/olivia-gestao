@@ -183,6 +183,11 @@ class VenderPdv extends Page
 
     public function receber(VendaService $vendas): void
     {
+        // toque repetido depois de a venda já ter sido gravada (o carrinho foi limpo): nada a fazer
+        if ($this->carrinho === []) {
+            return;
+        }
+
         $caixa = Caixa::aberto();
 
         if ($caixa === null) {
@@ -295,6 +300,7 @@ class VenderPdv extends Page
             'pago' => $pago,
             'falta' => $total->minus($pago),
             'troco' => $troco,
+            'quantidadeItens' => BigDecimal::sum(BigDecimal::zero(), ...array_column($this->carrinho, 'quantidade')),
             'acimaDoLimite' => $resultado !== null && ! auth()->user()->ehDono() && CalculadoraVenda::excedeLimiteDesconto($resultado, $limite),
             'limite' => $limite,
         ];

@@ -42,6 +42,11 @@
         .olv-pdv-receber { width: 100%; margin-top: 12px; border: var(--olv-borda); border-radius: var(--olv-raio); background: var(--olv-amarelo); box-shadow: var(--olv-sombra); font-size: 18px; font-weight: 800; padding: 12px; }
         .olv-pdv-receber:disabled { opacity: .45; box-shadow: none; cursor: not-allowed; }
         .olv-pdv-aviso { margin-top: 8px; color: #b91c1c; font-size: 13px; font-weight: 600; }
+        .olv-pdv-atalho { display: none; }
+        @media (max-width: 900px) {
+            .olv-pdv-atalho { display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20; justify-content: space-between; align-items: center; border: var(--olv-borda); border-radius: var(--olv-raio); background: var(--olv-amarelo); box-shadow: var(--olv-sombra); padding: 10px 14px; font-weight: 800; color: var(--olv-tinta); }
+            .olv-pdv { padding-bottom: 72px; }
+        }
         .olv-pdv-troco { margin-top: 8px; background: var(--olv-amarelo); border: var(--olv-borda); border-radius: var(--olv-raio); padding: 6px 10px; font-size: 18px; font-weight: 800; display: flex; justify-content: space-between; }
     </style>
 
@@ -51,7 +56,21 @@
             <x-filament::button tag="a" :href="CaixaPdv::getUrl()" style="margin-left: 8px;">Ir para o caixa</x-filament::button>
         </x-filament::section>
     @else
-        <div class="olv-pdv">
+        {{-- Fila de toques: o Livewire junta/interrompe chamadas feitas enquanto outra está pendente;
+             aqui cada toque espera o anterior responder, para nenhum se perder no balcão. --}}
+        <div class="olv-pdv" x-data="{
+            fila: [],
+            ocupado: false,
+            enfileirar(chamada) { this.fila.push(chamada); this.processar() },
+            async processar() {
+                if (this.ocupado) return
+                this.ocupado = true
+                while (this.fila.length) {
+                    try { await this.fila.shift()() } catch (erro) { console.error(erro) }
+                }
+                this.ocupado = false
+            },
+        }">
             {{-- Produtos --}}
             <div>
                 <div class="olv-pdv-filtros">
@@ -69,7 +88,7 @@
                 <div class="olv-pdv-grade">
                     @foreach ($catalogo['itens'] as $item)
                         <button type="button" wire:key="cat-{{ $item['tipo'] }}-{{ $item['id'] }}" @class(['olv-pdv-produto', 'combo' => $item['tipo'] === 'combo'])
-                            wire:click="adicionar('{{ $item['tipo'] }}', {{ $item['id'] }})">
+                            x-on:click="enfileirar(() => $wire.adicionar('{{ $item['tipo'] }}', {{ $item['id'] }}))">
                             <strong>{{ $item['nome'] }}</strong>
                             <span>{{ Formato::moeda($item['preco']) }}</span>
                         </button>
@@ -78,7 +97,7 @@
             </div>
 
             {{-- Carrinho e pagamento --}}
-            <div class="olv-pdv-carrinho">
+            <div class="olv-pdv-carrinho" id="pedido">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <strong style="font-size: 18px;">Pedido</strong>
                     @if ($carrinho !== [])
@@ -101,9 +120,9 @@
                                 @elseif ($linha && $linha->liquido->isLessThan($linha->bruto))<small>Desconto {{ Formato::moeda($linha->bruto->minus($linha->liquido)) }}</small>@endif
                             </div>
                             <div class="olv-pdv-qtd">
-                                <button type="button" wire:click="alterarQuantidade({{ $indice }}, -1)" aria-label="Menos">−</button>
+                                <button type="button" x-on:click="enfileirar(() => $wire.alterarQuantidade({{ $indice }}, -1))" aria-label="Menos">−</button>
                                 <span>{{ Formato::quantidade($item['quantidade']) }}</span>
-                                <button type="button" wire:click="alterarQuantidade({{ $indice }}, 1)" aria-label="Mais">+</button>
+                                <button type="button" x-on:click="enfileirar(() => $wire.alterarQuantidade({{ $indice }}, 1))" aria-label="Mais">+</button>
                             </div>
                             <div class="olv-pdv-valor">{{ $linha ? Formato::moeda($linha->liquido) : '—' }}</div>
                         </div>
@@ -189,7 +208,7 @@
                     @endif
 
                     @php($podeReceber = $resultado && ! $erro && ! $acimaDoLimite && ($resultado->total->isZero() || ($pagamentos !== [] && $falta->isZero())))
-                    <button type="button" class="olv-pdv-receber" wire:click="receber" wire:loading.attr="disabled" @disabled(! $podeReceber)>
+                    <button type="button" class="olv-pdv-receber" x-on:click="enfileirar(() => $wire.receber())" x-bind:disabled="ocupado || {{ $podeReceber ? 'false' : 'true' }}" @disabled(! $podeReceber)>
                         @if ($resultado && $resultado->total->isZero())
                             Registrar cortesia
                         @else
@@ -199,5 +218,13 @@
                 @endif
             </div>
         </div>
+
+        {{-- Celular: o pedido fica abaixo da grade; a barra leva até ele --}}
+        @if ($carrinho !== [])
+            <a href="#pedido" class="olv-pdv-atalho">
+                <span>{{ Formato::quantidade($quantidadeItens) }} {{ $quantidadeItens->isEqualTo(1) ? 'item' : 'itens' }} · {{ $resultado ? Formato::moeda($resultado->total) : '—' }}</span>
+                <span>Ver pedido ↓</span>
+            </a>
+        @endif
     @endif
 </x-filament-panels::page>
