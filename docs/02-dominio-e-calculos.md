@@ -343,3 +343,30 @@ vendas por produto = Σ quantidade dos itens de produto
 - Grava pelos models do fechamento: período automático do mês, metas, estoque e registro de ações seguem como no fechamento digitado.
 
 O CMV teórico continua usando o preço de tabela (seção 7.1); o **CMV praticado** (com descontos, cortesias e combos) fica para a fase 19b, em tela própria.
+
+### 15.6 Mesas e divisão da conta (fase 19c)
+
+Mesa **sem cadastro**: abre-se uma conta digitando o número (texto livre, até 30 caracteres, espaços normalizados; "7", "Varanda 2"). Uma conta aberta por número (sem diferenciar maiúsculas). A conta da mesa é uma venda `aberta` com o número; **sem taxa de serviço**.
+
+- **Lançar**: o pedido montado na tela vira itens da conta com preço, custo e composição do combo **da hora do lançamento**. Dá para lançar várias vezes.
+- **Recalcular** a cada mudança: a conta é recalculada a partir dos itens gravados (seção 15.1, com o desconto da conta rateado). O total não pode ficar menor que o já pago.
+- **Desconto da conta** (R$; o % vira R$ sobre o subtotal): só antes do primeiro pagamento; limite do colaborador como no balcão.
+- **Tirar item**: só item ainda não pago.
+- **Trocar de mesa**: só para um número livre. **Juntar**: itens e pagamentos da origem vão para o destino; a origem fica cancelada ("Juntada na mesa X").
+
+Receber uma **parte**:
+```
+restante       = total − Σ pagamentos da conta
+parte (tudo)   = restante
+parte (iguais) = primeira de partes_iguais(restante, pessoas)
+parte (itens)  = Σ valor dos itens escolhidos (não pagos) → ficam pagos
+partes_iguais(v, n): base = v ÷ n (2 casas, para baixo); primeira = v − base × (n − 1)
+0 < parte ≤ restante;   Σ pagamentos da parte = parte (troco como no balcão, 15.2)
+```
+Quando `parte = restante`, a conta vira **paga** (e os itens que faltavam ficam pagos). As formas podem ser misturadas: a conta fecha sempre pelo total.
+
+- O dinheiro de cada parte entra no dinheiro esperado da gaveta na hora (pagamentos de vendas não canceladas).
+- No fechamento do dia, a mesa é **uma** venda: um atendimento, com o total da conta; o mesmo meio pago em várias partes é somado.
+- O caixa não fecha com conta aberta.
+
+Exemplo: Mesa 7 com 2 cafés (3,25), 2 pães de queijo (4,00) e 1 suco (3,00) = 17,50 → 3 partes iguais: 5,84 + 5,83 + 5,83. Com 10% de desconto (1,75): 15,75; os cafés por itens (5,85), o resto (9,90) em 2: 4,95 + 4,95.

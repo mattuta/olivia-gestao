@@ -184,14 +184,14 @@ Módulo **à parte**, que não pode comprometer o que já funciona (seção 15 d
 - [ ] Vendas por hora (faturamento por hora real)
 - [ ] Impressão de pedido em 80 mm pelo navegador
 
-### 19c — Mesas (proposta, aguardando aprovação)
+### 19c — Mesas ✅ (concluída em 2026-12-03)
 Decisões do dono (2026-12-03): número da mesa variável, conta **por mesa**, **sem taxa de serviço**, **dividir a conta**.
-- [ ] Mesa sem cadastro fixo: abre-se uma conta digitando o número (qualquer, ex.: 7, 12, "Varanda 2"); só uma conta aberta por número; a mesa "existe" enquanto a conta está aberta
-- [ ] Tela **Mesas** no PDV: mapa (grade de cartões) das mesas abertas, com tempo desde a abertura, nº de itens e total até agora; botão "Abrir mesa"
-- [ ] Conta da mesa = venda `aberta` ligada ao número (`vendas.mesa`, nova coluna só na tabela do PDV); tocar na mesa abre a tela de venda com os itens dela e "Lançar na mesa" (grava sem receber); trocar o número (transferir) e juntar duas mesas
-- [ ] **Dividir a conta**: em partes iguais (N pessoas, centavos no primeiro) ou por itens (escolhe os itens de cada parte); cada parte é recebida com seus meios e troco; a conta fecha quando tudo foi pago
-- [ ] Regras: caixa não fecha com mesa aberta (já vale); só a venda paga entra no fechamento do dia; desconto e cortesia como no balcão
-- [ ] Casos de teste 19.10+ (divisão igual e por itens com rateio de desconto, transferência, junção)
+- [x] Mesa sem cadastro fixo: abre-se uma conta digitando o número (qualquer, ex.: 7, 12, "Varanda 2"); só uma conta aberta por número; a mesa "existe" enquanto a conta está aberta
+- [x] Tela **Mesas** no PDV: mapa (grade de cartões) das mesas abertas, com tempo desde a abertura, nº de itens e total até agora; botão "Abrir mesa"
+- [x] Conta da mesa = venda `aberta` ligada ao número (`vendas.mesa`, nova coluna só na tabela do PDV); tocar na mesa abre a tela de venda com os itens dela e "Lançar na mesa" (grava sem receber); trocar o número (transferir) e juntar duas mesas
+- [x] **Dividir a conta**: em partes iguais (N pessoas, centavos no primeiro) ou por itens (escolhe os itens de cada parte); cada parte é recebida com seus meios e troco; a conta fecha quando tudo foi pago
+- [x] Regras: caixa não fecha com mesa aberta (já vale); só a venda paga entra no fechamento do dia; desconto e cortesia como no balcão
+- [x] Casos 19.10–19.14 (divisão igual e por itens com rateio de desconto, troco, fechamento do dia, troca e junção de mesas); telas Mesas e conta da mesa conferidas no navegador
 
 ## Fase final — Manual de uso ✅ (concluída em 2026-11-13)
 - [x] Manual em Markdown em `docs/manual/` (um arquivo por capítulo), mostrado na página **Ajuda** do sistema (`Str::markdown`, sem pacote novo)

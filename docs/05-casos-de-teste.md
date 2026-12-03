@@ -181,3 +181,15 @@ Produtos: Café coado 100 ml **3,25** (custo 0,7759), Pão de queijo **4,00** (c
 | 19.7 | Dia com 19.1, 19.2, 19.4 (Crédito 10,00), 19.5 e uma venda cancelada (1 café, Pix 3,25) | Dinheiro **17,50**, Pix **5,00**, Crédito **10,00**; faturamento **32,50**; nº de vendas **3**; vendas: Café coado **3**, Pão de queijo **7**; a cancelada não entra |
 | 19.8 | Já existe fechamento digitado no dia (com sobras e observação) | sem confirmação nada muda; confirmado → pagamentos, vendas, faturamento e nº de vendas do PDV; sobras e observação mantidas |
 | 19.9 | `pdv_ativo` desligado | menu, permissões e Início iguais aos de antes da fase (só o dono vê a mais **Configuração do PDV**); telas do PDV bloqueadas (403) para todos |
+
+### 19.10–19.14 Mesas (fase 19c)
+
+Mesa 7: 2 cafés (3,25), 2 pães de queijo (4,00) e 1 suco (3,00).
+
+| Caso | Cenário | Esperado |
+|---|---|---|
+| 19.10 | Lançar em duas vezes e dividir em 3 partes iguais | total **17,50**; partes **5,84 / 5,83 / 5,83**; depois da terceira a conta fica paga, com 3 pagamentos |
+| 19.11 | Desconto da conta 1,75 (10%); os cafés por itens no Pix | itens **5,85 / 7,20 / 2,70**, total **15,75**; parte dos cafés **5,85**; depois disso o desconto não muda e os cafés não saem nem são pagos de novo |
+| 19.12 | O resto (9,90) em 2 partes; uma em dinheiro com nota de 10 | partes **4,95 / 4,95**; troco **5,05**; parte de 5,00 → bloqueia (passa do que falta); fechamento do dia: **1** atendimento, faturamento **15,75** (Pix somado das duas partes); gaveta esperada **104,95** |
+| 19.13 | Mesa 9 aberta (suco, 1,00 pago); trocar a 7 para 9; trocar para "Varanda 2"; juntar na 9 | trocar para 9 → bloqueia; vira "Varanda 2"; juntada: mesa 9 com total **20,50**, falta **19,50**, 4 itens; a 7 fica cancelada "Juntada na mesa 9" |
+| 19.14 | Abrir a 7 de novo; número em branco; fechar o caixa com a 7 aberta | bloqueia nos três |

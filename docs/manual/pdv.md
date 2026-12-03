@@ -10,7 +10,7 @@ O PDV é a venda no balcão: a tela de venda, o caixa e o troco. É **controle i
 
 ## Gestão e PDV
 
-Com o PDV ligado, aparece ao lado da logo o seletor **GESTÃO | PDV**: um toque troca de módulo. O PDV tem menu próprio no alto (**Vender** e **Caixa**), e o menu da Gestão não muda. No celular, o seletor fica no alto do menu (botão ☰).
+Com o PDV ligado, aparece ao lado da logo o seletor **GESTÃO | PDV**: um toque troca de módulo. O PDV tem menu próprio no alto (**Vender**, **Mesas** e **Caixa**), e o menu da Gestão não muda. No celular, o seletor fica no alto do menu (botão ☰).
 
 O endereço do PDV é o mesmo do sistema trocando `/admin` por `/pdv` (ex.: `http://192.168.0.10:8000/pdv`). Vale deixar o tablet do balcão já nele.
 
@@ -37,6 +37,33 @@ O endereço do PDV é o mesmo do sistema trocando `/admin` por `/pdv` (ex.: `htt
 O preço é sempre o da ficha do produto (ou do combo) na hora da venda. A venda guarda uma cópia do preço e do custo daquele momento. No combo, guarda também os produtos que ele tinha.
 
 No celular, a barra amarela no pé da tela mostra o total e leva até o pedido.
+
+## Mesas
+
+**PDV → Mesas** mostra o mapa das mesas abertas: número, total até agora, quantos itens e há quanto tempo está aberta. Em creme, a mesa que já pagou uma parte. A mesa não tem cadastro: ela existe enquanto a conta está aberta.
+
+- **Abrir mesa**: digite o número (qualquer um: 7, 12, "Varanda 2"). Não dá para abrir duas contas no mesmo número.
+- Toque na mesa para abrir a conta. Monte o pedido na grade, como no balcão, e toque em **Lançar na mesa**. Dá para lançar quantas vezes precisar. O preço e o custo são os da hora do lançamento.
+- **Na mesa** lista o que já foi lançado; **✕** tira um item que ainda não foi pago.
+- **Desconto na conta** (R$ ou %), só antes do primeiro pagamento. Fica dividido entre os itens, como no balcão.
+- **Trocar de mesa** muda o número (a mesa nova precisa estar livre). **Juntar com outra mesa** leva os itens e o que já foi pago para a outra conta.
+- **Cancelar conta** é só do dono.
+
+Não há taxa de serviço.
+
+## Dividir a conta
+
+Em **Receber**, escolha como a próxima parte é paga:
+
+- **Tudo**: o que falta, de uma vez.
+- **Partes iguais**: escolha em quantas pessoas dividir o que falta. Os centavos que sobram vão para a primeira parte (R$ 17,50 por 3 = 5,84 + 5,83 + 5,83). A cada parte recebida, uma pessoa a menos.
+- **Por itens**: marque os itens de quem está pagando. Eles ficam como **pago** e não podem ser pagos de novo nem tirados da conta.
+
+Cada parte é recebida com os seus meios e troco, como uma venda de balcão, e o dinheiro já conta na gaveta. Dá para misturar: uma pessoa paga os itens dela e o resto divide em partes iguais. A conta fecha sozinha quando tudo foi pago e volta para o mapa.
+
+No fechamento do dia, cada mesa conta como **um** atendimento, com o total da conta.
+
+O caixa não fecha com mesa aberta: receba ou cancele antes.
 
 ## Desconto e cortesia
 

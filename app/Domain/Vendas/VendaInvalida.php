@@ -151,7 +151,7 @@ final class VendaInvalida extends DomainException
 
     public static function vendaEmAberto(): self
     {
-        return new self('Há venda em aberto neste caixa. Receba ou cancele antes de fechar.');
+        return new self('Há mesa ou venda em aberto neste caixa. Receba ou cancele antes de fechar.');
     }
 
     public static function semMeioDinheiro(): self

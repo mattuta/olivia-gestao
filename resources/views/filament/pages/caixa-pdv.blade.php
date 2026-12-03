@@ -51,13 +51,14 @@
                 <div class="olv-rolagem">
                     <table class="olv-tabela">
                         <thead>
-                            <tr><th>Nº</th><th>Hora</th><th>Itens</th><th class="num">Total</th><th>Pagamento</th><th>Quem</th><th></th></tr>
+                            <tr><th>Nº</th><th>Mesa</th><th>Hora</th><th>Itens</th><th class="num">Total</th><th>Pagamento</th><th>Quem</th><th></th></tr>
                         </thead>
                         <tbody>
                             @foreach ($vendas as $venda)
                                 @php($cancelada = $venda->status === App\Domain\Vendas\StatusVenda::Cancelada)
                                 <tr wire:key="venda-{{ $venda->id }}" @style(['opacity: .55; text-decoration: line-through' => $cancelada])>
                                     <td>{{ $venda->numero }}</td>
+                                    <td>{{ $venda->mesa ?? "—" }}{{ $venda->status === App\Domain\Vendas\StatusVenda::Aberta ? " (aberta)" : "" }}</td>
                                     <td>{{ $venda->created_at->format('H:i') }}</td>
                                     <td>{{ $venda->itens->map(fn ($item) => Formato::quantidade($item->quantidade).'× '.$item->nome())->join(', ') }}</td>
                                     <td class="num">{{ Formato::moeda($venda->total) }}</td>

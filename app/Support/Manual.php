@@ -22,6 +22,8 @@ use App\Filament\Pages\SaldoEstoque;
 use App\Filament\Pages\Simulador;
 use App\Filament\Pages\SimuladorCenarios;
 use App\Filament\Pdv\Pages\CaixaPdv;
+use App\Filament\Pdv\Pages\ContaMesaPdv;
+use App\Filament\Pdv\Pages\MesasPdv;
 use App\Filament\Pdv\Pages\VenderPdv;
 use App\Filament\Resources\CalendarioExcecoes\CalendarioExcecaoResource;
 use App\Filament\Resources\Combos\ComboResource;
@@ -61,7 +63,7 @@ class Manual
         'metas' => 'Metas e índices',
         'contas' => 'Contas fixas e contas a pagar',
         'dia-a-dia' => 'Dia a dia e acompanhamento',
-        'pdv' => 'PDV: venda no balcão e caixa',
+        'pdv' => 'PDV: balcão, mesas e caixa',
         'estoque' => 'Estoque e CMV real',
         'cardapio' => 'Cardápio: engenharia e planejamento',
         'custos' => 'Histórico e alta de custo',
@@ -111,6 +113,8 @@ class Manual
         ConfiguracaoPdv::class => ['pdv#ligar-o-pdv', null],
         VenderPdv::class => ['pdv#vender', 'equipe#vender-no-pdv'],
         CaixaPdv::class => ['pdv#caixa', 'equipe#caixa'],
+        MesasPdv::class => ['pdv#mesas', 'equipe#mesas'],
+        ContaMesaPdv::class => ['pdv#dividir-a-conta', 'equipe#mesas'],
         UsuarioResource::class => ['pessoas#usuarios', null],
         RegistroAtividadeResource::class => ['pessoas#registro-de-acoes', null],
     ];

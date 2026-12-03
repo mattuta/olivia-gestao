@@ -3,6 +3,8 @@
 use App\Domain\Vendas\DivisaoConta;
 use App\Domain\Vendas\StatusVenda;
 use App\Domain\Vendas\VendaInvalida;
+use App\Filament\Pdv\Pages\ContaMesaPdv;
+use App\Filament\Pdv\Pages\MesasPdv;
 use App\Models\Caixa;
 use App\Models\Configuracao;
 use App\Models\MeioPagamento;
@@ -14,6 +16,7 @@ use App\Services\FechamentoPdvService;
 use App\Services\MesaService;
 use App\Services\VendaService;
 use App\Support\Perfil;
+use Livewire\Livewire;
 
 /** Casos 19.10–19.14: Mesa 7 com 2 cafés (3,25), 2 pães de queijo (4,00) e 1 suco (3,00) = 17,50. */
 beforeEach(function () {
@@ -162,4 +165,98 @@ it('remover item não pago refaz o total; cancelar a conta é do dono', function
 
     expect(fn () => $this->mesas->lancar($conta->refresh(), pedidoMesa($this)))->toThrow(VendaInvalida::class, 'não está mais aberta')
         ->and(Caixa::aberto()->vendas()->where('status', StatusVenda::Aberta)->count())->toBe(0);
+});
+
+it('pela tela: abre a mesa no mapa, lança, divide por itens e em partes iguais até fechar', function () {
+    Livewire::test(MesasPdv::class)
+        ->assertSee('Nenhuma mesa aberta')
+        ->callAction('abrirMesa', data: ['mesa' => '7'])
+        ->assertRedirect(ContaMesaPdv::urlDa(Venda::sole()));
+
+    $conta = Venda::sole();
+
+    $tela = Livewire::test(ContaMesaPdv::class, ['conta' => $conta->id])
+        ->assertSee('Mesa 7')
+        ->call('adicionar', 'produto', $this->cafe->id)
+        ->call('adicionar', 'produto', $this->cafe->id)
+        ->call('adicionar', 'produto', $this->pao->id)
+        ->call('adicionar', 'produto', $this->pao->id)
+        ->assertSee('Lançar na mesa R$ 14,50')
+        ->call('lancar')
+        ->assertSet('carrinho', [])
+        ->call('adicionar', 'produto', $this->suco->id)
+        ->call('lancar')
+        ->assertSee('R$ 17,50');
+
+    $cafes = $conta->itens()->where('produto_id', $this->cafe->id)->sole();
+
+    // por itens: os cafés no Pix
+    $tela->call('escolherModo', ContaMesaPdv::ITENS)
+        ->call('alternarItem', $cafes->id)
+        ->assertSee('Receber R$ 6,50')
+        ->call('pagarCom', $this->pix->id)
+        ->call('receber')
+        ->assertNotified('Parte recebida: R$ 6,50')
+        ->assertSee('Pago');
+
+    // o resto (11,00) em 2 partes iguais
+    $tela->call('escolherModo', ContaMesaPdv::IGUAIS)
+        ->assertSee('Partes: R$ 5,50 · R$ 5,50')
+        ->call('pagarCom', $this->dinheiro->id)
+        ->set("pagamentos.{$this->dinheiro->id}.recebido", '10')
+        ->assertSee('R$ 4,50')
+        ->call('receber')
+        ->assertSet('pessoas', 1)
+        ->call('pagarCom', $this->pix->id)
+        ->call('receber')
+        ->assertNotified('Mesa 7 paga: R$ 17,50')
+        ->assertRedirect(MesasPdv::getUrl(panel: 'pdv'));
+
+    expect($conta->refresh()->status)->toBe(StatusVenda::Paga)
+        ->and($conta->pagamentos()->count())->toBe(3);
+
+    Livewire::test(MesasPdv::class)->assertSee('Nenhuma mesa aberta');
+});
+
+it('pela tela: mapa das mesas abertas, trocar e juntar', function () {
+    $sete = mesa7($this);
+    $nove = $this->mesas->abrir($this->caixa, '9');
+    $this->mesas->receber($sete, pix($this, '2.50'), '2.50');
+
+    Livewire::test(MesasPdv::class)
+        ->assertSeeInOrder(['7', 'R$ 17,50', '5 itens', 'Falta', 'R$ 15,00', '9', 'R$ 0,00'])
+        ->assertSee('2 mesas abertas');
+
+    Livewire::test(ContaMesaPdv::class, ['conta' => $nove->id])
+        ->callAction('transferir', data: ['mesa' => '7'])
+        ->assertNotified('A mesa 7 já está aberta.');
+
+    Livewire::test(ContaMesaPdv::class, ['conta' => $nove->id])
+        ->callAction('transferir', data: ['mesa' => '10'])
+        ->assertNotified('A conta agora é da mesa 10');
+
+    Livewire::test(ContaMesaPdv::class, ['conta' => $nove->id])
+        ->callAction('juntar', data: ['destino' => $sete->id])
+        ->assertRedirect(ContaMesaPdv::urlDa($sete));
+
+    expect($this->mesas->abertas()->pluck('mesa')->all())->toBe(['7']);
+});
+
+it('conta que não está aberta volta para o mapa; desconto só antes de pagar', function () {
+    $conta = mesa7($this);
+
+    Livewire::test(ContaMesaPdv::class, ['conta' => $conta->id])
+        ->set('tipoDescontoConta', 'percentual')
+        ->set('descontoConta', '10')
+        ->call('aplicarDesconto')
+        ->assertSee('R$ 15,75')
+        ->assertSee('Desconto na conta');
+
+    $this->mesas->receber($conta, pix($this, '1.00'), '1.00');
+
+    Livewire::test(ContaMesaPdv::class, ['conta' => $conta->id])->assertDontSee('Desconto na conta');
+
+    $this->mesas->receber($conta->refresh(), pix($this, '14.75'));
+
+    Livewire::test(ContaMesaPdv::class, ['conta' => $conta->id])->assertRedirect(MesasPdv::getUrl(panel: 'pdv'));
 });
