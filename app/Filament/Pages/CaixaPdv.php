@@ -1,0 +1,207 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Domain\Vendas\StatusVenda;
+use App\Domain\Vendas\VendaInvalida;
+use App\Filament\Support\SoComPdv;
+use App\Models\Caixa;
+use App\Models\CaixaMovimento;
+use App\Models\VendaPagamento;
+use App\Services\CaixaService;
+use App\Support\Formato;
+use BackedEnum;
+use Brick\Math\BigDecimal;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Text;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
+
+/**
+ * Caixa do PDV: abrir com fundo de troco, sangria e suprimento, fechar contando o dinheiro da gaveta.
+ */
+class CaixaPdv extends Page
+{
+    use SoComPdv;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Dia a dia';
+
+    protected static ?string $navigationLabel = 'Caixa';
+
+    protected static ?string $title = 'Caixa';
+
+    protected static ?string $slug = 'pdv/caixa';
+
+    protected static ?int $navigationSort = -1;
+
+    protected string $view = 'filament.pages.caixa-pdv';
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('abrir')
+                ->label('Abrir caixa')
+                ->icon(Heroicon::OutlinedLockOpen)
+                ->visible(fn () => Caixa::aberto() === null)
+                ->fillForm(fn (CaixaService $caixas) => ['fundo_troco' => $caixas->fundoSugerido()])
+                ->schema([
+                    TextInput::make('fundo_troco')
+                        ->label('Fundo de troco')
+                        ->helperText('Dinheiro que já está na gaveta ao abrir.')
+                        ->prefix('R$')
+                        ->numeric()
+                        ->required()
+                        ->rules(['gte:0']),
+                    Textarea::make('observacoes')
+                        ->label('Observações'),
+                ])
+                ->action(function (array $data, Action $action, CaixaService $caixas) {
+                    $this->executar($action, fn () => $caixas->abrir((string) $data['fundo_troco'], $data['observacoes'] ?? null));
+                    Notification::make()->success()->title('Caixa aberto')->send();
+                }),
+            $this->acaoMovimento(CaixaMovimento::SUPRIMENTO, Heroicon::OutlinedPlusCircle, 'Dinheiro colocado na gaveta (ex.: mais troco).'),
+            $this->acaoMovimento(CaixaMovimento::SANGRIA, Heroicon::OutlinedMinusCircle, 'Dinheiro tirado da gaveta (ex.: depósito, pagamento de fornecedor).'),
+            Action::make('fechar')
+                ->label('Fechar caixa')
+                ->icon(Heroicon::OutlinedLockClosed)
+                ->color('danger')
+                ->visible(fn () => Caixa::aberto() !== null)
+                ->modalDescription('Conte o dinheiro da gaveta (com o fundo de troco).')
+                ->schema([
+                    TextInput::make('dinheiro_contado')
+                        ->label('Dinheiro contado na gaveta')
+                        ->prefix('R$')
+                        ->numeric()
+                        ->required()
+                        ->rules(['gte:0'])
+                        ->live(debounce: 400),
+                    Text::make(fn (Get $get) => $this->previaFechamento($get('dinheiro_contado'))),
+                    Textarea::make('observacoes')
+                        ->label('Observações'),
+                ])
+                ->modalSubmitActionLabel('Fechar caixa')
+                ->action(function (array $data, Action $action, CaixaService $caixas) {
+                    $caixa = null;
+                    $this->executar($action, function () use (&$caixa, $caixas, $data) {
+                        $caixa = $caixas->fechar(self::caixaAberto(), (string) $data['dinheiro_contado'], $data['observacoes'] ?? null);
+                    });
+
+                    $diferenca = $caixa->conferencia()->diferenca;
+                    Notification::make()->success()
+                        ->title('Caixa fechado')
+                        ->body('Diferença: '.self::textoDiferenca($diferenca))
+                        ->send();
+                }),
+        ];
+    }
+
+    private function acaoMovimento(string $tipo, Heroicon $icone, string $ajuda): Action
+    {
+        return Action::make($tipo)
+            ->label(CaixaMovimento::TIPOS[$tipo])
+            ->icon($icone)
+            ->color('gray')
+            ->visible(fn () => Caixa::aberto() !== null)
+            ->schema([
+                TextInput::make('valor')
+                    ->prefix('R$')
+                    ->numeric()
+                    ->required()
+                    ->rules(['gt:0'])
+                    ->helperText($ajuda),
+                TextInput::make('motivo'),
+            ])
+            ->action(function (array $data, Action $action, CaixaService $caixas) use ($tipo) {
+                $this->executar($action, fn () => $caixas->movimentar(self::caixaAberto(), $tipo, (string) $data['valor'], $data['motivo'] ?? null));
+                Notification::make()->success()->title(CaixaMovimento::TIPOS[$tipo].' lançada: '.Formato::moeda($data['valor']))->send();
+            });
+    }
+
+    /** O caixa aberto, ou erro de regra se outro aparelho já o fechou. */
+    private static function caixaAberto(): Caixa
+    {
+        return Caixa::aberto() ?? throw VendaInvalida::semCaixaAberto();
+    }
+
+    /** Erro de regra vira aviso e o modal continua aberto. */
+    private function executar(Action $action, callable $operacao): void
+    {
+        try {
+            $operacao();
+        } catch (VendaInvalida $erro) {
+            Notification::make()->danger()->title($erro->getMessage())->send();
+            $action->halt();
+        }
+    }
+
+    private function previaFechamento(mixed $contado): string
+    {
+        $caixa = Caixa::aberto();
+
+        if ($caixa === null) {
+            return '';
+        }
+
+        $valido = is_numeric($contado) && BigDecimal::of((string) $contado)->isGreaterThanOrEqualTo(0);
+        $conferencia = $caixa->conferencia($valido ? (string) $contado : null);
+
+        return 'Esperado na gaveta: '.Formato::moeda($conferencia->esperado)
+            .($conferencia->diferenca !== null ? ' · Diferença: '.self::textoDiferenca($conferencia->diferenca) : '');
+    }
+
+    public static function textoDiferenca(?BigDecimal $diferenca): string
+    {
+        return match (true) {
+            $diferenca === null => '—',
+            $diferenca->isZero() => 'confere',
+            $diferenca->isPositive() => 'sobra de '.Formato::moeda($diferenca),
+            default => 'falta de '.Formato::moeda($diferenca->abs()),
+        };
+    }
+
+    protected function getViewData(): array
+    {
+        $caixa = Caixa::aberto();
+
+        return [
+            'caixa' => $caixa,
+            'conferencia' => $caixa?->conferencia(),
+            'resumo' => $caixa ? self::resumoVendas($caixa) : null,
+            'movimentos' => $caixa?->movimentos()->with('usuario')->latest()->get() ?? collect(),
+            'anteriores' => Caixa::query()->whereNotNull('fechado_em')->with(['abertoPor', 'fechadoPor'])->latest('aberto_em')->limit(10)->get(),
+        ];
+    }
+
+    /** @return array{quantidade: int, total: BigDecimal, porMeio: array<string, BigDecimal>} */
+    public static function resumoVendas(Caixa $caixa): array
+    {
+        $pagas = $caixa->vendas()->where('status', StatusVenda::Paga);
+        $porMeio = [];
+
+        $pagamentos = VendaPagamento::query()
+            ->with('meio')
+            ->whereHas('venda', fn (Builder $venda) => $venda->where('caixa_id', $caixa->id)->where('status', StatusVenda::Paga))
+            ->get();
+
+        foreach ($pagamentos as $pagamento) {
+            $nome = $pagamento->meio->nome;
+            $porMeio[$nome] = ($porMeio[$nome] ?? BigDecimal::zero())->plus($pagamento->valor);
+        }
+
+        ksort($porMeio);
+
+        return [
+            'quantidade' => (clone $pagas)->count(),
+            'total' => BigDecimal::sum(BigDecimal::zero(), ...array_map('strval', (clone $pagas)->pluck('total')->all())),
+            'porMeio' => $porMeio,
+        ];
+    }
+}

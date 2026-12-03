@@ -58,4 +58,34 @@ final class VendaInvalida extends DomainException
     {
         return new self('Fundo de troco, sangria, suprimento e dinheiro contado não podem ser negativos.');
     }
+
+    public static function movimentoInvalido(): self
+    {
+        return new self('O valor da sangria ou do suprimento deve ser maior que zero.');
+    }
+
+    public static function caixaJaAberto(): self
+    {
+        return new self('Já existe um caixa aberto. Feche-o antes de abrir outro.');
+    }
+
+    public static function semCaixaAberto(): self
+    {
+        return new self('Não há caixa aberto.');
+    }
+
+    public static function caixaFechado(): self
+    {
+        return new self('Este caixa já foi fechado.');
+    }
+
+    public static function vendaEmAberto(): self
+    {
+        return new self('Há venda em aberto neste caixa. Receba ou cancele antes de fechar.');
+    }
+
+    public static function semMeioDinheiro(): self
+    {
+        return new self('Escolha qual meio de pagamento é o dinheiro na Configuração do PDV antes de abrir o caixa.');
+    }
 }

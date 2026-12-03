@@ -161,7 +161,7 @@ Evolução da fase 16, a partir dos coeficientes por unidade que o `ExplosorFich
 ## Fase 19 — PDV (venda no balcão)
 Módulo **à parte**, que não pode comprometer o que já funciona (seção 15 de `02-dominio-e-calculos.md`):
 - só tabelas novas; nenhuma coluna, regra ou cálculo existente muda
-- desligado por padrão (`pdv_ativo`); desligado, menu, permissões e Início ficam iguais
+- desligado por padrão (`pdv_ativo`); desligado, menu, permissões e Início ficam iguais — a única coisa a mais é **Sistema → Configuração do PDV**, só para o dono, onde ele é ligado
 - único contato com o sistema: **fechar o caixa gera o fechamento do dia**, pelos models do fechamento; fechamento já existente só é substituído com confirmação (sobras, horas e observações ficam)
 - feito no branch `pdv`; a suíte inteira e os casos de `05-casos-de-teste.md` verdes em cada commit
 - não é fiscal (sem NFC-e), sem integração com maquininha (TEF), sem impressora térmica

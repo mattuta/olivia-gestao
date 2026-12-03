@@ -1,0 +1,145 @@
+<?php
+
+use App\Domain\Vendas\StatusVenda;
+use App\Domain\Vendas\VendaInvalida;
+use App\Filament\Pages\CaixaPdv;
+use App\Filament\Pages\ConfiguracaoPdv;
+use App\Models\Caixa;
+use App\Models\CaixaMovimento;
+use App\Models\Configuracao;
+use App\Models\MeioPagamento;
+use App\Models\User;
+use App\Models\Venda;
+use App\Services\CaixaService;
+use App\Support\Perfil;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    $this->travelTo('2026-12-02 07:00');
+    $this->dono = User::factory()->create(['perfil' => Perfil::Dono]);
+    $this->colaborador = User::factory()->create(['perfil' => Perfil::Colaborador]);
+    $this->dinheiro = MeioPagamento::create(['nome' => 'Dinheiro']);
+    $this->pix = MeioPagamento::create(['nome' => 'Pix']);
+});
+
+function ligarPdv(object $teste): void
+{
+    Configuracao::definir(Configuracao::PDV_ATIVO, '1');
+    Configuracao::definir(Configuracao::PDV_MEIO_DINHEIRO_ID, (string) $teste->dinheiro->id);
+}
+
+it('desligado, o caixa não existe para ninguém e só o dono vê a configuração do PDV', function () {
+    $this->actingAs($this->dono);
+    $this->get(CaixaPdv::getUrl())->assertForbidden();
+    $this->get(ConfiguracaoPdv::getUrl())->assertOk();
+
+    $this->actingAs($this->colaborador);
+    $this->get(CaixaPdv::getUrl())->assertForbidden();
+    $this->get(ConfiguracaoPdv::getUrl())->assertForbidden();
+});
+
+it('o dono liga o PDV escolhendo o meio dinheiro', function () {
+    $this->actingAs($this->dono);
+
+    Livewire::test(ConfiguracaoPdv::class)
+        ->fillForm([Configuracao::PDV_ATIVO => true, Configuracao::PDV_MEIO_DINHEIRO_ID => null])
+        ->call('salvar')
+        ->assertHasFormErrors([Configuracao::PDV_MEIO_DINHEIRO_ID => 'required']);
+
+    expect(Configuracao::pdvAtivo())->toBeFalse();
+
+    Livewire::test(ConfiguracaoPdv::class)
+        ->fillForm([Configuracao::PDV_ATIVO => true, Configuracao::PDV_MEIO_DINHEIRO_ID => $this->dinheiro->id, Configuracao::PDV_DESCONTO_MAX_COLABORADOR => '15'])
+        ->call('salvar')
+        ->assertHasNoFormErrors();
+
+    expect(Configuracao::pdvAtivo())->toBeTrue()
+        ->and(Configuracao::valor(Configuracao::PDV_MEIO_DINHEIRO_ID))->toBe((string) $this->dinheiro->id)
+        ->and(Configuracao::valor(Configuracao::PDV_DESCONTO_MAX_COLABORADOR))->toBe('0.1500');
+
+    $this->actingAs($this->colaborador)->get(CaixaPdv::getUrl())->assertOk();
+});
+
+it('o colaborador abre, lança sangria e suprimento e fecha o caixa com a diferença (19.6)', function () {
+    ligarPdv($this);
+    $this->actingAs($this->colaborador);
+
+    Livewire::test(CaixaPdv::class)
+        ->assertSee('Nenhum caixa aberto')
+        ->assertActionHidden('fechar')
+        ->callAction('abrir', data: ['fundo_troco' => '100.00'])
+        ->assertHasNoActionErrors()
+        ->assertActionHidden('abrir')
+        ->callAction(CaixaMovimento::SUPRIMENTO, data: ['valor' => '50.00', 'motivo' => 'troco'])
+        ->callAction(CaixaMovimento::SANGRIA, data: ['valor' => '80.00', 'motivo' => 'depósito'])
+        ->assertSee('Esperado na gaveta')
+        ->assertSee('R$ 70,00');
+
+    $caixa = Caixa::sole();
+
+    // vendas em dinheiro de 11,25 e 6,25 (troco já descontado) e uma cancelada que não conta
+    foreach ([['11.25', StatusVenda::Paga], ['6.25', StatusVenda::Paga], ['9.00', StatusVenda::Cancelada]] as $n => [$valor, $status]) {
+        $venda = Venda::create(['caixa_id' => $caixa->id, 'numero' => $n + 1, 'status' => $status, 'subtotal' => $valor, 'total' => $valor]);
+        $venda->pagamentos()->create(['meio_pagamento_id' => $this->dinheiro->id, 'valor' => $valor]);
+    }
+
+    Livewire::test(CaixaPdv::class)
+        ->assertSee('R$ 87,50')
+        ->callAction('fechar', data: ['dinheiro_contado' => '87.00'])
+        ->assertHasNoActionErrors()
+        ->assertNotified('Caixa fechado')
+        ->assertSee('Nenhum caixa aberto')
+        ->assertSee('falta de R$ 0,50');
+
+    $caixa->refresh();
+
+    expect($caixa->estaAberto())->toBeFalse()
+        ->and($caixa->user_abertura_id)->toBe($this->colaborador->id)
+        ->and($caixa->user_fechamento_id)->toBe($this->colaborador->id)
+        ->and($caixa->dinheiro_contado)->toBe('87.00')
+        ->and((string) $caixa->conferencia()->diferenca)->toBe('-0.50')
+        ->and($caixa->movimentos()->pluck('tipo')->sort()->values()->all())->toBe(['sangria', 'suprimento'])
+        // o próximo caixa sugere o mesmo fundo
+        ->and(app(CaixaService::class)->fundoSugerido())->toBe('100.00');
+});
+
+it('não abre sem o meio dinheiro nem dois caixas ao mesmo tempo', function () {
+    Configuracao::definir(Configuracao::PDV_ATIVO, '1');
+    $this->actingAs($this->dono);
+
+    Livewire::test(CaixaPdv::class)
+        ->callAction('abrir', data: ['fundo_troco' => '100.00'])
+        ->assertNotified('Escolha qual meio de pagamento é o dinheiro na Configuração do PDV antes de abrir o caixa.');
+
+    expect(Caixa::count())->toBe(0);
+
+    Configuracao::definir(Configuracao::PDV_MEIO_DINHEIRO_ID, (string) $this->dinheiro->id);
+    $caixas = app(CaixaService::class);
+    $caixas->abrir('100.00');
+
+    expect(fn () => $caixas->abrir('50.00'))->toThrow(VendaInvalida::class, 'Já existe um caixa aberto');
+});
+
+it('bloqueia valores inválidos, caixa fechado e venda em aberto', function () {
+    ligarPdv($this);
+    $this->actingAs($this->dono);
+    $caixas = app(CaixaService::class);
+
+    expect(fn () => $caixas->abrir('-1'))->toThrow(VendaInvalida::class, 'não podem ser negativos');
+
+    $caixa = $caixas->abrir('100.00');
+
+    expect(fn () => $caixas->movimentar($caixa, CaixaMovimento::SANGRIA, '0'))->toThrow(VendaInvalida::class, 'maior que zero')
+        ->and(fn () => $caixas->movimentar($caixa, 'outro', '10'))->toThrow(VendaInvalida::class, 'maior que zero')
+        ->and(fn () => $caixas->fechar($caixa, '-1'))->toThrow(VendaInvalida::class, 'não podem ser negativos');
+
+    $aberta = Venda::create(['caixa_id' => $caixa->id, 'numero' => 1, 'status' => StatusVenda::Aberta, 'total' => '3.25']);
+
+    expect(fn () => $caixas->fechar($caixa, '100.00'))->toThrow(VendaInvalida::class, 'venda em aberto');
+
+    $aberta->update(['status' => StatusVenda::Cancelada]);
+    $caixas->fechar($caixa, '100.00');
+
+    expect(fn () => $caixas->fechar($caixa, '100.00'))->toThrow(VendaInvalida::class, 'já foi fechado')
+        ->and(fn () => $caixas->movimentar($caixa, CaixaMovimento::SUPRIMENTO, '10'))->toThrow(VendaInvalida::class, 'já foi fechado');
+});

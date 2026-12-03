@@ -180,4 +180,4 @@ Produtos: Café coado 100 ml **3,25** (custo 0,7759), Pão de queijo **4,00** (c
 | 19.6 | Conferência: fundo 100,00; vendas em dinheiro 11,25 (19.1) e 6,25 (19.2); suprimento 50,00; sangria 80,00; contado 87,00 | esperado **87,50**; diferença **−0,50** (falta) |
 | 19.7 | Dia com 19.1, 19.2, 19.4 (Crédito 10,00), 19.5 e uma venda cancelada (1 café, Pix 3,25) | Dinheiro **17,50**, Pix **5,00**, Crédito **10,00**; faturamento **32,50**; nº de vendas **3**; vendas: Café coado **3**, Pão de queijo **7**; a cancelada não entra |
 | 19.8 | Já existe fechamento digitado no dia (com sobras e observação) | sem confirmação nada muda; confirmado → pagamentos, vendas, faturamento e nº de vendas do PDV; sobras e observação mantidas |
-| 19.9 | `pdv_ativo` desligado | menu, permissões e Início iguais aos de antes da fase; rotas do PDV bloqueadas |
+| 19.9 | `pdv_ativo` desligado | menu, permissões e Início iguais aos de antes da fase (só o dono vê a mais **Configuração do PDV**); telas do PDV bloqueadas (403) para todos |
