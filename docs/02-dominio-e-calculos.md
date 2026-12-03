@@ -297,7 +297,7 @@ Fluxo de balcão: pede e paga na hora. Um caixa aberto por vez; vários aparelho
 
 ### 15.1 Itens e desconto
 ```
-bruto_item    = preco_unitario × quantidade                     (preço copiado do produto/combo na venda)
+bruto_item    = preco_unitario × quantidade                     (preço copiado na venda; 2 casas, HALF_UP)
 liquido_item  = bruto_item − desconto_item                      (0 ≤ desconto_item ≤ bruto_item)
 subtotal      = Σ liquido_item
 total         = subtotal − desconto_venda                       (0 ≤ desconto_venda ≤ subtotal)

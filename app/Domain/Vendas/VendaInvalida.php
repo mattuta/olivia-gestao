@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Domain\Vendas;
+
+use DomainException;
+
+/**
+ * Erro de regra do PDV. A mensagem é exibida ao usuário, por isso fica em português.
+ */
+final class VendaInvalida extends DomainException
+{
+    public static function semItens(): self
+    {
+        return new self('A venda precisa de pelo menos um item.');
+    }
+
+    public static function quantidadeInvalida(string $nome): self
+    {
+        return new self("A quantidade de \"{$nome}\" deve ser maior que zero.");
+    }
+
+    public static function precoNegativo(string $nome): self
+    {
+        return new self("O preço de \"{$nome}\" não pode ser negativo.");
+    }
+
+    public static function descontoItemInvalido(string $nome): self
+    {
+        return new self("O desconto de \"{$nome}\" deve ficar entre zero e o valor do item.");
+    }
+
+    public static function descontoVendaInvalido(): self
+    {
+        return new self('O desconto da venda deve ficar entre zero e o subtotal.');
+    }
+
+    public static function pagamentoNaoBate(string $total, string $pago): self
+    {
+        return new self("Os pagamentos (R$ {$pago}) não batem com o total da venda (R$ {$total}).");
+    }
+
+    public static function pagamentoInvalido(): self
+    {
+        return new self('O valor de cada pagamento deve ser maior que zero.');
+    }
+
+    public static function trocoForaDoDinheiro(): self
+    {
+        return new self('Só o pagamento em dinheiro pode receber mais que o valor (troco).');
+    }
+
+    public static function recebidoMenorQueValor(): self
+    {
+        return new self('O valor recebido em dinheiro não pode ser menor que o valor pago.');
+    }
+
+    public static function valorCaixaNegativo(): self
+    {
+        return new self('Fundo de troco, sangria, suprimento e dinheiro contado não podem ser negativos.');
+    }
+}
