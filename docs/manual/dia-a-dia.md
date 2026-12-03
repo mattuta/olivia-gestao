@@ -26,6 +26,7 @@ O colaborador vê só o quadro **Hoje**.
 - **Vendas por produto** (opcional, mas vale o esforço): alimentam o [período automático do mês](?capitulo=cmv-geral#periodos-de-venda) (CMV pelo mix), a [engenharia de cardápio](?capitulo=cardapio), a sugestão de produção e a **baixa do estoque**. Sem elas, nada disso funciona para aquele dia.
 - **Produção e sobras**: só para o que é produzido antes de abrir. A sobra **descartada** vira a **perda real**; a de **consumo** baixa o estoque mas não é perda; a **reaproveitada** volta a ser vendida no dia seguinte e entra na sugestão de produção. A sobra guarda o custo do produto naquele dia.
 - O colaborador lança e corrige só hoje e ontem; o dono corrige qualquer dia e é o único que exclui.
+- Com o [PDV](?capitulo=pdv) ligado, fechar o caixa lança o fechamento sozinho (pagamentos, faturamento, atendimentos e vendas por produto). Fica para lançar à mão só a produção e as sobras.
 
 ## Produção do dia
 

@@ -22,7 +22,7 @@ enum Perfil: string
     {
         return match ($this) {
             self::Dono => 'Acesso completo.',
-            self::Colaborador => 'Dia a dia: fechamento (hoje e ontem), produção, receitas, compras, contagem de inventário e perdas. Não vê custos nem financeiro.',
+            self::Colaborador => 'Dia a dia: fechamento (hoje e ontem), produção, receitas, compras, contagem de inventário e perdas; com o PDV ligado, vende e opera o caixa. Não vê custos nem financeiro.',
         };
     }
 }

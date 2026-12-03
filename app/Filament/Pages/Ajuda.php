@@ -48,7 +48,8 @@ class Ajuda extends Page
     {
         [$capitulo, $secao] = array_pad(explode('#', $destino, 2), 2, null);
 
-        return static::getUrl(['capitulo' => $capitulo]).($secao ? '#'.$secao : '');
+        // a Ajuda é da Gestão, inclusive no "Como usar" das telas do PDV
+        return static::getUrl(['capitulo' => $capitulo], panel: 'admin').($secao ? '#'.$secao : '');
     }
 
     protected function getViewData(): array

@@ -108,6 +108,29 @@ O que sai do estoque sem ser vendido é lançado em **Estoque → Entradas e sa�
 
 As sobras de produtos prontos (pão de queijo, bolo) não vão aqui: elas são lançadas no fechamento do dia, em **Produção e sobras**.
 
+## Vender no PDV
+
+Quando o dono liga o PDV, aparece ao lado da logo o seletor **GESTÃO | PDV** (no celular, no alto do menu ☰). Toque em **PDV**.
+
+1. Se o caixa estiver fechado, vá em **Caixa → Abrir caixa** primeiro (veja abaixo).
+2. Em **Vender**, toque nos produtos. Toque de novo para somar; use **−** e **+** no pedido.
+3. Toque no nome do item para escrever uma **observação** ("sem açúcar", "para viagem") ou tirar o item.
+4. Toque no meio de pagamento (**Pix**, **Débito**, **Crédito**, **Dinheiro**…). Se o cliente pagar com dois meios, toque no segundo e corrija os valores.
+5. No **Dinheiro**, preencha **Recebido** com a nota que o cliente deu: o sistema mostra o **troco**.
+6. Toque em **Receber**. O aviso mostra o número da venda e o troco.
+
+Desconto: só até o limite que o dono definiu. Cortesia (item de graça) e desconto maior, só o dono. Errou uma venda já recebida? Chame o dono: só ele cancela.
+
+## Caixa
+
+**PDV → Caixa**:
+
+- **Abrir caixa**: conte o dinheiro que já está na gaveta e informe como **fundo de troco**.
+- **Suprimento**: quando colocar dinheiro na gaveta (mais troco). **Sangria**: quando tirar dinheiro (depósito, pagar entrega). Sempre com o motivo.
+- **Fechar caixa**, no fim do dia: conte **todo** o dinheiro da gaveta, com o fundo de troco, e digite. O sistema mostra se **confere**, se **sobrou** ou se **faltou**.
+
+Ao fechar o caixa, o fechamento do dia é lançado sozinho com as vendas do PDV. Você só precisa abrir o [fechamento do dia](#fechamento-do-dia) para lançar **Produção e sobras** e as observações.
+
 ## O que fica com o dono
 
-Excluir lançamentos, fechar e reabrir inventário, corrigir fechamentos antigos, e cadastrar insumos, fichas, preços e contas. Tudo o que você faz fica no registro de ações, com o seu nome.
+Cancelar venda do PDV, dar cortesia ou desconto acima do limite, excluir lançamentos, fechar e reabrir inventário, corrigir fechamentos antigos, e cadastrar insumos, fichas, preços e contas. Tudo o que você faz fica no registro de ações, com o seu nome.

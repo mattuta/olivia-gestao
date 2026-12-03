@@ -2,7 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Ajuda;
 use App\Models\Configuracao;
+use App\Support\Manual;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -20,7 +22,7 @@ use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
- * O que os painéis da Olívia (Gestão e PDV) têm em comum: marca, cores, tema, login e o seletor de módulo.
+ * O que os painéis da Olívia (Gestão e PDV) têm em comum: marca, cores, tema, login, "Como usar" e o seletor de módulo.
  */
 final class IdentidadeOlivia
 {
@@ -49,6 +51,8 @@ final class IdentidadeOlivia
             // Gestão | PDV ao lado da logo (só com o PDV ligado; desligado, a marca fica como sempre foi)
             ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn (): ?View => self::seletor())
             ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_AFTER, fn (): ?View => self::seletor())
+            // "Como usar": link para a parte do manual de cada tela
+            ->renderHook(PanelsRenderHook::PAGE_HEADER_ACTIONS_BEFORE, fn (array $scopes): ?View => self::comoUsar($scopes), scopes: array_keys(Manual::TELAS))
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -63,6 +67,14 @@ final class IdentidadeOlivia
             ->authMiddleware([
                 Authenticate::class,
             ]);
+    }
+
+    /** @param  list<string>  $scopes  classe da página (e do resource, nas páginas de resource) */
+    private static function comoUsar(array $scopes): ?View
+    {
+        $destino = collect($scopes)->map(fn (string $tela) => Manual::destino($tela, auth()->user()))->filter()->first();
+
+        return $destino ? view('filament.partials.como-usar', ['url' => Ajuda::urlDe($destino)]) : null;
     }
 
     private static function comSeletor(): bool

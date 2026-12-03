@@ -1,8 +1,11 @@
 <?php
 
 use App\Filament\Pages\Ajuda;
+use App\Filament\Pdv\Pages\CaixaPdv;
+use App\Filament\Pdv\Pages\VenderPdv;
 use App\Filament\Resources\FechamentosDiarios\FechamentoDiarioResource;
 use App\Filament\Resources\Insumos\InsumoResource;
+use App\Models\Configuracao;
 use App\Models\User;
 use App\Support\Manual;
 use App\Support\Perfil;
@@ -76,4 +79,17 @@ it('mostra "Como usar" com o capítulo certo para cada perfil', function () {
 
     $this->actingAs($this->colaborador);
     $this->get(FechamentoDiarioResource::getUrl('index'))->assertSee('capitulo=equipe#fechamento-do-dia', false);
+});
+
+it('mostra "Como usar" nas telas do PDV, apontando para a Ajuda da Gestão', function () {
+    Configuracao::definir(Configuracao::PDV_ATIVO, '1');
+    $ajuda = Ajuda::getUrl(panel: 'admin');
+
+    $this->actingAs($this->dono);
+    $this->get(VenderPdv::getUrl(panel: 'pdv'))->assertSee('Como usar')->assertSee($ajuda.'?capitulo=pdv#vender', false);
+    $this->get(CaixaPdv::getUrl(panel: 'pdv'))->assertSee('capitulo=pdv#caixa', false);
+
+    $this->actingAs($this->colaborador);
+    $this->get(VenderPdv::getUrl(panel: 'pdv'))->assertSee('capitulo=equipe#vender-no-pdv', false);
+    $this->get(CaixaPdv::getUrl(panel: 'pdv'))->assertSee('capitulo=equipe#caixa', false);
 });

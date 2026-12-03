@@ -7,6 +7,7 @@ use App\Filament\Pages\Backups;
 use App\Filament\Pages\CmvReal;
 use App\Filament\Pages\ComparativoDias;
 use App\Filament\Pages\ConfiguracaoFinanceira;
+use App\Filament\Pages\ConfiguracaoPdv;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\EngenhariaCardapio;
 use App\Filament\Pages\ImprimirCardapio;
@@ -20,6 +21,8 @@ use App\Filament\Pages\Receitas;
 use App\Filament\Pages\SaldoEstoque;
 use App\Filament\Pages\Simulador;
 use App\Filament\Pages\SimuladorCenarios;
+use App\Filament\Pdv\Pages\CaixaPdv;
+use App\Filament\Pdv\Pages\VenderPdv;
 use App\Filament\Resources\CalendarioExcecoes\CalendarioExcecaoResource;
 use App\Filament\Resources\Combos\ComboResource;
 use App\Filament\Resources\Compras\CompraResource;
@@ -58,6 +61,7 @@ class Manual
         'metas' => 'Metas e índices',
         'contas' => 'Contas fixas e contas a pagar',
         'dia-a-dia' => 'Dia a dia e acompanhamento',
+        'pdv' => 'PDV: venda no balcão e caixa',
         'estoque' => 'Estoque e CMV real',
         'cardapio' => 'Cardápio: engenharia e planejamento',
         'custos' => 'Histórico e alta de custo',
@@ -104,6 +108,9 @@ class Manual
         SaldoEstoque::class => ['estoque#saldo-do-estoque', null],
         CmvReal::class => ['estoque#cmv-real-e-teorico', null],
         Backups::class => ['comecar#backup', null],
+        ConfiguracaoPdv::class => ['pdv#ligar-o-pdv', null],
+        VenderPdv::class => ['pdv#vender', 'equipe#vender-no-pdv'],
+        CaixaPdv::class => ['pdv#caixa', 'equipe#caixa'],
         UsuarioResource::class => ['pessoas#usuarios', null],
         RegistroAtividadeResource::class => ['pessoas#registro-de-acoes', null],
     ];
