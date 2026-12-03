@@ -18,6 +18,7 @@ use App\Filament\Pages\PlanejarCardapio;
 use App\Filament\Pages\ProducaoDoDia;
 use App\Filament\Pages\ProjecaoAnual;
 use App\Filament\Pages\Receitas;
+use App\Filament\Pages\RelatorioPdv;
 use App\Filament\Pages\SaldoEstoque;
 use App\Filament\Pages\Simulador;
 use App\Filament\Pages\SimuladorCenarios;
@@ -111,6 +112,7 @@ class Manual
         CmvReal::class => ['estoque#cmv-real-e-teorico', null],
         Backups::class => ['comecar#backup', null],
         ConfiguracaoPdv::class => ['pdv#ligar-o-pdv', null],
+        RelatorioPdv::class => ['pdv#relatorio-do-pdv', null],
         VenderPdv::class => ['pdv#vender', 'equipe#vender-no-pdv'],
         CaixaPdv::class => ['pdv#caixa', 'equipe#caixa'],
         MesasPdv::class => ['pdv#mesas', 'equipe#mesas'],

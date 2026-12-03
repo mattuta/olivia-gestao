@@ -193,3 +193,13 @@ Mesa 7: 2 cafés (3,25), 2 pães de queijo (4,00) e 1 suco (3,00).
 | 19.12 | O resto (9,90) em 2 partes; uma em dinheiro com nota de 10 | partes **4,95 / 4,95**; troco **5,05**; parte de 5,00 → bloqueia (passa do que falta); fechamento do dia: **1** atendimento, faturamento **15,75** (Pix somado das duas partes); gaveta esperada **104,95** |
 | 19.13 | Mesa 9 aberta (suco, 1,00 pago); trocar a 7 para 9; trocar para "Varanda 2"; juntar na 9 | trocar para 9 → bloqueia; vira "Varanda 2"; juntada: mesa 9 com total **20,50**, falta **19,50**, 4 itens; a 7 fica cancelada "Juntada na mesa 9" |
 | 19.14 | Abrir a 7 de novo; número em branco; fechar o caixa com a 7 aberta | bloqueia nos três |
+
+### 19.15–19.17 Relatório e impressão (fase 19b)
+
+Dia do caso 19.7 (a cancelada fora); as duas primeiras vendas às 8h, o combo e a cortesia às 9h.
+
+| Caso | Cenário | Esperado |
+|---|---|---|
+| 19.15 | CMV praticado do dia | a preço de tabela **36,50**; cortesias **4,00**; descontos **0**; cobrado **32,50**; custo **7,9277**; CMV tabela **21,7%** (0,2171972603), praticado **24,4%** (0,2439292308), **+2,7 p.p.**; pão de queijo: 5 un, 20,00 → 16,00, custo 4,00, 20,0% → 25,0% |
+| 19.16 | Vendas por hora | 8h: **2** atendimentos, **22,50**, ticket **11,25**; 9h: **1** atendimento (a cortesia não conta), **10,00**; num período de 2 dias com venda, a média por dia divide por 2 |
+| 19.17 | Impressos | comprovante da venda 1 com recebido 20,00 e troco **8,75** e "NÃO É DOCUMENTO FISCAL"; pedido do combo sem nenhum "R$", com os produtos do combo; pedido da mesa só com o último lançamento; conta da mesa 10,50 com 1,50 pago dividida por 3 → **3,00** cada; sem login → login do PDV; PDV desligado → 403 |

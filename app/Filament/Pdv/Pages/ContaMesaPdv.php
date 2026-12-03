@@ -89,10 +89,22 @@ class ContaMesaPdv extends Page
         }
 
         $this->executar(function () use ($mesas) {
-            $mesas->lancar($this->vendaAberta(), $this->carrinho);
+            $conta = $this->vendaAberta();
+            $ultimo = (int) $conta->itens()->max('id');
+            $mesas->lancar($conta, $this->carrinho);
             $this->reset(['carrinho', 'linhaAberta']);
             $this->limparPagamentos();
-            Notification::make()->success()->title('Lançado na mesa '.$this->venda()->mesa)->send();
+
+            // o pedido para o preparo leva só o que acabou de ser lançado
+            $novos = $conta->itens()->where('id', '>', $ultimo)->pluck('id')->join(',');
+
+            Notification::make()->success()
+                ->title('Lançado na mesa '.$conta->mesa)
+                ->actions([
+                    Action::make('pedido')->label('Imprimir pedido')->icon(Heroicon::OutlinedPrinter)
+                        ->url(route('pdv.imprimir.pedido', ['venda' => $conta, 'itens' => $novos, 'auto' => 1]), shouldOpenInNewTab: true),
+                ])
+                ->send();
         });
     }
 
@@ -162,7 +174,11 @@ class ContaMesaPdv extends Page
             Notification::make()->success()
                 ->title($quitada ? "Mesa {$conta->mesa} paga: ".Formato::moeda($conta->total) : 'Parte recebida: '.Formato::moeda($parte))
                 ->body($troco->isPositive() ? 'Troco: '.Formato::moeda($troco) : null)
-                ->persistent(fn () => $troco->isPositive())
+                ->persistent(fn () => $troco->isPositive() || $quitada)
+                ->actions($quitada ? [
+                    Action::make('comprovante')->label('Comprovante')->icon(Heroicon::OutlinedPrinter)
+                        ->url(route('pdv.imprimir.comprovante', ['venda' => $conta, 'auto' => 1]), shouldOpenInNewTab: true),
+                ] : [])
                 ->send();
 
             if ($quitada) {
@@ -189,6 +205,16 @@ class ContaMesaPdv extends Page
                 ->icon(Heroicon::OutlinedArrowLeft)
                 ->color('gray')
                 ->url(fn () => MesasPdv::getUrl(panel: 'pdv')),
+            Action::make('imprimirConta')
+                ->label('Imprimir conta')
+                ->icon(Heroicon::OutlinedPrinter)
+                ->color('gray')
+                // em partes iguais, a conta já sai dividida
+                ->url(fn () => route('pdv.imprimir.conta', array_filter([
+                    'venda' => $this->conta,
+                    'pessoas' => $this->modo === self::IGUAIS ? $this->pessoas : null,
+                    'auto' => 1,
+                ])), shouldOpenInNewTab: true),
             ActionGroup::make([
                 Action::make('transferir')
                     ->label('Trocar de mesa')

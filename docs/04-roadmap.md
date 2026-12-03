@@ -179,10 +179,11 @@ Módulo **à parte**, que não pode comprometer o que já funciona (seção 15 d
 - [x] Manual (capítulo PDV, manual da equipe) e "Como usar"
 - **Pronto quando:** casos 19.x passam e a suíte anterior continua verde.
 
-### 19b — Depois
-- [ ] CMV praticado (preço real, com descontos, cortesias e combos) × CMV teórico, em tela própria
-- [ ] Vendas por hora (faturamento por hora real)
-- [ ] Impressão de pedido em 80 mm pelo navegador
+### 19b — Relatório e impressão ✅ (concluída em 2026-12-03)
+- [x] **Relatório do PDV** (Gestão → CMV geral; só o dono, só com o PDV ligado): CMV praticado × a preço de tabela, com descontos e cortesias, no total e por produto/combo (`CalculadoraCmvPraticado`, seção 15.7)
+- [x] Faturamento médio por dia, por hora, com atendimentos e ticket (`VendasPorHora`, seção 15.8): barras + tabela
+- [x] Impressão para impressora térmica de **58 mm** pelo navegador (seção 15.9): comprovante, pedido para o preparo (sem preços; na mesa, só o lançamento) e conta da mesa (dividida em partes iguais, se escolhido)
+- [x] Casos 19.15–19.17; manual (Imprimir, Relatório do PDV)
 
 ### 19c — Mesas ✅ (concluída em 2026-12-03)
 Decisões do dono (2026-12-03): número da mesa variável, conta **por mesa**, **sem taxa de serviço**, **dividir a conta**.

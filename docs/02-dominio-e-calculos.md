@@ -370,3 +370,37 @@ Quando `parte = restante`, a conta vira **paga** (e os itens que faltavam ficam 
 - O caixa não fecha com conta aberta.
 
 Exemplo: Mesa 7 com 2 cafés (3,25), 2 pães de queijo (4,00) e 1 suco (3,00) = 17,50 → 3 partes iguais: 5,84 + 5,83 + 5,83. Com 10% de desconto (1,75): 15,75; os cafés por itens (5,85), o resto (9,90) em 2: 4,95 + 4,95.
+
+### 15.7 CMV praticado (fase 19b)
+
+Sobre as vendas **pagas** do PDV num período (pela data do pagamento; canceladas fora), com as **cópias gravadas** em cada item (preço, valor cobrado e custo da hora da venda):
+```
+bruto          = Σ preco_unitario × quantidade                 (preço de tabela; combo pelo preço do combo)
+faturamento    = Σ valor                                       (o que foi cobrado, já com descontos)
+cortesias      = Σ bruto dos itens com valor 0
+descontos      = bruto − faturamento − cortesias
+custo          = Σ custo_unitario × quantidade                 (6 casas; custo incompleto = 0 + aviso)
+cmv_tabela     = custo ÷ bruto                                 (10 casas; sem bruto → indefinido)
+cmv_praticado  = custo ÷ faturamento                           (sem faturamento → indefinido)
+diferenca      = cmv_praticado − cmv_tabela                    (o peso dos descontos e cortesias, em p.p.)
+```
+Também por produto/combo. Não substitui o CMV teórico (7.1) nem o real (7.3): é só o que passou pelo PDV.
+
+Exemplo (dia do caso 19.7): bruto 36,50; cortesias 4,00; cobrado 32,50; custo 7,9277 → CMV a preço de tabela **21,7%**, praticado **24,4%** (+2,7 p.p.).
+
+### 15.8 Vendas por hora (fase 19b)
+
+Vendas pagas agrupadas pela hora do pagamento (mesa: quando a conta fechou):
+```
+atendimentos  = nº de vendas com total > 0                     (cortesia não conta, como em 15.5)
+ticket        = faturamento da hora ÷ atendimentos             (2 casas)
+media_por_dia = faturamento da hora ÷ dias do período com venda (2 casas)
+```
+
+### 15.9 Impressão (fase 19b)
+
+Pelo navegador, para impressora térmica de **58 mm** (área útil ~48 mm; `@page` 58 mm, sem margens), sem pacote nem driver no sistema. Todos dizem "não é documento fiscal".
+- **Comprovante**: itens a preço de tabela, observações, cortesias, subtotal/descontos se houver, total, pagamentos, recebido e troco do dinheiro.
+- **Pedido** (preparo): BALCÃO ou MESA em destaque, itens com o combo aberto nos produtos e observações, **sem preços**. Na mesa, só os itens do lançamento.
+- **Conta da mesa**: itens, desconto, total, já pago, falta e, opcionalmente, as partes iguais (15.6).
+Com `?auto=1` o diálogo de impressão abre sozinho. Exige login e o PDV ligado.

@@ -65,11 +65,14 @@
                                     <td>{{ $venda->pagamentos->map(fn ($pagamento) => $pagamento->meio->nome)->join(' + ') ?: 'cortesia' }}</td>
                                     <td>{{ $venda->usuario?->name ?? '—' }}</td>
                                     <td style="text-decoration: none;">
-                                        @if ($cancelada)
-                                            <span class="olv-nota" title="{{ $venda->motivo_cancelamento }}">Cancelada</span>
-                                        @else
-                                            {{ ($this->cancelarAction)(['venda' => $venda->id]) }}
-                                        @endif
+                                        <div style="display: flex; gap: 10px; align-items: center;">
+                                            <a href="{{ route('pdv.imprimir.comprovante', ['venda' => $venda, 'auto' => 1]) }}" target="_blank" class="olv-nota" style="text-decoration: underline;">Imprimir</a>
+                                            @if ($cancelada)
+                                                <span class="olv-nota" title="{{ $venda->motivo_cancelamento }}">Cancelada</span>
+                                            @else
+                                                {{ ($this->cancelarAction)(['venda' => $venda->id]) }}
+                                            @endif
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach

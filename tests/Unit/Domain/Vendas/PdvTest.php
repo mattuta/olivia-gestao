@@ -1,14 +1,17 @@
 <?php
 
+use App\Domain\Vendas\CalculadoraCmvPraticado;
 use App\Domain\Vendas\CalculadoraVenda;
 use App\Domain\Vendas\ConferenciaCaixa;
 use App\Domain\Vendas\ConsolidadorDia;
+use App\Domain\Vendas\DadosItemPraticado;
 use App\Domain\Vendas\DadosItemVenda;
 use App\Domain\Vendas\DadosPagamento;
 use App\Domain\Vendas\DadosVendaDia;
 use App\Domain\Vendas\DivisaoConta;
 use App\Domain\Vendas\StatusVenda;
 use App\Domain\Vendas\VendaInvalida;
+use App\Domain\Vendas\VendasPorHora;
 
 /** Casos 19.x de `05-casos-de-teste.md`: café 3,25, pão de queijo 4,00, suco 3,00; combo 2 pães + 1 café a 10,00. */
 const PDV_CAFE = 1;
@@ -161,4 +164,78 @@ it('divide a conta em partes iguais com os centavos na primeira e calcula o que 
         ->and((string) DivisaoConta::restante('15.75', ['5.85', '4.95']))->toBe('4.95');
 
     expect(fn () => DivisaoConta::partesIguais('10', 0))->toThrow(VendaInvalida::class);
+});
+
+/** Itens das vendas pagas do caso 19.7 (a cancelada fica de fora), com as cópias gravadas na venda. */
+function itensPraticados197(): array
+{
+    $cafe = fn () => new DadosItemPraticado('produto:1', 'Café coado 100 ml', '1', '3.25', '3.25', '0.775900');
+    $paes = fn () => new DadosItemPraticado('produto:2', 'Pão de queijo', '2', '4.00', '8.00', '0.800000');
+
+    return [
+        $cafe(), $paes(),
+        $cafe(), $paes(),
+        new DadosItemPraticado('combo:1', 'Café com pão de queijo', '1', '10.00', '10.00', '2.375900'),
+        new DadosItemPraticado('produto:2', 'Pão de queijo', '1', '4.00', '0.00', '0.800000'),
+    ];
+}
+
+it('calcula o CMV praticado × a preço de tabela, com o peso das cortesias (19.15)', function () {
+    $r = CalculadoraCmvPraticado::calcular(itensPraticados197());
+
+    expect((string) $r->total->bruto)->toBe('36.50')
+        ->and((string) $r->total->cortesias)->toBe('4.00')
+        ->and((string) $r->total->descontos)->toBe('0.00')
+        ->and((string) $r->total->faturamento)->toBe('32.50')
+        ->and((string) $r->total->custo)->toBe('7.927700')
+        ->and((string) $r->total->cmvTabela)->toBe('0.2171972603')
+        ->and((string) $r->total->cmvPraticado)->toBe('0.2439292308')
+        ->and((string) $r->total->diferenca())->toBe('0.0267319705')
+        ->and($r->semCusto)->toBe([]);
+
+    [$paes, $combo, $cafe] = $r->linhas;
+
+    expect([$paes->nome, (string) $paes->quantidade, (string) $paes->bruto, (string) $paes->faturamento, (string) $paes->custo])
+        ->toBe(['Pão de queijo', '5.000', '20.00', '16.00', '4.000000'])
+        ->and((string) $paes->cmvPraticado)->toBe('0.2500000000')
+        ->and((string) $paes->cmvTabela)->toBe('0.2000000000')
+        ->and([$combo->nome, (string) $combo->faturamento])->toBe(['Café com pão de queijo', '10.00'])
+        ->and([$cafe->nome, (string) $cafe->faturamento, (string) $cafe->custo])->toBe(['Café coado 100 ml', '6.50', '1.551800']);
+});
+
+it('desconto entra em descontos; custo incompleto conta R$ 0 com aviso; período vazio não divide por zero', function () {
+    $r = CalculadoraCmvPraticado::calcular([
+        new DadosItemPraticado('produto:1', 'Café coado 100 ml', '2', '3.25', '5.85', '0.775900'),
+        new DadosItemPraticado('produto:9', 'Bolo', '1', '8.00', '8.00', null),
+    ]);
+
+    expect((string) $r->total->descontos)->toBe('0.65')
+        ->and((string) $r->total->cortesias)->toBe('0.00')
+        ->and((string) $r->total->custo)->toBe('1.551800')
+        ->and($r->semCusto)->toBe(['Bolo']);
+
+    $vazio = CalculadoraCmvPraticado::calcular([]);
+
+    expect($vazio->linhas)->toBe([])
+        ->and($vazio->total->cmvPraticado)->toBeNull()
+        ->and($vazio->total->cmvTabela)->toBeNull()
+        ->and($vazio->total->diferenca())->toBeNull();
+});
+
+it('agrupa as vendas por hora com ticket e média por dia (19.16)', function () {
+    $r = VendasPorHora::agrupar([
+        ['data' => '2026-12-02', 'hora' => 8, 'total' => '11.25'],
+        ['data' => '2026-12-02', 'hora' => 8, 'total' => '11.25'],
+        ['data' => '2026-12-02', 'hora' => 9, 'total' => '10.00'],
+        ['data' => '2026-12-02', 'hora' => 9, 'total' => '0.00'],
+        ['data' => '2026-12-03', 'hora' => 8, 'total' => '7.50'],
+    ]);
+
+    expect($r['dias'])->toBe(2)
+        ->and(array_map(fn ($l) => [$l['hora'], $l['vendas'], (string) $l['faturamento'], (string) $l['ticket'], (string) $l['mediaPorDia']], $r['linhas']))
+        ->toBe([
+            [8, 3, '30.00', '10.00', '15.00'],
+            [9, 1, '10.00', '10.00', '5.00'],
+        ])
+        ->and(VendasPorHora::agrupar([]))->toBe(['dias' => 0, 'linhas' => []]);
 });

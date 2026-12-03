@@ -13,6 +13,7 @@ use App\Services\VendaService;
 use App\Support\Formato;
 use BackedEnum;
 use Brick\Math\BigDecimal;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -92,6 +93,10 @@ class VenderPdv extends Page
             ->title("Venda nº {$venda->numero}: ".Formato::moeda($venda->total))
             ->body($troco->isPositive() ? 'Troco: '.Formato::moeda($troco) : null)
             ->persistent(fn () => $troco->isPositive())
+            ->actions([
+                Action::make('comprovante')->label('Comprovante')->icon(Heroicon::OutlinedPrinter)->url(route('pdv.imprimir.comprovante', ['venda' => $venda, 'auto' => 1]), shouldOpenInNewTab: true),
+                Action::make('pedido')->label('Pedido')->icon(Heroicon::OutlinedPrinter)->url(route('pdv.imprimir.pedido', ['venda' => $venda, 'auto' => 1]), shouldOpenInNewTab: true),
+            ])
             ->send();
 
         $this->limpar();

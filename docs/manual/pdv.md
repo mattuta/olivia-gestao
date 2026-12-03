@@ -90,3 +90,22 @@ Casos:
 - **Sobras, horas abertas e observações** do fechamento nunca são trocadas pelo PDV. Lance as sobras no fechamento como sempre.
 
 O fechamento continua editável como qualquer outro.
+
+## Imprimir (58 mm)
+
+O PDV imprime pelo navegador numa impressora térmica de 58 mm. Nada é instalado no sistema: basta a impressora instalada no computador ou no tablet, como impressora padrão. Os impressos dizem **"não é documento fiscal"**.
+
+- **Comprovante**: itens, descontos, total, pagamentos e troco. Botão **Comprovante** no aviso depois de receber (balcão) ou de fechar a mesa, e **Imprimir** em cada venda de **PDV → Caixa**.
+- **Pedido** para quem prepara: itens, combos abertos nos produtos e observações, **sem preços**, com "BALCÃO" ou "MESA 7" em destaque. Botão **Pedido** no aviso do balcão; na mesa, **Imprimir pedido** a cada lançamento (sai só o que acabou de ser lançado).
+- **Conta da mesa**: **Mesa → Imprimir conta** mostra os itens, o total, o que já foi pago e o que falta. Com **Partes iguais** escolhido, a conta já sai dividida por pessoa.
+
+Ao abrir, a janela de impressão aparece sozinha. Na primeira vez, configure no navegador: impressora térmica, papel **58 mm** (ou "rolo"), margens **nenhuma** e escala **100%**. O navegador guarda a escolha. Para não precisar confirmar a cada impressão no Chrome/Edge, dá para abrir o navegador do balcão com a opção `--kiosk-printing`.
+
+## Relatório do PDV
+
+**Gestão → CMV geral → Relatório do PDV** (só o dono, só com o PDV ligado), por período (pelo dia do pagamento; canceladas ficam de fora):
+
+- **CMV praticado × a preço de tabela**: o custo das vendas (copiado na hora de cada venda) sobre o que foi **cobrado** e sobre o **preço de tabela**. A diferença, em pontos percentuais, é quanto os **descontos** e as **cortesias** pesam no CMV. Por produto e combo (o combo aparece pelo preço dele). Item vendido com custo incompleto entra como R$ 0, com aviso.
+- **Faturamento médio por dia, por hora**: para cada hora do dia, quanto se vende em média por dia de venda, com atendimentos e ticket médio (passe o mouse na barra; a tabela tem os números). Mesa conta na hora em que a conta fechou. Serve para escalar a equipe e decidir horário.
+
+O CMV teórico das fichas e o [CMV geral](?capitulo=cmv-geral) não mudam: este relatório é só do que passou pelo PDV.

@@ -145,6 +145,10 @@ Mudaram de mesa? **Trocar de mesa**. Juntaram duas mesas? **Juntar com outra mes
 
 Ao fechar o caixa, o fechamento do dia é lançado sozinho com as vendas do PDV. Você só precisa abrir o [fechamento do dia](#fechamento-do-dia) para lançar **Produção e sobras** e as observações.
 
+## Imprimir
+
+Depois de receber, o aviso traz **Comprovante** (para o cliente) e **Pedido** (para quem prepara, sem preços). Na mesa, cada **Lançar na mesa** traz **Imprimir pedido**, e o menu **Mesa → Imprimir conta** imprime a conta (dividida, se estiver em partes iguais). A impressão abre sozinha; é só confirmar.
+
 ## O que fica com o dono
 
 Cancelar venda do PDV, dar cortesia ou desconto acima do limite, excluir lançamentos, fechar e reabrir inventário, corrigir fechamentos antigos, e cadastrar insumos, fichas, preços e contas. Tudo o que você faz fica no registro de ações, com o seu nome.

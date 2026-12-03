@@ -1,7 +1,15 @@
 <?php
 
+use App\Http\Controllers\ImpressaoPdvController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
+});
+
+// Impressos do PDV (58 mm, pelo navegador); o controller confere login e PDV ligado
+Route::prefix('imprimir')->name('pdv.imprimir.')->controller(ImpressaoPdvController::class)->group(function () {
+    Route::get('comprovante/{venda}', 'comprovante')->name('comprovante');
+    Route::get('pedido/{venda}', 'pedido')->name('pedido');
+    Route::get('conta/{venda}', 'conta')->name('conta');
 });
