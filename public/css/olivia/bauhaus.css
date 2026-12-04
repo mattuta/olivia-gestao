@@ -445,9 +445,67 @@
     color: var(--olv-tinta);
 }
 
+/* a folha das telas (dentro da página, depois desta) deixa o th com opacidade: preto cheio */
+table.olv-tabela th {
+    opacity: 1;
+}
+
+/* seção recolhida: sem borda dupla embaixo do título */
+.fi-section.fi-collapsed > .fi-section-header {
+    border-bottom: 0;
+}
+
+/* Engenharia de cardápio: quadrantes retos (a cor da borda continua a do quadrante) */
+div.olv-quadrante {
+    border-radius: 0;
+    border-top: var(--olv-borda);
+    border-right: var(--olv-borda);
+    border-bottom: var(--olv-borda);
+    background: var(--olv-branco);
+}
+
+/* Relatório do PDV: barras retas, pretas ao passar o mouse, base preta */
+div.olv-horas {
+    border-bottom: var(--olv-borda);
+}
+
+div.olv-hora-barra {
+    border-radius: 0;
+    background: var(--olv-azul);
+}
+
+div.olv-hora:hover .olv-hora-barra,
+div.olv-hora:focus-visible .olv-hora-barra {
+    background: var(--olv-tinta);
+}
+
 /* PDV: chips de categoria redondos, produto tocado fica amarelo */
 .olv-pdv-produto:active {
     background: var(--olv-amarelo);
+}
+
+/* PDV: campos pequenos do pedido e do pagamento retos */
+div.olv-pdv-detalhe input,
+div.olv-pdv-pagamento input,
+button.olv-pdv-mini,
+span.olv-pago-selo {
+    border-radius: 0;
+}
+
+/* Mapa do salão: o nome da área com um quadrado preto (as cores das mesas não mudam) */
+h2.olv-area {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--olv-tinta);
+}
+
+.olv-area::before {
+    content: '';
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    background: var(--olv-tinta);
 }
 
 @media print {

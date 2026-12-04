@@ -72,11 +72,19 @@ final class IdentidadeOlivia
 
     private static function estilos(): HtmlString
     {
-        $arquivos = Configuracao::tema() === Configuracao::TEMA_BAUHAUS ? ['tema.css', 'bauhaus.css'] : ['tema.css'];
+        $bauhaus = Configuracao::tema() === Configuracao::TEMA_BAUHAUS;
+        $arquivos = $bauhaus ? ['tema.css', 'bauhaus.css'] : ['tema.css'];
 
-        return new HtmlString(collect($arquivos)
+        $html = collect($arquivos)
             ->map(fn (string $arquivo) => '<link rel="stylesheet" href="'.asset("css/olivia/{$arquivo}").'?v='.filemtime(public_path("css/olivia/{$arquivo}")).'">')
-            ->join(''));
+            ->join('');
+
+        // gráficos (Chart.js) com a fonte do tema
+        if ($bauhaus) {
+            $html .= "<script>(window.filamentChartJsGlobalPlugins ??= []).push({ id: 'olvFonte', install(grafico) { grafico.constructor.defaults.font.family = getComputedStyle(document.documentElement).getPropertyValue('--olv-fonte').trim(); grafico.constructor.defaults.color = '#141414'; } });</script>";
+        }
+
+        return new HtmlString($html);
     }
 
     /** @param  list<string>  $scopes  classe da página (e do resource, nas páginas de resource) */

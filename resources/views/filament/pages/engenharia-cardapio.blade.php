@@ -31,7 +31,7 @@
             description="Popular = vendeu pelo menos {{ Formato::percentual($matriz->limitePopularidade) }} das unidades (70% da média). Margem alta = margem unitária ≥ {{ Formato::moeda($matriz->margemMedia) }} (média ponderada).">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
                 @foreach ($quadrantes as $valor => $quadrante)
-                    <div style="border: 1px solid rgba(127, 127, 127, .25); border-left: 4px solid {{ $coresQuadrante[$valor] }}; border-radius: 8px; padding: 10px 12px;">
+                    <div class="olv-quadrante" style="border-left: 4px solid {{ $coresQuadrante[$valor] }};">
                         <div style="font-weight: 700;">{{ $quadrante['classificacao']->rotulo() }} ({{ $quadrante['itens']->count() }})</div>
                         <div class="olv-nota" style="margin-bottom: 6px;">{{ $quadrante['classificacao']->descricao() }}</div>
                         @forelse ($quadrante['itens'] as $item)

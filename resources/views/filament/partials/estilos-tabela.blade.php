@@ -10,6 +10,7 @@
     .olv-acima { color: #dc2626; }
     .olv-ok { color: #16a34a; }
     .olv-nota { font-size: 12px; opacity: .7; }
+    .olv-quadrante { border: 1px solid rgba(127, 127, 127, .25); border-radius: 8px; padding: 10px 12px; }
     .olv-filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
     .olv-filtros label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
 </style>

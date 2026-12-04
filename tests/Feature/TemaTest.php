@@ -18,7 +18,8 @@ it('o padrão é o tema de sempre, sem a folha Bauhaus', function () {
 
     $this->get('/admin')->assertOk()
         ->assertSee('css/olivia/tema.css', false)
-        ->assertDontSee('css/olivia/bauhaus.css', false);
+        ->assertDontSee('css/olivia/bauhaus.css', false)
+        ->assertDontSee('olvFonte', false);
 
     $this->get('/admin/login')->assertDontSee('bauhaus.css', false);
 });
@@ -32,7 +33,8 @@ it('o dono troca para Bauhaus e a folha vale na Gestão, no PDV e no login', fun
 
     expect(Configuracao::tema())->toBe(Configuracao::TEMA_BAUHAUS);
 
-    $this->get('/admin')->assertSeeInOrder(['css/olivia/tema.css', 'css/olivia/bauhaus.css'], false);
+    // a folha vem depois da de sempre; os gráficos ganham a fonte do tema
+    $this->get('/admin')->assertSeeInOrder(['css/olivia/tema.css', 'css/olivia/bauhaus.css'], false)->assertSee('olvFonte', false);
 
     $dinheiro = MeioPagamento::create(['nome' => 'Dinheiro']);
     Configuracao::definir(Configuracao::PDV_ATIVO, '1');
