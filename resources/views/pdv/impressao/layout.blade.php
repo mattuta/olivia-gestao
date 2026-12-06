@@ -44,8 +44,10 @@
 
         @yield('conteudo')
 
-        <hr>
-        <div class="centro sub">NÃO É DOCUMENTO FISCAL</div>
+        @sectionMissing('sem-rodape')
+            <hr>
+            <div class="centro sub">NÃO É DOCUMENTO FISCAL</div>
+        @endif
     </main>
 
     <script>

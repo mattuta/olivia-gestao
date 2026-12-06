@@ -24,9 +24,10 @@
 
         <x-filament::section
             :heading="$aberta?->nome ?? 'Escolha uma ficha'"
-            :description="$aberta ? ($tipo === 'produto'
+            :description="$aberta ? collect([($tipo === 'produto'
                 ? collect([$aberta->porcao_descricao ? 'Porção: '.$aberta->porcao_descricao : null, Formato::quantidade($aberta->rendimento) !== '1' ? 'Rende '.Formato::quantidade($aberta->rendimento).' unidades' : null])->filter()->join(' · ')
-                : 'Lote rende '.Formato::quantidade($aberta->rendimento_qtd).' '.$aberta->rendimento_unidade->value) : null">
+                : 'Lote rende '.Formato::quantidade($aberta->rendimento_qtd).' '.$aberta->rendimento_unidade->value),
+                $aberta->validade_dias !== null ? 'Validade: '.$aberta->validade_dias.($aberta->validade_dias === 1 ? ' dia' : ' dias') : null])->filter()->join(' · ') : null">
             @if ($aberta)
                 <div class="olv-rolagem">
                     <table class="olv-tabela">

@@ -211,6 +211,13 @@ Pedido do dono (2026-12-06), depois do primeiro dia com o PDV na cafeteria.
 - [x] Avisos: cartão no Início (só quando há aviso), aviso no alto do PDV → Vender, número no menu; prazo em Configuração financeira (padrão 3 dias)
 - [x] Caso 20.1; manual (Validades, equipe e dono) e "Como usar"
 
+### 20b — Feito na casa ✅ (concluída em 2026-12-06)
+- [x] Prazo (**Validade (dias)**) opcional nas fichas de produto e preparação; aparece nas Receitas
+- [x] Tabela `lotes_producao`; **Registrar produção** em Validades (e atalho **Registrar** na Produção do dia) com a validade pelo prazo
+- [x] Lista **Feito na casa** (Acabou, Descartado) e os lotes nos mesmos avisos (Início, PDV, menu)
+- [x] **Etiqueta** de 58 mm (nome, feito em, validade, quantidade, responsável), sem o rodapé fiscal; só precisa de login
+- [x] Caso 20.2; manual (estoque, equipe, fichas, produção do dia)
+
 ## Fase final — Manual de uso ✅ (concluída em 2026-11-13)
 - [x] Manual em Markdown em `docs/manual/` (um arquivo por capítulo), mostrado na página **Ajuda** do sistema (`Str::markdown`, sem pacote novo)
 - [x] **Manual da equipe** (o único que o colaborador vê) e manual do dono por tarefa: começar e backup, insumos e compras, fichas, CMV geral, metas, contas, dia a dia, estoque, cardápio, alta de custo, pessoas, perguntas comuns, glossário

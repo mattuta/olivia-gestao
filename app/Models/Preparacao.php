@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use LogicException;
 
 #[Table('preparacoes')]
-#[Fillable(['nome', 'descricao', 'modo_preparo', 'rendimento_qtd', 'rendimento_unidade', 'ativo'])]
+#[Fillable(['nome', 'descricao', 'modo_preparo', 'rendimento_qtd', 'rendimento_unidade', 'ativo', 'validade_dias'])]
 class Preparacao extends Model
 {
     use RegistraAtividade;

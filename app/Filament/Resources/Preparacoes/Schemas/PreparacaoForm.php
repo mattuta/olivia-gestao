@@ -53,6 +53,13 @@ class PreparacaoForm
                         Toggle::make('ativo')
                             ->default(true)
                             ->inline(false),
+                        TextInput::make('validade_dias')
+                            ->label('Validade (dias)')
+                            ->helperText('Opcional. Quantos dias dura depois de feito; preenche a validade ao registrar a produção (Estoque → Validades).')
+                            ->integer()
+                            ->minValue(0)
+                            ->maxValue(365)
+                            ->suffix('dias'),
                     ]),
                 Section::make('Componentes')
                     ->columnSpanFull()

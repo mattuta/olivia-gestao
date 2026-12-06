@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\EtiquetaController;
 use App\Http\Controllers\ImpressaoPdvController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,3 +14,6 @@ Route::prefix('imprimir')->name('pdv.imprimir.')->controller(ImpressaoPdvControl
     Route::get('pedido/{venda}', 'pedido')->name('pedido');
     Route::get('conta/{venda}', 'conta')->name('conta');
 });
+
+// Etiqueta do que é feito na casa (58 mm); só precisa de login, o PDV pode estar desligado
+Route::get('imprimir/etiqueta/{lote}', EtiquetaController::class)->name('etiqueta');

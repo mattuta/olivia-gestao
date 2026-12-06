@@ -17,7 +17,7 @@ use LogicException;
 /**
  * Ficha de venda (item do cardápio).
  */
-#[Fillable(['nome', 'categoria', 'porcao_descricao', 'rendimento', 'preco_venda', 'cmv_alvo', 'modo_preparo', 'foto', 'ativo', 'producao_antecipada'])]
+#[Fillable(['nome', 'categoria', 'porcao_descricao', 'rendimento', 'preco_venda', 'cmv_alvo', 'modo_preparo', 'foto', 'ativo', 'producao_antecipada', 'validade_dias'])]
 class Produto extends Model
 {
     use RegistraAtividade;

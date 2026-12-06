@@ -40,6 +40,8 @@ produzir = média vendida no mesmo dia da semana (últimas 4 semanas) + margem d
 
 Nas primeiras semanas não há histórico: produza pela experiência e lance as sobras. A sugestão melhora a cada semana.
 
+O botão **Registrar** de cada linha registra o lote feito, com a validade e a etiqueta (veja [Feito na casa](?capitulo=estoque#feito-na-casa)).
+
 ## Acompanhamento do mês
 
 **Dia a dia → Acompanhamento do mês**: o mês dia a dia.

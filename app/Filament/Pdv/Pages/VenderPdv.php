@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pdv\Pages;
 
+use App\Domain\Estoque\AvisoValidade;
 use App\Domain\Vendas\CalculadoraVenda;
 use App\Domain\Vendas\VendaInvalida;
 use App\Filament\Pdv\Concerns\MontaPedido;
@@ -53,7 +54,7 @@ class VenderPdv extends Page
     public function mount(): void
     {
         $this->avisosValidade = array_map(
-            fn (array $linha) => $linha['item']->insumo->nome.' ('.mb_strtolower($linha['lote']->situacao->rotulo($linha['lote']->dias)).')',
+            fn (AvisoValidade $aviso) => $aviso->nome.' ('.mb_strtolower($aviso->situacao->rotulo($aviso->dias)).')',
             app(ValidadeService::class)->avisos(),
         );
     }

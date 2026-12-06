@@ -222,3 +222,4 @@ Leite integral (Caixa = 1 l); hoje = 06/12/2026; aviso de 3 dias.
 | Caso | Cenário | Esperado |
 |---|---|---|
 | 20.1 | Quanto resta e situação | compras de 2 Caixas em 01/12 (validade 06/12), 03/12 (08/12) e 05/12 (15/12); saída de 3500 ml → saldo 2500 ml: a de 05/12 fica com **2000 ml** (ok), a de 03/12 com **500 ml** (**vence em 2 dias**, ≈ 0,5 Caixa), a de 01/12 **acabou** (não aparece); 1 aviso. Descartar 2 Caixas com 1200 ml usados → saída de perda de **800 ml** |
+| 20.2 | Feito na casa | bolo com prazo de 3 dias feito em 06/12 → validade **09/12** (vencendo, 3 dias); preparação sem prazo → validade informada, unidade do rendimento; validade antes do dia feito → recusada; lotes de 01/12 (validade 04/12) e 04/12 (06/12) → **Vencido** e **Vence hoje**; Acabou/Descartado tiram dos avisos |

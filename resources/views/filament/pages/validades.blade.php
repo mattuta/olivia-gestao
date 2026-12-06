@@ -64,4 +64,46 @@
             (sem fechamentos com vendas nem inventário), use <strong>Já acabou</strong> quando terminar.
         </p>
     </x-filament::section>
+
+    <x-filament::section heading="Feito na casa" description="Lotes registrados em Registrar produção. Ficam na lista até você marcar Acabou ou Descartado.">
+        @if ($feitos === [])
+            <p>Nenhum lote em aberto. Ao fazer um bolo, uma massa ou uma calda, use <strong>Registrar produção</strong> (no alto) e imprima a etiqueta.</p>
+        @else
+            <div class="olv-rolagem">
+                <table class="olv-tabela">
+                    <thead>
+                        <tr><th>O que foi feito</th><th>Validade</th><th class="num">Quantidade</th><th>Feito em</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($feitos as ['lote' => $lote, 'dias' => $dias, 'situacao' => $situacao])
+                            <tr wire:key="feito-{{ $lote->id }}">
+                                <td>
+                                    <strong>{{ $lote->nome }}</strong>
+                                    @if ($lote->observacao)
+                                        <div class="olv-nota">{{ $lote->observacao }}</div>
+                                    @endif
+                                </td>
+                                <td style="min-width: 150px;">
+                                    {{ $lote->validade->format('d/m/Y') }}
+                                    <div style="display: flex; margin-top: 4px;"><x-filament::badge :color="$situacao->cor()">{{ $situacao->rotulo($dias) }}</x-filament::badge></div>
+                                </td>
+                                <td class="num">{{ $lote->quantidade !== null ? Formato::quantidade($lote->quantidade).' '.$lote->unidade : '—' }}</td>
+                                <td>
+                                    {{ $lote->feito_em->format('d/m/Y') }}
+                                    @if ($lote->usuario)
+                                        <div class="olv-nota">{{ $lote->usuario->name }}</div>
+                                    @endif
+                                </td>
+                                <td style="white-space: nowrap; text-align: right;">
+                                    <x-filament::button tag="a" :href="route('etiqueta', ['lote' => $lote])" target="_blank" color="gray" size="sm" icon="heroicon-o-printer">Etiqueta</x-filament::button>
+                                    {{ ($this->acabouLoteAction)(['lote' => $lote->id]) }}
+                                    {{ ($this->descartadoLoteAction)(['lote' => $lote->id]) }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </x-filament::section>
 </x-filament-panels::page>

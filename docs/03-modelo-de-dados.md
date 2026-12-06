@@ -26,6 +26,7 @@
 > - **Fase 19c (mesas):** `vendas.mesa` (string 30, null = balcão) e `venda_itens.pago_em` (item pago na divisão por itens). A mesa não tem tabela: existe enquanto há venda `aberta` com aquele número. Pagamentos parciais ficam em `venda_pagamentos` da venda aberta; ela vira `paga` quando a soma bate com o total.
 > - **Fase 19d (mapa do salão):** tabela `mesas` (`numero` único, sem diferenciar maiúsculas pelo model; `area`, `lugares`, `ordem`, `ativo`; reserva do dia em `reserva_nome`, `reserva_em`, `reserva_obs`). Sem FK com `vendas`: a conta continua ligada pelo número, e conta em número fora do cadastro aparece "fora do mapa". A situação (livre/ocupada/reservada) não é guardada. Reserva de outro dia é ignorada (vale só no dia); abrir a conta apaga a reserva.
 > - **Fase 20 (validade):** `compra_itens` ganhou `validade` (date, null = sem validade) e `validade_encerrada_em` (datetime: "Já acabou" ou descartado). Chave nova `validade_dias_aviso` (padrão 3). Quanto resta de cada lote não é guardado: sai do saldo esperado a cada consulta (seção 16).
+> - **Fase 20b (feito na casa):** `produtos.validade_dias` e `preparacoes.validade_dias` (opcionais). Tabela `lotes_producao` (`item_type`/`item_id` morph `produto` | `preparacao` sem FK, cópia do `nome`, `quantidade` e `unidade` opcionais, `feito_em`, `validade`, `observacao`, `user_id` nullOnDelete, `encerrado_em` + `descartado`).
 > - `configuracoes` tem padrões em `Configuracao::PADROES` (`politica_custo = ultima_compra`, `taxas_venda_percentual = 0`, `cmv_alvo_padrao = 0.30`).
 
 ## categorias_insumo

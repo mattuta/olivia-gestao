@@ -116,6 +116,8 @@ As sobras de produtos prontos (pão de queijo, bolo) não vão aqui: elas são l
 - Usou tudo? Clique em **Já acabou**: sai da lista.
 - Venceu e vai para o lixo? Clique em **Descartar**: o sistema lança a perda do que sobrou (não precisa lançar em Perdas).
 
+**Fez um bolo, uma massa, uma calda?** Clique em **Registrar produção** (ou em **Registrar** na Produção do dia): escolha o que foi feito, a quantidade se quiser, e confira a validade (vem pelo prazo da receita). Depois clique em **Imprimir etiqueta** e cole a etiqueta no pote ou na forma. Quando acabar, clique em **Acabou**; se for para o lixo, **Descartado** (e lance a sobra no fechamento do dia, como sempre).
+
 ## Vender no PDV
 
 Quando o dono liga o PDV, aparece ao lado da logo o seletor **GESTÃO | PDV** (no celular, no alto do menu ☰). Toque em **PDV**.

@@ -1,5 +1,6 @@
 @php
     use App\Domain\Indices\Calendario;
+    use App\Filament\Pages\Validades;
     use App\Filament\Resources\Produtos\ProdutoResource;
     use App\Support\Formato;
 @endphp
@@ -35,6 +36,7 @@
                             @foreach ($sugestoes[0]['historico'] as $ref)
                                 <th class="num">{{ $ref['data']->format('d/m') }}</th>
                             @endforeach
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -48,6 +50,10 @@
                                 @foreach ($linha['historico'] as $ref)
                                     <td class="num">{{ $ref['vendido'] !== null ? Formato::quantidade($ref['vendido']) : '—' }}</td>
                                 @endforeach
+                                {{-- registrar o lote feito (validade e etiqueta) --}}
+                                <td style="text-align: right;">
+                                    <x-filament::button tag="a" :href="Validades::urlRegistrar('produto:'.$linha['produto']->id)" color="gray" size="sm" icon="heroicon-o-tag">Registrar</x-filament::button>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

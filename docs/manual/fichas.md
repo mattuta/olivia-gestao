@@ -46,6 +46,7 @@ custo do lote = 150 × 0,04398 = **R$ 6,597**; custo por ml = 6,597 ÷ 2000 = **
 - **Rendimento**: quantas vendas saem de tudo o que está na ficha; o custo dos componentes é **dividido** por ele. Use 1, a não ser que a ficha seja de um lote. Ex.: a ficha de 1 assadeira de bolo que dá 12 fatias tem rendimento 12, e o produto vendido é a fatia. Uma porção montada com uma preparação (ex.: "Porção" = 5 pães de queijo) tem rendimento **1**, não 5. Com rendimento diferente de 1, o Resumo avisa quanto custam os componentes e por quanto são divididos.
 - **Ativo**: produto no cardápio. Inativo não aparece nos fechamentos nem nas receitas.
 - **Produzido antes de abrir**: entra na [sugestão de produção](?capitulo=dia-a-dia#producao-do-dia).
+- **Validade (dias)** (opcional, também nas preparações): quantos dias dura depois de feito. Preenche a validade ao [registrar a produção](?capitulo=estoque#feito-na-casa) e aparece nas Receitas.
 - **Componentes** (para 1 unidade, ou para o lote se o rendimento for maior que 1).
 - **Custos adicionais por unidade**: valores fixos por unidade vendida, como "água + energia R$ 0,05". **Entra no CMV** ligado soma no custo.
 

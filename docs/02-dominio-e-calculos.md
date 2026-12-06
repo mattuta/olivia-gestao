@@ -434,3 +434,17 @@ situacao   = vencido     se dias < 0
 - Avisos (Início, PDV, menu): lotes vencidos, vencendo hoje ou vencendo.
 
 Exemplo: 3 compras de 2 L de leite (dias 01, 03 e 05/12, validades 06, 08 e 15/12) e saldo de 2500 ml em 06/12 → a do dia 05 fica com 2000 ml (ok, 9 dias), a do dia 03 com 500 ml (**vence em 2 dias**), a do dia 01 acabou.
+
+### 16.1 Feito na casa (fase 20b)
+
+Produto e preparação podem ter um **prazo** (`validade_dias`, opcional). Cada lote feito é registrado com o dia e a validade:
+```
+validade_sugerida = feito_em + validade_dias          (sem prazo → informada à mão)
+validade ≥ feito_em
+dias e situacao   = como nas compras (seção 16)
+```
+- Não há saldo de produto pronto: o lote fica na lista até **Acabou** ou **Descartado** (os dois só encerram; a perda do produto continua na sobra com destino descarte do fechamento, seção 6 dos índices, para não contar duas vezes).
+- A quantidade é informativa (un no produto; a unidade do rendimento na preparação). O lote guarda cópia do nome da ficha.
+- Os avisos juntam compras e lotes feitos, pela validade.
+
+Exemplo: bolo com prazo de 3 dias feito em 06/12 → validade **09/12**, vence em 3 dias (com aviso de 3 dias, já avisa).

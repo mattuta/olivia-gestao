@@ -76,7 +76,7 @@ it('mostra o que resta de cada compra e avisa o que vence em até 3 dias (caso 2
         ->assertDontSee('nº '.$antiga->id.'<', false);
 
     expect(ValidadesWidget::canView())->toBeTrue();
-    Livewire::test(ValidadesWidget::class)->assertSee('Ver validades')->assertSee('1 compra vencida ou perto de vencer.')->assertSee('Vence em 2 dias')->assertDontSee('Vence em 9 dias');
+    Livewire::test(ValidadesWidget::class)->assertSee('Ver validades')->assertSee('1 item vencido ou perto de vencer.')->assertSee('500 ml · validade 08/12/2026')->assertSee('Vence em 2 dias')->assertDontSee('Vence em 9 dias');
 });
 
 it('Já acabou tira da lista sem mexer no estoque', function () {

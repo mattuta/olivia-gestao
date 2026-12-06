@@ -2,14 +2,14 @@
 
 namespace App\Filament\Widgets;
 
-use App\Domain\Estoque\LoteValidade;
+use App\Domain\Estoque\AvisoValidade;
 use App\Filament\Pages\Validades;
-use App\Models\CompraItem;
 use App\Services\ValidadeService;
 use Filament\Widgets\Widget;
 
 /**
- * Compras vencidas ou perto de vencer. Só aparece quando há o que avisar (sem validade lançada, o Início fica como sempre).
+ * Compras e lotes feitos na casa vencidos ou perto de vencer. Só aparece quando há o que avisar
+ * (sem validade lançada, o Início fica como sempre).
  */
 class ValidadesWidget extends Widget
 {
@@ -19,7 +19,7 @@ class ValidadesWidget extends Widget
 
     protected static ?int $sort = 1;
 
-    /** @var ?list<array{lote: LoteValidade, item: CompraItem}> */
+    /** @var ?list<AvisoValidade> */
     private ?array $avisos = null;
 
     public static function canView(): bool

@@ -58,7 +58,24 @@ Para ser avisado do que está perto de vencer (leite, queijo, cream cheese…), 
 - **Já acabou**: tira da lista sem mexer no estoque. Use quando o saldo do insumo não é acompanhado (sem fechamentos com vendas nem inventário) e o sistema ainda acha que sobrou.
 - **Descartar**: lança uma saída avulsa (**Perda / vencimento**) do que resta e tira da lista. Entra no estoque e no CMV real.
 
-O que está vencido ou dentro do prazo aparece também no **Início** (cartão **Validade**), num aviso no alto do **PDV → Vender** e no número ao lado de **Validades** no menu. O prazo do aviso (padrão **3 dias**) fica em **Configuração financeira → Produção e validade**.
+### Feito na casa
+
+Bolo, massa, calda: o que é feito na casa também tem validade. Na ficha (produto ou preparação), preencha **Validade (dias)**: quantos dias dura depois de feito (bolo 3, massa congelada 30…).
+
+Ao fazer um lote, clique em **Registrar produção** (no alto de **Validades**, ou em **Registrar** na [Produção do dia](?capitulo=dia-a-dia#producao-do-dia)):
+
+- **O que foi feito**: a ficha (o prazo aparece entre parênteses).
+- **Quantidade** (opcional, só para informação): 12 un, 2000 g…
+- **Feito em** (hoje) e **Validade**, calculada pelo prazo da ficha. Sem prazo na ficha, informe a validade.
+- **Observação** (opcional): "congelado", "sem lactose".
+
+Depois de registrar, **Imprimir etiqueta** imprime na impressora de 58 mm o nome, o dia em que foi feito, a validade, a quantidade e quem fez (a etiqueta de alimento manipulado). Dá para imprimir de novo pelo botão **Etiqueta** da linha.
+
+O lote fica na lista **Feito na casa** até você marcar **Acabou** ou **Descartado**: aqui não há saldo para saber quando acabou. **Descartado** só tira da lista: a perda do produto continua sendo lançada no [fechamento do dia](?capitulo=dia-a-dia#fechamento-do-dia), na sobra com destino descarte (assim não conta duas vezes).
+
+### Avisos
+
+O que está vencido ou dentro do prazo (compras e feitos na casa) aparece também no **Início** (cartão **Validade**), num aviso no alto do **PDV → Vender** e no número ao lado de **Validades** no menu. O prazo do aviso (padrão **3 dias**) fica em **Configuração financeira → Produção e validade**.
 
 ## CMV real e teórico
 
