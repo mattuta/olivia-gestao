@@ -82,6 +82,15 @@ Se algum insumo ainda não tem compra (como o palito), ele entra como R$ 0 e a f
 
 A lista mostra preço, custo, CMV, alvo e preço sugerido. Os filtros **Status do CMV** e **Custo incompleto** mostram o que precisa de atenção. O botão **Ficha** abre a ficha técnica para imprimir.
 
+### Duplicar
+
+Para variações do mesmo produto (ex.: cookie de chocolate e cookie de baunilha), use **Duplicar** na linha do produto. Dê o nome da cópia e ela abre para editar: troque só o que muda (o sabor) e confira o preço.
+
+- Vão junto: categoria, porção, preço, CMV alvo, rendimento, modo de preparo, **componentes** e **custos adicionais**.
+- Não vão: vendas, combos e o planejamento do cardápio.
+- A cópia nasce **desativada** (não aparece no PDV nem nos fechamentos) até você ligar **Ativo**, a não ser que marque **Já ativo no cardápio** ao duplicar.
+- As duas fichas ficam independentes: mudar uma não muda a outra.
+
 ### Taxas de venda
 
 A taxa da maquininha entra na margem de contribuição de cada produto, não no CMV. Ela fica em **Configuração financeira → Fichas técnicas → Taxas de venda nas fichas**.

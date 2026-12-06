@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 
 /**
@@ -68,6 +69,33 @@ class Produto extends Model
     public function custosAdicionais(): HasMany
     {
         return $this->hasMany(CustoAdicional::class);
+    }
+
+    /**
+     * Cópia da ficha com outro nome (variação de sabor): dados, componentes e custos adicionais.
+     * Vendas, combos e cardápio não vão junto. O custo é recalculado uma vez no fim.
+     */
+    public function duplicar(string $nome, bool $ativo): Produto
+    {
+        return DB::transaction(function () use ($nome, $ativo) {
+            $copia = $this->replicate(['custo_unitario', 'cmv_percentual', 'status_cmv', 'custo_incompleto']);
+            $copia->fill(['nome' => $nome, 'ativo' => $ativo])->save();
+
+            // sem os eventos de cada linha (cada um recalcularia todas as fichas)
+            Model::withoutEvents(function () use ($copia) {
+                foreach ($this->componentes as $componente) {
+                    $componente->replicate()->fill(['dono_id' => $copia->id])->save();
+                }
+
+                foreach ($this->custosAdicionais as $custo) {
+                    $custo->replicate()->fill(['produto_id' => $copia->id])->save();
+                }
+            });
+
+            app(CustoFichaService::class)->recalcularFichas();
+
+            return $copia->refresh();
+        });
     }
 
     /** @return HasMany<VendaPeriodo, $this> */

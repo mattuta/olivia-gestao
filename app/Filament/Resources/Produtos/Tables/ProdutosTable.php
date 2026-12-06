@@ -11,11 +11,15 @@ use Brick\Math\RoundingMode;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Validation\Rule;
 
 class ProdutosTable
 {
@@ -79,6 +83,33 @@ class ProdutosTable
                     ->icon('heroicon-o-printer')
                     ->url(fn (Produto $record) => ProdutoResource::getUrl('imprimir', ['record' => $record]))
                     ->openUrlInNewTab(),
+                // Variação de sabor: copia a ficha e abre a cópia para trocar o que muda
+                Action::make('duplicar')
+                    ->label('Duplicar')
+                    ->icon('heroicon-o-document-duplicate')
+                    ->modalHeading(fn (Produto $record) => "Duplicar {$record->nome}")
+                    ->modalDescription('Copia componentes, custos adicionais, preço e CMV alvo. Vendas, combos e cardápio não vão junto.')
+                    ->modalSubmitActionLabel('Duplicar')
+                    ->fillForm(fn (Produto $record) => ['nome' => "{$record->nome} (cópia)", 'ativo' => false])
+                    ->schema([
+                        TextInput::make('nome')
+                            ->label('Nome da cópia')
+                            ->required()
+                            ->maxLength(255)
+                            // regra direta: o unique() do campo ignoraria a ficha de origem
+                            ->rules([Rule::unique('produtos', 'nome')])
+                            ->validationMessages(['unique' => 'Já existe um produto com esse nome.']),
+                        Toggle::make('ativo')
+                            ->label('Já ativo no cardápio')
+                            ->helperText('Desligado, a cópia não aparece no PDV nem nos fechamentos até você ativar.'),
+                    ])
+                    ->action(function (Produto $record, array $data) {
+                        $copia = $record->duplicar($data['nome'], (bool) $data['ativo']);
+
+                        Notification::make()->success()->title("Ficha duplicada: {$copia->nome}")->send();
+
+                        return redirect(ProdutoResource::getUrl('edit', ['record' => $copia]));
+                    }),
                 EditAction::make(),
                 // Com vendas lançadas ou em combo: só desativar
                 DeleteAction::make()
