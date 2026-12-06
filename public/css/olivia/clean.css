@@ -291,6 +291,15 @@ table.olv-tabela th {
     background-color: var(--olv-preenchimento-forte);
 }
 
+/* botão sem cor (Cancelar das janelas): branco no Filament, some no cartão branco */
+.fi-btn:not(.fi-outlined):not(.fi-color) {
+    background-color: var(--olv-preenchimento);
+}
+
+.fi-btn:not(.fi-outlined):not(.fi-color):not(.fi-disabled):not([disabled]):hover {
+    background-color: var(--olv-preenchimento-forte);
+}
+
 .fi-btn.fi-outlined {
     box-shadow: inset 0 0 0 1px currentColor;
 }
@@ -316,7 +325,17 @@ table.olv-tabela th {
     border-inline-start: 0;
 }
 
-.fi-btn-group .fi-btn.fi-color:not(.fi-outlined) {
+/* coluna estreita (Preço informado): o texto quebra dentro do segmento */
+.fi-btn-group .fi-btn {
+    min-width: 0;
+    padding-inline: 0.45rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.fi-btn-group .fi-btn.fi-color:not(.fi-outlined),
+.fi-btn-group .fi-btn:not(.fi-outlined):not(.fi-color) {
     background-color: transparent;
     color: var(--olv-tinta);
 }
@@ -325,6 +344,8 @@ table.olv-tabela th {
     transform: none;
 }
 
+input:checked + .fi-btn:not(.fi-outlined):is(label, [aria-pressed]),
+.fi-btn:not(.fi-outlined):is(label, [aria-pressed])[aria-pressed='true'],
 input:checked + .fi-btn:not(.fi-outlined).fi-color:is(label, [aria-pressed]),
 .fi-btn:not(.fi-outlined).fi-color:is(label, [aria-pressed])[aria-pressed='true'] {
     background-color: var(--olv-branco);
@@ -583,6 +604,43 @@ div.olv-hora-barra {
     background: var(--olv-azul);
 }
 
+/* a folha das telas deixa o th e o rótulo do cartão com opacidade: a cor já faz isso */
+table.olv-tabela th,
+div.olv-card span {
+    opacity: 1;
+}
+
+/* Relatório do PDV: base do gráfico em linha fina */
+div.olv-horas {
+    border-bottom: 1px solid var(--olv-linha);
+}
+
+/* PDV: conta da mesa */
+div.olv-conta-secao {
+    border-top: 1px solid var(--olv-linha);
+}
+
+div.olv-conta-item {
+    border-bottom: 1px solid var(--olv-linha);
+    border-radius: 0;
+}
+
+div.olv-conta-item.escolhido {
+    background: #eef2fa;
+    border-radius: 8px;
+}
+
+span.olv-pago-selo {
+    border: 0;
+    border-radius: 999px;
+    background: var(--olv-preenchimento);
+    letter-spacing: 0.04em;
+}
+
+div.olv-conta-item input[type='checkbox'] {
+    accent-color: var(--olv-azul);
+}
+
 /* ---------- PDV: Vender (a folha da tela vem depois desta: seletores com a tag) ---------- */
 
 button.olv-pdv-chip {
@@ -696,10 +754,6 @@ button.olv-pdv-receber:not(:disabled):active {
 div.olv-pdv-troco {
     border: 0;
     border-radius: 12px;
-}
-
-span.olv-pago-selo {
-    border-radius: 999px;
 }
 
 @media (max-width: 900px) {
