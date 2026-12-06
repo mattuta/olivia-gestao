@@ -7,6 +7,7 @@ use App\Filament\Widgets\HojeWidget;
 use App\Filament\Widgets\MesWidget;
 use App\Filament\Widgets\PrimeirosPassosWidget;
 use App\Filament\Widgets\RealizadoMetaChart;
+use App\Filament\Widgets\ValidadesWidget;
 use Filament\Pages\Dashboard as BaseDashboard;
 
 /**
@@ -22,6 +23,7 @@ class Dashboard extends BaseDashboard
     {
         return [
             PrimeirosPassosWidget::class,
+            ValidadesWidget::class,
             HojeWidget::class,
             MesWidget::class,
             RealizadoMetaChart::class,

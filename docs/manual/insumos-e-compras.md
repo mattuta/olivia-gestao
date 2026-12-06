@@ -43,6 +43,7 @@ Mudar uma embalagem não muda as compras antigas: cada compra guarda uma cópia 
    - O insumo ainda não existe? Clique no **+** ao lado de **Insumo**: nome genérico, categoria, unidade base e a embalagem em que veio (com a marca). Insumo e embalagem ficam escolhidos na linha.
    - **Qtd. embalagens**.
    - **Preço informado**: **Total** (o valor da linha na nota) ou **Por embalagem**. O sistema guarda sempre o total.
+   - **Validade** (opcional): para o que estraga. Com ela, o item entra nos [avisos de vencimento](?capitulo=estoque#validades).
    - A prévia da linha mostra a quantidade total e o custo por unidade base.
 3. Confira o **Total da compra** com a nota e salve.
 

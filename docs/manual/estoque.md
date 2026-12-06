@@ -47,6 +47,19 @@ Sobra de produto pronto (pão de queijo que sobrou) não vai aqui: vai no fecham
 - Escolha um insumo para ver o **Extrato**: cada movimento com o saldo depois dele. No inventário, o movimento é o **ajuste** (contado − esperado): negativo = sumiu mais do que as fichas previam.
 - Fichas que não puderam ser explodidas (por exemplo, por unidade incompatível) aparecem num aviso e não baixam nada.
 
+## Validades
+
+Para ser avisado do que está perto de vencer (leite, queijo, cream cheese…), preencha a **Validade** do item ao lançar a compra (ou ao importar o cupom: a nota não traz a validade). É opcional: item sem validade não aparece em nada.
+
+**Estoque → Validades** lista cada compra com validade que ainda tem saldo, da data mais próxima para a mais distante:
+
+- **Situação**: **Vencido**, **Vence hoje**, **Vence em N dias** (amarelo, dentro do prazo de aviso) ou verde (ainda longe).
+- **Resta**: quanto ainda há daquela compra, na unidade do insumo e em embalagens. Vem do [saldo do estoque](#saldo-do-estoque), considerando que **o mais antigo sai primeiro**: com 2 compras de leite e saldo de 3 litros, os 3 litros são da compra mais nova.
+- **Já acabou**: tira da lista sem mexer no estoque. Use quando o saldo do insumo não é acompanhado (sem fechamentos com vendas nem inventário) e o sistema ainda acha que sobrou.
+- **Descartar**: lança uma saída avulsa (**Perda / vencimento**) do que resta e tira da lista. Entra no estoque e no CMV real.
+
+O que está vencido ou dentro do prazo aparece também no **Início** (cartão **Validade**), num aviso no alto do **PDV → Vender** e no número ao lado de **Validades** no menu. O prazo do aviso (padrão **3 dias**) fica em **Configuração financeira → Produção e validade**.
+
 ## CMV real e teórico
 
 **Estoque → CMV real × teórico**: escolha o **Inventário inicial** e o **Inventário final**, ambos fechados.

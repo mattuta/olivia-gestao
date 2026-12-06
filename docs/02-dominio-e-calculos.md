@@ -414,3 +414,23 @@ Pelo navegador, para impressora térmica de **58 mm** (área útil ~48 mm; `@pag
 - **Pedido** (preparo): BALCÃO ou MESA em destaque, itens com o combo aberto nos produtos e observações, **sem preços**. Na mesa, só os itens do lançamento.
 - **Conta da mesa**: itens, desconto, total, já pago, falta e, opcionalmente, as partes iguais (15.6).
 Com `?auto=1` o diálogo de impressão abre sozinho. Exige login e o PDV ligado.
+
+## 16. Validade (fase 20)
+
+O item de compra pode ter uma **validade** (opcional). Cada item é um lote do insumo; quanto resta de cada lote sai do **saldo esperado** do insumo (seção 9), considerando que **o mais antigo sai primeiro**:
+```
+lotes em ordem: data da compra (desc), id do item (desc)       (todas as compras do insumo, com ou sem validade)
+resta_lote = min(quantidade_total_base, saldo_que_sobra)        (saldo ≤ 0 → nada resta)
+saldo_que_sobra -= resta_lote
+dias       = validade − hoje                                   (dias corridos)
+situacao   = vencido     se dias < 0
+             vence hoje  se dias = 0
+             vencendo    se dias ≤ validade_dias_aviso          (configuração, padrão 3)
+             ok          senão
+```
+- Aparecem só lotes com validade, com `resta_lote > 0` e não encerrados, pela validade (a mais próxima primeiro).
+- **Já acabou** encerra o lote (sai dos avisos, o estoque não muda). O lote encerrado continua ficando com a sua parte do saldo, para não fazer reaparecer um lote mais antigo.
+- **Descartar** lança uma saída avulsa (motivo perda, data de hoje) de `resta_lote` e encerra o lote.
+- Avisos (Início, PDV, menu): lotes vencidos, vencendo hoje ou vencendo.
+
+Exemplo: 3 compras de 2 L de leite (dias 01, 03 e 05/12, validades 06, 08 e 15/12) e saldo de 2500 ml em 06/12 → a do dia 05 fica com 2000 ml (ok, 9 dias), a do dia 03 com 500 ml (**vence em 2 dias**), a do dia 01 acabou.

@@ -64,6 +64,9 @@ class Configuracao extends Model
     /** Desconto máximo que o colaborador dá numa venda (fração do bruto; cortesia incluída). */
     public const PDV_DESCONTO_MAX_COLABORADOR = 'pdv_desconto_max_colaborador';
 
+    /** Quantos dias antes da validade o item aparece nos avisos (fase 20). */
+    public const VALIDADE_DIAS_AVISO = 'validade_dias_aviso';
+
     /** Visual do sistema (Gestão e PDV): uma das chaves de TEMAS. */
     public const TEMA = 'tema';
 
@@ -99,6 +102,7 @@ class Configuracao extends Model
         self::PDV_MEIO_DINHEIRO_ID => null,
         self::PDV_DESCONTO_MAX_COLABORADOR => '0.10',
         self::TEMA => self::TEMA_NEO_BRUTALISTA,
+        self::VALIDADE_DIAS_AVISO => '3',
     ];
 
     public static function valor(string $chave): ?string

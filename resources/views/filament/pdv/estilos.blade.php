@@ -43,4 +43,6 @@
         .olv-pdv { padding-bottom: 72px; }
     }
     .olv-pdv-troco { margin-top: 8px; background: var(--olv-amarelo); border: var(--olv-borda); border-radius: var(--olv-raio); padding: 6px 10px; font-size: 18px; font-weight: 800; display: flex; justify-content: space-between; }
+    .olv-pdv-validade { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; border-radius: var(--olv-raio); background: #fdf0b8; color: #6b4e00; font-size: 14px; }
+    .olv-pdv-validade a { margin-left: auto; font-weight: 700; text-decoration: underline; color: inherit; }
 </style>

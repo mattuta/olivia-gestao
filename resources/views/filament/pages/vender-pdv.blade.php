@@ -6,6 +6,14 @@
 <x-filament-panels::page>
     @include('filament.pdv.estilos')
 
+    @if ($avisosValidade)
+        <div class="olv-pdv-validade" role="status">
+            <x-filament::icon icon="heroicon-o-calendar-days" style="width: 18px; height: 18px; flex: none;" />
+            <span><strong>Validade:</strong> {{ implode(' · ', $avisosValidade) }}.</span>
+            <a href="{{ \App\Filament\Pages\Validades::getUrl(panel: 'admin') }}">Ver validades</a>
+        </div>
+    @endif
+
     @if ($caixa === null)
         <x-filament::section>
             O caixa está fechado. Abra o caixa para começar a vender.

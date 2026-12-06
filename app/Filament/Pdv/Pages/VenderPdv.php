@@ -9,6 +9,7 @@ use App\Filament\Pdv\Concerns\RecebePagamentos;
 use App\Filament\Support\SoComPdv;
 use App\Models\Caixa;
 use App\Models\Configuracao;
+use App\Services\ValidadeService;
 use App\Services\VendaService;
 use App\Support\Formato;
 use BackedEnum;
@@ -45,6 +46,17 @@ class VenderPdv extends Page
 
     /** 'valor' (R$) ou 'percentual' (% do subtotal) */
     public string $tipoDescontoVenda = 'valor';
+
+    /** @var list<string> "Leite (vence amanhã)": calculado ao abrir a tela, não a cada toque */
+    public array $avisosValidade = [];
+
+    public function mount(): void
+    {
+        $this->avisosValidade = array_map(
+            fn (array $linha) => $linha['item']->insumo->nome.' ('.mb_strtolower($linha['lote']->situacao->rotulo($linha['lote']->dias)).')',
+            app(ValidadeService::class)->avisos(),
+        );
+    }
 
     public function getTitle(): string|Htmlable
     {

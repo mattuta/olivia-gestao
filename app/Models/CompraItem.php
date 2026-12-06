@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Snapshot, quantidade total e custo unitário são calculados ao salvar (CustoInsumoService); não são digitados.
  */
 #[Table('compra_itens')]
-#[Fillable(['compra_id', 'insumo_id', 'embalagem_id', 'qtd_embalagens', 'preco_total'])]
+#[Fillable(['compra_id', 'insumo_id', 'embalagem_id', 'qtd_embalagens', 'preco_total', 'validade'])]
 class CompraItem extends Model
 {
     use RegistraAtividade;
@@ -42,6 +42,8 @@ class CompraItem extends Model
             'quantidade_total_base' => 'decimal:3',
             'preco_total' => 'decimal:2',
             'custo_unitario_base' => 'decimal:6',
+            'validade' => 'date',
+            'validade_encerrada_em' => 'datetime',
         ];
     }
 

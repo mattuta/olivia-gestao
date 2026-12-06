@@ -23,6 +23,7 @@ use App\Filament\Pages\RelatorioPdv;
 use App\Filament\Pages\SaldoEstoque;
 use App\Filament\Pages\Simulador;
 use App\Filament\Pages\SimuladorCenarios;
+use App\Filament\Pages\Validades;
 use App\Filament\Pdv\Pages\CaixaPdv;
 use App\Filament\Pdv\Pages\ContaMesaPdv;
 use App\Filament\Pdv\Pages\MesasPdv;
@@ -112,6 +113,7 @@ class Manual
         PagamentoContaResource::class => ['contas#pagamentos', null],
         SaldoEstoque::class => ['estoque#saldo-do-estoque', null],
         CmvReal::class => ['estoque#cmv-real-e-teorico', null],
+        Validades::class => ['estoque#validades', 'equipe#validades'],
         Backups::class => ['comecar#backup', null],
         Aparencia::class => ['comecar#aparencia', null],
         ConfiguracaoPdv::class => ['pdv#ligar-o-pdv', null],

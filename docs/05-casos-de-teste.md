@@ -214,3 +214,11 @@ Mesas 1 a 6 (área Salão, 4 lugares) e Varanda 1 (área Varanda); agora = 03/12
 | 19.19 | Criar de 1 a N | com 2 e 5 já cadastradas, "1 a 6" cria **1, 3, 4, 6**; "1 a 8" depois do salão cria **7, 8**, no fim da ordem; "varanda  1" repete Varanda 1 → recusado; 0 a 5, 5 a 4 e 1 a 101 → recusados |
 | 19.20 | Mapa | conta na 2, conta "Balcão alto" e reserva na 4 → **5 livres, 1 ocupada, 1 reservada**, áreas Salão e Varanda, "Balcão alto" **fora do mapa**; mesa 2 inativa → a conta dela vai para fora do mapa |
 | 19.21 | Reserva do dia | reservar a 4 para Joana às 19:30 → reservada; abrir a conta da 4 → a reserva acaba (ocupada); reservar mesa ocupada → recusado; reserva da 5 hoje → livre amanhã |
+
+### 20.1 Validade (fase 20)
+
+Leite integral (Caixa = 1 l); hoje = 06/12/2026; aviso de 3 dias.
+
+| Caso | Cenário | Esperado |
+|---|---|---|
+| 20.1 | Quanto resta e situação | compras de 2 Caixas em 01/12 (validade 06/12), 03/12 (08/12) e 05/12 (15/12); saída de 3500 ml → saldo 2500 ml: a de 05/12 fica com **2000 ml** (ok), a de 03/12 com **500 ml** (**vence em 2 dias**, ≈ 0,5 Caixa), a de 01/12 **acabou** (não aparece); 1 aviso. Descartar 2 Caixas com 1200 ml usados → saída de perda de **800 ml** |

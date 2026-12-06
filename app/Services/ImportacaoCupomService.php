@@ -130,6 +130,7 @@ class ImportacaoCupomService
                     'embalagem_id' => $linha['embalagem_id'],
                     'qtd_embalagens' => $linha['qtd_embalagens'],
                     'preco_total' => $linha['preco_total'],
+                    'validade' => $linha['validade'] ?? null,
                 ]);
             }
 

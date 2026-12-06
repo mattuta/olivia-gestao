@@ -77,6 +77,7 @@ Toda compra que chega é lançada em **Compras → Criar compra**, com a nota ou
    - **Qtd. embalagens**: quantas embalagens.
    - **Preço informado**: escolha **Total** (o valor da linha na nota) ou **Por embalagem** (o preço de uma).
    - **Preço**: o valor.
+   - **Validade** (opcional): a data impressa na embalagem, para o que estraga (leite, queijo, frios). Com ela, o sistema avisa antes de vencer.
 3. Confira a linha de baixo de cada item (quantidade total e custo por unidade) e o **Total da compra**, que deve bater com a nota.
 
 Se a embalagem certa não aparece (outro tamanho ou outra **marca**), ou o insumo não existe, avise o dono: só ele cadastra insumos e embalagens. Não lance com outra embalagem "parecida", porque isso estraga o custo.
@@ -107,6 +108,13 @@ O que sai do estoque sem ser vendido é lançado em **Estoque → Entradas e sa�
 - **Observações**: o que aconteceu ("leite azedou", "caiu no chão").
 
 As sobras de produtos prontos (pão de queijo, bolo) não vão aqui: elas são lançadas no fechamento do dia, em **Produção e sobras**.
+
+## Validades
+
+**Estoque → Validades** mostra o que foi comprado com validade e ainda tem, da data mais próxima para a mais distante. O que já venceu ou vence nos próximos dias também aparece no **Início** e num aviso amarelo no alto do **Vender**.
+
+- Usou tudo? Clique em **Já acabou**: sai da lista.
+- Venceu e vai para o lixo? Clique em **Descartar**: o sistema lança a perda do que sobrou (não precisa lançar em Perdas).
 
 ## Vender no PDV
 

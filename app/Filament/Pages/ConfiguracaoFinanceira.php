@@ -71,6 +71,7 @@ class ConfiguracaoFinanceira extends Page
         Configuracao::LUCRO_DESEJADO_MENSAL,
         Configuracao::TICKET_MEDIO_ESTIMADO,
         Configuracao::INVESTIMENTO_INICIAL,
+        Configuracao::VALIDADE_DIAS_AVISO,
     ];
 
     public function mount(): void
@@ -164,7 +165,7 @@ class ConfiguracaoFinanceira extends Page
                             ->prefix('R$')
                             ->minValue(0),
                     ]),
-                Section::make('Produção')
+                Section::make('Produção e validade')
                     ->schema([
                         CampoPercentual::make(Configuracao::MARGEM_SEGURANCA_PRODUCAO)
                             ->label('Margem de segurança da sugestão de produção')
@@ -172,6 +173,14 @@ class ConfiguracaoFinanceira extends Page
                             ->required()
                             ->minValue(0)
                             ->maxValue(100),
+                        TextInput::make(Configuracao::VALIDADE_DIAS_AVISO)
+                            ->label('Avisar da validade com quantos dias de antecedência')
+                            ->helperText('Compras com validade aparecem no Início e no PDV a partir desse prazo (Estoque → Validades). 0 = só no dia e depois de vencer.')
+                            ->integer()
+                            ->required()
+                            ->minValue(0)
+                            ->maxValue(60)
+                            ->suffix('dias'),
                     ]),
                 Section::make('Fichas técnicas')
                     ->columns(2)

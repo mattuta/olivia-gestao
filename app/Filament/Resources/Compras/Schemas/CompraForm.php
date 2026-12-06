@@ -138,11 +138,16 @@ class CompraForm
                 ->minValue(0)
                 ->live(onBlur: true)
                 ->columnSpan(3),
+            // Opcional: com validade, o item entra nos avisos de vencimento (Estoque → Validades)
+            DatePicker::make('validade')
+                ->label('Validade')
+                ->helperText('Opcional. Avisa antes de vencer.')
+                ->columnSpan(3),
             // Conteúdo da embalagem no momento da compra (só exibição; o model grava o snapshot)
             Hidden::make('conteudo_base_snapshot')
                 ->dehydrated(false),
             Text::make(fn (Get $get) => self::previa($get))
-                ->columnSpan(9),
+                ->columnSpan(6),
         ];
     }
 

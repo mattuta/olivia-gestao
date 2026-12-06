@@ -203,6 +203,14 @@ Decisões do dono (2026-12-03): criar N mesas, mapa em **grade de cartões** (ve
 - [x] Mesa com conta aberta não muda de número nem é excluída; sem mesas cadastradas a tela fica como na 19c
 - [x] Casos 19.18–19.21; manual (Mapa do salão) e "Como usar"
 
+## Fase 20 — Validade e alerta de vencimento ✅ (concluída em 2026-12-06)
+Pedido do dono (2026-12-06), depois do primeiro dia com o PDV na cafeteria.
+- [x] Validade opcional no item da compra (formulário e importação do cupom); colunas novas em `compra_itens`, nada existente muda
+- [x] `CalculadoraValidade` pura (seção 16): quanto resta de cada compra pelo saldo esperado (o mais antigo sai primeiro), situação pelos dias de aviso
+- [x] Tela **Estoque → Validades** (dono e colaborador): Já acabou, Descartar (saída avulsa de perda do que resta)
+- [x] Avisos: cartão no Início (só quando há aviso), aviso no alto do PDV → Vender, número no menu; prazo em Configuração financeira (padrão 3 dias)
+- [x] Caso 20.1; manual (Validades, equipe e dono) e "Como usar"
+
 ## Fase final — Manual de uso ✅ (concluída em 2026-11-13)
 - [x] Manual em Markdown em `docs/manual/` (um arquivo por capítulo), mostrado na página **Ajuda** do sistema (`Str::markdown`, sem pacote novo)
 - [x] **Manual da equipe** (o único que o colaborador vê) e manual do dono por tarefa: começar e backup, insumos e compras, fichas, CMV geral, metas, contas, dia a dia, estoque, cardápio, alta de custo, pessoas, perguntas comuns, glossário
