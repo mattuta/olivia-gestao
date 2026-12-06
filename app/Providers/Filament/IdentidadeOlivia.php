@@ -34,7 +34,7 @@ final class IdentidadeOlivia
         return $panel
             ->login()
             ->brandName("Olívia — {$nome}")
-            // Identidade visual: docs/ID VISUAL OLIVIA CAFÉ PDF.pdf; estilo neo brutalista em public/css/olivia/tema.css (ou Bauhaus, bauhaus.css por cima)
+            // Identidade visual: docs/ID VISUAL OLIVIA CAFÉ PDF.pdf; estilo neo brutalista em public/css/olivia/tema.css (ou Bauhaus/Clean, bauhaus.css/clean.css por cima)
             ->brandLogo(fn (): View => view('filament.partials.marca', ['modulo' => $nome, 'comSeletor' => self::comSeletor()]))
             ->brandLogoHeight('2.25rem')
             ->favicon(asset('images/marca/janela.svg'))
@@ -47,7 +47,7 @@ final class IdentidadeOlivia
             ])
             // Instalável como aplicativo (Edge/Chrome: "Instalar este site como aplicativo")
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): HtmlString => new HtmlString('<link rel="manifest" href="'.asset('manifest.webmanifest').'"><meta name="theme-color" content="#3c60a9"><link rel="apple-touch-icon" href="'.asset('images/app/icone-192.png').'">'))
-            // tema.css sempre; o tema Bauhaus (Gestão → Sistema → Aparência) vem por cima dele
+            // tema.css sempre; o tema escolhido (Gestão → Sistema → Aparência) vem por cima dele
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn (): HtmlString => self::estilos())
             // Gestão | PDV ao lado da logo (só com o PDV ligado; desligado, a marca fica como sempre foi)
             ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn (): ?View => self::seletor())
@@ -72,16 +72,21 @@ final class IdentidadeOlivia
 
     private static function estilos(): HtmlString
     {
-        $bauhaus = Configuracao::tema() === Configuracao::TEMA_BAUHAUS;
-        $arquivos = $bauhaus ? ['tema.css', 'bauhaus.css'] : ['tema.css'];
+        // folha do tema por cima de tema.css (o padrão não tem)
+        $folha = match (Configuracao::tema()) {
+            Configuracao::TEMA_BAUHAUS => 'bauhaus.css',
+            Configuracao::TEMA_CLEAN => 'clean.css',
+            default => null,
+        };
+        $arquivos = $folha ? ['tema.css', $folha] : ['tema.css'];
 
         $html = collect($arquivos)
             ->map(fn (string $arquivo) => '<link rel="stylesheet" href="'.asset("css/olivia/{$arquivo}").'?v='.filemtime(public_path("css/olivia/{$arquivo}")).'">')
             ->join('');
 
-        // gráficos (Chart.js) com a fonte do tema
-        if ($bauhaus) {
-            $html .= "<script>(window.filamentChartJsGlobalPlugins ??= []).push({ id: 'olvFonte', install(grafico) { grafico.constructor.defaults.font.family = getComputedStyle(document.documentElement).getPropertyValue('--olv-fonte').trim(); grafico.constructor.defaults.color = '#141414'; } });</script>";
+        // gráficos (Chart.js) com a fonte e a cor do texto do tema
+        if ($folha) {
+            $html .= "<script>(window.filamentChartJsGlobalPlugins ??= []).push({ id: 'olvFonte', install(grafico) { const raiz = getComputedStyle(document.documentElement); grafico.constructor.defaults.font.family = raiz.getPropertyValue('--olv-fonte').trim(); grafico.constructor.defaults.color = raiz.getPropertyValue('--olv-tinta').trim(); } });</script>";
         }
 
         return new HtmlString($html);

@@ -19,6 +19,7 @@ it('o padrão é o tema de sempre, sem a folha Bauhaus', function () {
     $this->get('/admin')->assertOk()
         ->assertSee('css/olivia/tema.css', false)
         ->assertDontSee('css/olivia/bauhaus.css', false)
+        ->assertDontSee('css/olivia/clean.css', false)
         ->assertDontSee('olvFonte', false);
 
     $this->get('/admin/login')->assertDontSee('bauhaus.css', false);
@@ -43,6 +44,21 @@ it('o dono troca para Bauhaus e a folha vale na Gestão, no PDV e no login', fun
 
     auth()->logout();
     $this->get('/admin/login')->assertSee('css/olivia/bauhaus.css', false);
+});
+
+it('o tema Clean vem por cima do de sempre, sem a folha Bauhaus', function () {
+    Livewire::test(Aparencia::class)
+        ->set('data.tema', Configuracao::TEMA_CLEAN)
+        ->call('salvar')
+        ->assertNotified('Tema salvo: Clean');
+
+    $this->get('/admin')->assertOk()
+        ->assertSeeInOrder(['css/olivia/tema.css', 'css/olivia/clean.css'], false)
+        ->assertDontSee('css/olivia/bauhaus.css', false)
+        ->assertSee('olvFonte', false);
+
+    auth()->logout();
+    $this->get('/admin/login')->assertSee('css/olivia/clean.css', false);
 });
 
 it('volta ao tema de sempre e ignora valor desconhecido', function () {

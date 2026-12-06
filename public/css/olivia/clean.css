@@ -1,0 +1,785 @@
+/*
+ * Tema Clean — carregado DEPOIS de tema.css quando escolhido em Gestão → Sistema → Aparência.
+ * Inspirado nas diretrizes de interface do iOS/macOS: fundo cinza-claro, cartões brancos bem arredondados,
+ * linhas finas no lugar de bordas, sombras suaves, topo translúcido, controles segmentados e botões em pílula.
+ * Fonte do sistema nos aparelhos Apple; nos outros, Inter local (public/fonts/inter, OFL).
+ * O azul da marca é a cor de destaque; o amarelo fica na logo e no seletor de módulo.
+ * Cores com significado (mapa das mesas, avisos, "acima do alvo") não mudam.
+ */
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../../fonts/inter/inter-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../../fonts/inter/inter-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+    --olv-amarelo: #f1c507;
+    --olv-azul: #3c60a9;
+    --olv-marinho: #2f4e8c;
+    --olv-tinta: #1d1d1f;
+    --olv-creme: #e9e9ee;
+    --olv-papel: #f2f2f7;
+    --olv-branco: #ffffff;
+
+    --olv-borda: 1px solid rgba(60, 60, 67, 0.14);
+    --olv-raio: 12px;
+    --olv-sombra: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.06);
+    --olv-sombra-p: 0 1px 2px rgba(0, 0, 0, 0.06);
+    --olv-sombra-g: 0 24px 64px rgba(0, 0, 0, 0.18);
+
+    /* só deste tema */
+    --olv-texto-2: #6e6e73;
+    --olv-linha: rgba(60, 60, 67, 0.12);
+    --olv-preenchimento: rgba(118, 118, 128, 0.12);
+    --olv-preenchimento-forte: rgba(118, 118, 128, 0.2);
+    --olv-anel: 0 0 0 4px color-mix(in oklab, var(--olv-azul) 22%, transparent);
+    --olv-raio-g: 18px;
+    --olv-verde-ios: #34c759;
+
+    --olv-fonte: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI Variable Text', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- Base ---------- */
+
+.fi-body {
+    font-family: var(--olv-fonte);
+    background-color: var(--olv-papel);
+    color: var(--olv-tinta);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Título grande, em negrito, sem marca-texto */
+.fi-header-heading {
+    display: block;
+    background: none;
+    padding-inline: 0;
+    font-size: clamp(1.75rem, 1.4rem + 1vw, 2.125rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+.fi-simple-header-heading,
+.fi-modal-heading {
+    letter-spacing: -0.02em;
+}
+
+.fi-header-subheading,
+.fi-section-header-description,
+.fi-breadcrumbs a,
+.fi-breadcrumbs span {
+    color: var(--olv-texto-2);
+    font-weight: 500;
+}
+
+/* ---------- Topo e menu lateral (vidro fosco) ---------- */
+
+.fi-topbar {
+    background-color: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--olv-linha);
+}
+
+.fi-sidebar,
+.fi-sidebar-header {
+    background-color: rgba(246, 246, 248, 0.86);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+}
+
+.fi-sidebar-header {
+    border-bottom: 0;
+}
+
+@media (min-width: 64rem) {
+    .fi-sidebar {
+        border-right: 1px solid var(--olv-linha);
+    }
+}
+
+.fi-sidebar-group-label {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--olv-texto-2);
+}
+
+.fi-sidebar-item-btn {
+    border: 0;
+    border-radius: 10px;
+    transition: background-color 0.15s;
+}
+
+.fi-sidebar-item-btn:hover {
+    background-color: var(--olv-preenchimento);
+}
+
+/* item ativo: pílula na cor de destaque, texto branco */
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: var(--olv-azul);
+    box-shadow: none;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-icon {
+    color: var(--olv-branco);
+    font-weight: 600;
+}
+
+/* menu no topo (PDV): mesma pílula */
+.fi-topbar-item-btn {
+    border-radius: 999px;
+}
+
+.fi-topbar-item.fi-active > .fi-topbar-item-btn {
+    background-color: var(--olv-azul);
+}
+
+.fi-topbar-item.fi-active .fi-topbar-item-label,
+.fi-topbar-item.fi-active .fi-topbar-item-icon {
+    color: var(--olv-branco);
+}
+
+/* ---------- Cartões: seções, tabelas, widgets ---------- */
+
+.fi-section:not(.fi-section-not-contained),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-fo-repeater-item,
+.fi-fieldset:not(.fi-fieldset-not-contained),
+.fi-wi-widget > .fi-section {
+    border: 0;
+    border-radius: var(--olv-raio-g);
+    box-shadow: var(--olv-sombra);
+}
+
+/* cartão dentro de cartão: cinza-claro, sem sombra */
+.fi-section .fi-section:not(.fi-section-not-contained),
+.fi-section .fi-fo-repeater-item,
+.fi-modal-window .fi-section:not(.fi-section-not-contained) {
+    background-color: #f9f9fb;
+    box-shadow: inset 0 0 0 1px var(--olv-linha);
+    border-radius: 14px;
+}
+
+.fi-section:not(.fi-section-not-contained) > .fi-section-header,
+.fi-section-has-header:not(.fi-section-not-contained) > .fi-section-header {
+    background-color: transparent;
+    border-bottom: 1px solid var(--olv-linha);
+    border-radius: var(--olv-raio-g) var(--olv-raio-g) 0 0;
+}
+
+.fi-section.fi-collapsed > .fi-section-header {
+    border-bottom: 0;
+}
+
+.fi-section:not(.fi-section-not-contained) > .fi-section-content-ctn > .fi-section-footer {
+    border-top: 1px solid var(--olv-linha);
+}
+
+.fi-section-header-heading {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.fi-wi-stats-overview-stat-label {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--olv-texto-2);
+}
+
+.fi-wi-stats-overview-stat-value {
+    letter-spacing: -0.025em;
+}
+
+/* ---------- Tabelas: lista agrupada do iOS ---------- */
+
+.fi-ta-header {
+    border-bottom: 1px solid var(--olv-linha);
+}
+
+.fi-ta-table thead tr,
+.fi-ta-table > thead {
+    background-color: transparent;
+}
+
+.fi-ta-header-cell {
+    color: var(--olv-texto-2);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.8125rem;
+}
+
+.fi-ta-table > thead > tr {
+    border-bottom: 1px solid var(--olv-linha);
+}
+
+.fi-ta-row {
+    border-color: var(--olv-linha);
+}
+
+.fi-ta-row:hover,
+.fi-ta-row.fi-striped:hover {
+    background-color: rgba(118, 118, 128, 0.05);
+}
+
+.fi-pagination {
+    border-top: 1px solid var(--olv-linha);
+}
+
+table.olv-tabela th {
+    background-color: transparent;
+    color: var(--olv-texto-2);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--olv-linha);
+}
+
+/* ---------- Botões em pílula ---------- */
+
+.fi-btn,
+.fi-btn:not(.fi-disabled):not([disabled]):hover {
+    border: 0;
+    border-radius: 999px;
+    box-shadow: none;
+    transform: none;
+    font-weight: 600;
+    transition: background-color 0.15s, transform 0.1s, opacity 0.15s;
+}
+
+.fi-btn:not(.fi-disabled):not([disabled]):active {
+    transform: scale(0.97);
+    box-shadow: none;
+}
+
+.fi-btn:not(.fi-disabled):not([disabled]):focus-visible {
+    outline: 0;
+    box-shadow: var(--olv-anel);
+}
+
+.fi-btn:not(.fi-outlined).fi-color-primary:not(label):not([aria-pressed]):not(.fi-disabled):not([disabled]):hover {
+    background-color: var(--olv-marinho);
+}
+
+/* secundário (Cancelar etc.): cinza translúcido, sem borda */
+.fi-btn.fi-color-gray:not(.fi-outlined) {
+    background-color: var(--olv-preenchimento);
+}
+
+.fi-btn.fi-color-gray:not(.fi-outlined):not(.fi-disabled):not([disabled]):hover {
+    background-color: var(--olv-preenchimento-forte);
+}
+
+.fi-btn.fi-outlined {
+    box-shadow: inset 0 0 0 1px currentColor;
+}
+
+/* Grupo de botões (ex.: "Total / Por embalagem"): controle segmentado */
+.fi-btn-group {
+    border: 0;
+    border-radius: 10px;
+    box-shadow: none;
+    background-color: var(--olv-preenchimento);
+    padding: 2px;
+    gap: 2px;
+}
+
+.fi-btn-group .fi-btn,
+.fi-btn-group .fi-btn:not(.fi-disabled):not([disabled]):hover,
+.fi-btn-group .fi-btn:nth-child(1 of .fi-btn),
+.fi-btn-group .fi-btn:nth-last-child(1 of .fi-btn) {
+    border-radius: 8px;
+}
+
+.fi-btn-group .fi-btn:not(:nth-child(1 of .fi-btn)) {
+    border-inline-start: 0;
+}
+
+.fi-btn-group .fi-btn.fi-color:not(.fi-outlined) {
+    background-color: transparent;
+    color: var(--olv-tinta);
+}
+
+.fi-btn-group .fi-btn:not(.fi-disabled):not([disabled]):active {
+    transform: none;
+}
+
+input:checked + .fi-btn:not(.fi-outlined).fi-color:is(label, [aria-pressed]),
+.fi-btn:not(.fi-outlined).fi-color:is(label, [aria-pressed])[aria-pressed='true'] {
+    background-color: var(--olv-branco);
+    color: var(--olv-tinta);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+
+.fi-icon-btn {
+    border-radius: 50%;
+}
+
+.fi-icon-btn:hover {
+    background-color: var(--olv-preenchimento);
+}
+
+/* ---------- Formulários: campos cinza-claro, anel azul no foco ---------- */
+
+.fi-input-wrp,
+.fi-select-input .fi-input-wrp {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background-color: var(--olv-papel);
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.fi-input-wrp:focus-within:not(.fi-disabled) {
+    background-color: var(--olv-branco);
+    border-color: var(--olv-azul);
+    box-shadow: var(--olv-anel);
+}
+
+.fi-input-wrp.fi-invalid {
+    border-color: var(--danger-600);
+}
+
+.fi-input-wrp.fi-disabled {
+    background-color: transparent;
+    border: 1px dashed var(--olv-linha);
+}
+
+.fi-input-wrp-prefix,
+.fi-input-wrp-suffix {
+    border-color: var(--olv-linha);
+}
+
+.fi-fo-field-label-content {
+    font-weight: 600;
+}
+
+.fi-checkbox-input {
+    border: 1.5px solid rgba(60, 60, 67, 0.3);
+    border-radius: 6px;
+}
+
+.fi-checkbox-input:checked {
+    border-color: var(--olv-azul);
+}
+
+.fi-radio-input {
+    border: 1.5px solid rgba(60, 60, 67, 0.3);
+}
+
+.fi-radio-input:checked {
+    background-color: var(--olv-azul);
+    border-color: var(--olv-azul);
+}
+
+/* liga/desliga verde, como no iPhone */
+.fi-toggle {
+    border: 2px solid transparent;
+}
+
+.fi-toggle.fi-toggle-off {
+    background-color: var(--olv-preenchimento-forte);
+}
+
+.fi-toggle.fi-toggle-on {
+    background-color: var(--olv-verde-ios);
+}
+
+/* ---------- Abas: controle segmentado ---------- */
+
+.fi-tabs:not(.fi-contained) {
+    background-color: var(--olv-preenchimento);
+    border: 0;
+    border-radius: 10px;
+    box-shadow: none;
+    padding: 2px;
+    gap: 2px;
+}
+
+.fi-tabs-item {
+    border: 0;
+    border-radius: 8px;
+}
+
+.fi-tabs-item.fi-active {
+    background-color: var(--olv-branco);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+
+.fi-tabs.fi-contained .fi-tabs-item.fi-active {
+    background-color: var(--olv-papel);
+    box-shadow: none;
+}
+
+.fi-tabs-item.fi-active .fi-tabs-item-label,
+.fi-tabs-item.fi-active .fi-icon {
+    color: var(--olv-tinta);
+    font-weight: 600;
+}
+
+/* ---------- Selos ---------- */
+
+.fi-badge {
+    border: 0;
+    border-radius: 999px;
+    box-shadow: none;
+    font-weight: 600;
+}
+
+/* ---------- Janelas, menus, avisos ---------- */
+
+.fi-modal-close-overlay {
+    background-color: rgba(0, 0, 0, 0.25);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+.fi-modal-window {
+    border: 0;
+    border-radius: 22px;
+    box-shadow: var(--olv-sombra-g);
+}
+
+.fi-modal-header {
+    background-color: transparent;
+    border-bottom: 0;
+}
+
+.fi-modal-footer {
+    border-top: 0;
+}
+
+.fi-dropdown-panel,
+.fi-global-search-results-ctn {
+    border: 0;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 10px 38px rgba(0, 0, 0, 0.14);
+}
+
+.fi-dropdown-list-item {
+    border-radius: 8px;
+}
+
+.fi-dropdown-list-item:hover {
+    background-color: var(--olv-preenchimento);
+}
+
+.fi-no-notification {
+    border: 0;
+    border-radius: 16px;
+    background-color: rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* ---------- Logo e seletor de módulo (segmentado, amarelo da marca) ---------- */
+
+.olv-marca-sistema {
+    border: 0;
+    border-radius: 6px;
+    background: var(--olv-preenchimento);
+    letter-spacing: 0.08em;
+}
+
+.olv-modulos {
+    border: 0;
+    border-radius: 9px;
+    background: var(--olv-preenchimento);
+    padding: 2px;
+    gap: 2px;
+}
+
+.olv-modulos a {
+    border-radius: 7px;
+    letter-spacing: 0.08em;
+}
+
+.olv-modulos a + a {
+    border-inline-start: 0;
+}
+
+.olv-modulos a.ativo {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+.olv-modulos a:not(.ativo):hover {
+    background: var(--olv-preenchimento);
+}
+
+/* ---------- Tela de login: fundo suave com as cores da marca ---------- */
+
+.fi-simple-layout {
+    background-color: var(--olv-papel);
+    background-image:
+        radial-gradient(60vmax 60vmax at 0% 0%, color-mix(in oklab, var(--olv-azul) 22%, transparent), transparent 70%),
+        radial-gradient(55vmax 55vmax at 100% 100%, color-mix(in oklab, var(--olv-amarelo) 30%, transparent), transparent 70%);
+    background-size: auto;
+    background-repeat: no-repeat;
+}
+
+.fi-simple-layout::before {
+    display: none;
+}
+
+.fi-simple-main {
+    border: 0;
+    border-radius: 24px;
+    background-color: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: saturate(180%) blur(30px);
+    backdrop-filter: saturate(180%) blur(30px);
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 20px 60px rgba(0, 0, 0, 0.12);
+}
+
+/* ---------- Telas próprias (classes olv-*) ---------- */
+
+.olv-card {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: var(--olv-sombra);
+}
+
+.olv-card span {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+    color: var(--olv-texto-2);
+}
+
+.olv-card strong {
+    letter-spacing: -0.02em;
+}
+
+div.olv-quadrante {
+    border-radius: 14px;
+    background: var(--olv-branco);
+}
+
+div.olv-hora-barra {
+    border-radius: 6px 6px 2px 2px;
+    background: var(--olv-azul);
+}
+
+/* ---------- PDV: Vender (a folha da tela vem depois desta: seletores com a tag) ---------- */
+
+button.olv-pdv-chip {
+    border: 0;
+    background: var(--olv-preenchimento);
+    font-weight: 500;
+}
+
+button.olv-pdv-chip[aria-pressed='true'] {
+    background: var(--olv-tinta);
+    color: var(--olv-branco);
+    box-shadow: none;
+}
+
+input.olv-pdv-busca {
+    border-radius: 10px;
+    border-color: transparent;
+    background: var(--olv-preenchimento);
+}
+
+input.olv-pdv-busca:focus {
+    outline: 0;
+    background: var(--olv-branco);
+    border-color: var(--olv-azul);
+    box-shadow: var(--olv-anel);
+}
+
+button.olv-pdv-produto {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: var(--olv-sombra);
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+button.olv-pdv-produto:active {
+    transform: scale(0.97);
+    box-shadow: var(--olv-sombra-p);
+}
+
+button.olv-pdv-produto.combo {
+    background: #eef2fa;
+}
+
+div.olv-pdv-carrinho {
+    border: 0;
+    border-radius: 20px;
+}
+
+div.olv-pdv-linha {
+    border-bottom: 1px solid var(--olv-linha);
+}
+
+div.olv-pdv-qtd button {
+    border: 0;
+    border-radius: 50%;
+    background: var(--olv-preenchimento);
+}
+
+div.olv-pdv-detalhe input,
+div.olv-pdv-pagamento input {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--olv-papel);
+}
+
+div.olv-pdv-detalhe input:focus,
+div.olv-pdv-pagamento input:focus {
+    outline: 0;
+    background: var(--olv-branco);
+    border-color: var(--olv-azul);
+    box-shadow: var(--olv-anel);
+}
+
+button.olv-pdv-mini {
+    border: 0;
+    border-radius: 999px;
+    background: var(--olv-preenchimento);
+}
+
+div.olv-pdv-total {
+    border-top: 1px solid var(--olv-linha);
+    letter-spacing: -0.02em;
+}
+
+button.olv-pdv-meio {
+    border: 0;
+    border-radius: 10px;
+    background: var(--olv-preenchimento);
+    font-weight: 600;
+}
+
+button.olv-pdv-meio[aria-pressed='true'] {
+    background: var(--olv-azul);
+}
+
+button.olv-pdv-receber {
+    border: 0;
+    border-radius: 14px;
+    background: var(--olv-azul);
+    color: var(--olv-branco);
+    box-shadow: none;
+    font-weight: 700;
+    transition: transform 0.1s, background-color 0.15s;
+}
+
+button.olv-pdv-receber:not(:disabled):active {
+    transform: scale(0.98);
+    background: var(--olv-marinho);
+}
+
+div.olv-pdv-troco {
+    border: 0;
+    border-radius: 12px;
+}
+
+span.olv-pago-selo {
+    border-radius: 999px;
+}
+
+@media (max-width: 900px) {
+    a.olv-pdv-atalho {
+        border: 0;
+        border-radius: 16px;
+        background: var(--olv-azul);
+        color: var(--olv-branco);
+        box-shadow: var(--olv-sombra-g);
+    }
+}
+
+/* ---------- PDV: mapa do salão (cores das mesas não mudam; a faixa da esquerda continua) ---------- */
+
+:is(a, div).olv-mesa {
+    border-top: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-radius: var(--olv-raio-g);
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+a.olv-mesa:active {
+    transform: scale(0.98);
+}
+
+:is(a, div).olv-mesa.avulsa {
+    border-left: 0;
+}
+
+span.olv-mesa-selo {
+    border: 0;
+    padding: 3px 9px;
+    letter-spacing: 0.04em;
+}
+
+div.olv-mesa-botoes button {
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.8);
+    box-shadow: var(--olv-sombra-p);
+    font-weight: 600;
+}
+
+div.olv-mesa-botoes button:active {
+    transform: scale(0.97);
+}
+
+h2.olv-area {
+    text-transform: none;
+    letter-spacing: -0.01em;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--olv-tinta);
+}
+
+.olv-legenda span i {
+    border: 0;
+    border-radius: 50%;
+}
+
+@media print {
+    .fi-topbar,
+    .fi-sidebar {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-btn,
+    button.olv-pdv-produto,
+    button.olv-pdv-receber,
+    :is(a, div).olv-mesa {
+        transition: none;
+    }
+
+    .fi-btn:not(.fi-disabled):not([disabled]):active,
+    button.olv-pdv-produto:active,
+    a.olv-mesa:active {
+        transform: none;
+    }
+}

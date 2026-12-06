@@ -71,9 +71,12 @@ class Configuracao extends Model
 
     public const TEMA_BAUHAUS = 'bauhaus';
 
+    public const TEMA_CLEAN = 'clean';
+
     public const TEMAS = [
         self::TEMA_NEO_BRUTALISTA => 'Neo brutalista (cores da marca, sombras duras)',
         self::TEMA_BAUHAUS => 'Bauhaus (formas geométricas, cores primárias, sem sombras)',
+        self::TEMA_CLEAN => 'Clean (estilo iOS: cantos arredondados, sombras suaves, vidro fosco)',
     ];
 
     public const PADROES = [

@@ -18,7 +18,7 @@ use Filament\Support\Icons\Heroicon;
 use UnitEnum;
 
 /**
- * Visual do sistema inteiro (Gestão e PDV): neo brutalista (padrão) ou Bauhaus. Só muda o CSS;
+ * Visual do sistema inteiro (Gestão e PDV): neo brutalista (padrão), Bauhaus ou Clean. Só muda o CSS;
  * a impressão de 58 mm e o cardápio impresso ficam como estão.
  */
 class Aparencia extends Page

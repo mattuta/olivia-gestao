@@ -62,8 +62,9 @@ Clique no seu nome (canto de cima, à direita) → **Perfil** para trocar nome, 
 
 - **Neo brutalista**: o visual de sempre, com as cores da marca e sombras duras.
 - **Bauhaus**: formas geométricas (círculo, quadrado, triângulo), amarelo, azul, vermelho e preto, cantos retos e sem sombras.
+- **Clean**: no estilo do iPhone e do Mac: fundo cinza-claro, cartões brancos bem arredondados, linhas finas no lugar das bordas, sombras suaves, topo translúcido, botões em pílula, abas e escolhas como controle segmentado e liga/desliga verde. O azul da marca é a cor de destaque; o amarelo fica na logo.
 
-Só muda o visual: telas, regras e números continuam iguais. As cores que avisam alguma coisa (mesa livre, ocupada ou reservada; erro; acima do alvo) são as mesmas nos dois. A impressão de 58 mm e o cardápio impresso não mudam. Dá para voltar a qualquer hora.
+Só muda o visual: telas, regras e números continuam iguais. As cores que avisam alguma coisa (mesa livre, ocupada ou reservada; erro; acima do alvo) são as mesmas em todos. A impressão de 58 mm e o cardápio impresso não mudam. Dá para voltar a qualquer hora.
 
 ## Uso real: ajustes do arquivo .env
 
