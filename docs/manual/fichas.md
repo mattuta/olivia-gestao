@@ -44,7 +44,8 @@ custo do lote = 150 × 0,04398 = **R$ 6,597**; custo por ml = 6,597 ÷ 2000 = **
 - **Preço de venda**.
 - **CMV alvo**: o CMV que você aceita para este produto (vem o padrão da configuração; de 5% a 95%). Ele define o preço sugerido.
 - **Rendimento**: quantas vendas saem de tudo o que está na ficha; o custo dos componentes é **dividido** por ele. Use 1, a não ser que a ficha seja de um lote. Ex.: a ficha de 1 assadeira de bolo que dá 12 fatias tem rendimento 12, e o produto vendido é a fatia. Uma porção montada com uma preparação (ex.: "Porção" = 5 pães de queijo) tem rendimento **1**, não 5. Com rendimento diferente de 1, o Resumo avisa quanto custam os componentes e por quanto são divididos.
-- **Ativo**: produto no cardápio. Inativo não aparece nos fechamentos nem nas receitas.
+- **Ativo**: produto em uso. Inativo não aparece no PDV, nos fechamentos nem nas receitas.
+- **Cardápio**: sinaliza que o produto está no cardápio; na lista de produtos ele aparece com um **livro verde** antes do nome (dá para filtrar por **Cardápio**). É só um sinal: não muda custo, PDV nem fechamentos.
 - **Produzido antes de abrir**: entra na [sugestão de produção](?capitulo=dia-a-dia#producao-do-dia).
 - **Validade (dias)** (opcional, também nas preparações): quantos dias dura depois de feito. Preenche a validade ao [registrar a produção](?capitulo=estoque#feito-na-casa) e aparece nas Receitas.
 - **Componentes** (para 1 unidade, ou para o lote se o rendimento for maior que 1).
@@ -88,7 +89,7 @@ A lista mostra preço, custo, CMV, alvo e preço sugerido. Os filtros **Status d
 Para variações do mesmo produto (ex.: cookie de chocolate e cookie de baunilha), use **Duplicar** na linha do produto. Dê o nome da cópia e ela abre para editar: troque só o que muda (o sabor) e confira o preço.
 
 - Vão junto: categoria, porção, preço, CMV alvo, rendimento, modo de preparo, **componentes** e **custos adicionais**.
-- Não vão: vendas, combos e o planejamento do cardápio.
+- Não vão: vendas, combos, o planejamento do cardápio e o sinal **Cardápio**.
 - A cópia nasce **desativada** (não aparece no PDV nem nos fechamentos) até você ligar **Ativo**, a não ser que marque **Já ativo no cardápio** ao duplicar.
 - As duas fichas ficam independentes: mudar uma não muda a outra.
 

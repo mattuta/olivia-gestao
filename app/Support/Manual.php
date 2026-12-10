@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Filament\Pages\Acompanhamento;
 use App\Filament\Pages\Aparencia;
 use App\Filament\Pages\Backups;
+use App\Filament\Pages\CardapioLoja;
 use App\Filament\Pages\CmvReal;
 use App\Filament\Pages\ComparativoDias;
 use App\Filament\Pages\ConfiguracaoFinanceira;
@@ -101,6 +102,7 @@ class Manual
         EngenhariaCardapio::class => ['cardapio#engenharia-de-cardapio', null],
         PlanejarCardapio::class => ['cardapio#planejar-o-proximo-cardapio', null],
         ImprimirCardapio::class => ['cardapio#imprimir', null],
+        CardapioLoja::class => ['cardapio#cardapio-da-loja', null],
         ConfiguracaoFinanceira::class => ['metas#configuracao-financeira', null],
         MeioPagamentoResource::class => ['metas#meios-de-pagamento', null],
         EquipamentoResource::class => ['metas#equipamentos', null],

@@ -77,3 +77,11 @@ Não dá para aplicar um rascunho sem nenhum produto com ficha. Tudo fica no [re
 ## Imprimir
 
 **Imprimir** (no planejamento) abre o **Cardápio planejado** numa página limpa, com seções, produtos, porção, preço, o preço de antes, custo, CMV e margem, e a lista do que sai (as ideias aparecem marcadas). É para analisar no papel ou levar a uma conversa: tem custo, então não é para o cliente.
+
+## Cardápio da loja
+
+**Produtos → Cardápio da loja** abre o cardápio para o cliente numa página limpa (A4), pronta para **Imprimir**: só **produto**, **porção** e **preço**, sem custo nem CMV.
+
+- Entram os produtos com o sinal **Cardápio** ligado na ficha (os do livro verde na lista).
+- As seções são as **categorias** dos produtos, em ordem alfabética; produto sem categoria vai para **Outros**, no fim.
+- Produto sem preço aparece com "—".

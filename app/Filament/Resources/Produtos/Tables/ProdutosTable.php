@@ -31,7 +31,10 @@ class ProdutosTable
                 TextColumn::make('nome')
                     ->searchable()
                     ->sortable()
-                    ->description(fn (Produto $record) => $record->porcao_descricao),
+                    ->description(fn (Produto $record) => $record->porcao_descricao)
+                    ->icon(fn (Produto $record) => $record->no_cardapio ? 'heroicon-o-book-open' : null)
+                    ->iconColor('success')
+                    ->tooltip(fn (Produto $record) => $record->no_cardapio ? 'No cardápio' : null),
                 TextColumn::make('categoria')
                     ->sortable()
                     ->placeholder('—'),
@@ -76,6 +79,8 @@ class ProdutosTable
                 TernaryFilter::make('custo_incompleto')
                     ->label('Custo incompleto'),
                 TernaryFilter::make('ativo'),
+                TernaryFilter::make('no_cardapio')
+                    ->label('Cardápio'),
             ])
             ->recordActions([
                 Action::make('imprimir')

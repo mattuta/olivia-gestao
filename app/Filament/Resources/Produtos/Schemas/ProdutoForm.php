@@ -73,6 +73,10 @@ class ProdutoForm
                         Toggle::make('ativo')
                             ->default(true)
                             ->inline(false),
+                        Toggle::make('no_cardapio')
+                            ->label('Cardápio')
+                            ->helperText('Está no cardápio (livro verde na lista).')
+                            ->inline(false),
                         Toggle::make('producao_antecipada')
                             ->label('Produzido antes de abrir')
                             ->helperText('Entra na sugestão de produção do dia.')

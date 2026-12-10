@@ -17,7 +17,7 @@ use LogicException;
 /**
  * Ficha de venda (item do cardápio).
  */
-#[Fillable(['nome', 'categoria', 'porcao_descricao', 'rendimento', 'preco_venda', 'cmv_alvo', 'modo_preparo', 'foto', 'ativo', 'producao_antecipada', 'validade_dias'])]
+#[Fillable(['nome', 'categoria', 'porcao_descricao', 'rendimento', 'preco_venda', 'cmv_alvo', 'modo_preparo', 'foto', 'ativo', 'no_cardapio', 'producao_antecipada', 'validade_dias'])]
 class Produto extends Model
 {
     use RegistraAtividade;
@@ -55,6 +55,7 @@ class Produto extends Model
             'status_cmv' => StatusCmv::class,
             'custo_incompleto' => 'boolean',
             'ativo' => 'boolean',
+            'no_cardapio' => 'boolean',
             'producao_antecipada' => 'boolean',
         ];
     }
@@ -79,7 +80,7 @@ class Produto extends Model
     {
         return DB::transaction(function () use ($nome, $ativo) {
             $copia = $this->replicate(['custo_unitario', 'cmv_percentual', 'status_cmv', 'custo_incompleto']);
-            $copia->fill(['nome' => $nome, 'ativo' => $ativo])->save();
+            $copia->fill(['nome' => $nome, 'ativo' => $ativo, 'no_cardapio' => false])->save();
 
             // sem os eventos de cada linha (cada um recalcularia todas as fichas)
             Model::withoutEvents(function () use ($copia) {
