@@ -42,13 +42,16 @@ class CardapioLoja extends Page
 
     protected function getViewData(): array
     {
-        // por categoria em ordem alfabética; sem categoria vai para o fim, em "Outros"
+        // por categoria em ordem alfabética; sem categoria vai para o fim, em "Outros".
+        // Dentro da categoria, as unidades antes das porções (Pão de queijo un, depois a porção)
         $secoes = Produto::query()
             ->where('no_cardapio', true)
+            ->orderBy('eh_porcao')
             ->orderBy('nome')
             ->get()
             ->groupBy(fn (Produto $produto) => filled($produto->categoria) ? $produto->categoria : self::SEM_CATEGORIA)
-            ->sortKeysUsing(fn (string $a, string $b) => [$a === self::SEM_CATEGORIA, mb_strtolower($a)] <=> [$b === self::SEM_CATEGORIA, mb_strtolower($b)]);
+            ->sortKeysUsing(fn (string $a, string $b) => [$a === self::SEM_CATEGORIA, mb_strtolower($a)] <=> [$b === self::SEM_CATEGORIA, mb_strtolower($b)])
+            ->map(fn ($produtos) => $produtos->groupBy(fn (Produto $produto) => $produto->eh_porcao ? 'Porções' : 'Unidades'));
 
         return ['secoes' => $secoes];
     }

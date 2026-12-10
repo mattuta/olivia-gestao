@@ -84,4 +84,7 @@ Não dá para aplicar um rascunho sem nenhum produto com ficha. Tudo fica no [re
 
 - Entram os produtos com o sinal **Cardápio** ligado na ficha (os do livro verde na lista).
 - As seções são as **categorias** dos produtos, em ordem alfabética; produto sem categoria vai para **Outros**, no fim.
+- Dentro de cada categoria, as **unidades** vêm antes das **porções** (ex.: Pão de queijo, depois Pão de queijo porção 10), cada grupo por nome. Quem decide é o **É porção** na ficha; quando a categoria tem os dois, aparecem os subtítulos **Unidades** e **Porções**.
 - Produto sem preço aparece com "—".
+- Toda folha impressa sai com o **cabeçalho** (janela e logo da Olívia) e a **faixa da estampa** da marca no pé. A arte original da faixa está em `docs/rodape.png`; a página usa uma tira dela em `public/images/marca/rodape.jpg`.
+- Para a faixa sair colorida, deixe ligado **Gráficos de plano de fundo** nas opções da impressão (no Chrome já vem ligado para esta página).

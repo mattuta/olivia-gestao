@@ -77,6 +77,10 @@ class ProdutoForm
                             ->label('Cardápio')
                             ->helperText('Está no cardápio (livro verde na lista).')
                             ->inline(false),
+                        Toggle::make('eh_porcao')
+                            ->label('É porção')
+                            ->helperText('Desligado = vendido por unidade. No cardápio, as unidades vêm antes das porções.')
+                            ->inline(false),
                         Toggle::make('producao_antecipada')
                             ->label('Produzido antes de abrir')
                             ->helperText('Entra na sugestão de produção do dia.')

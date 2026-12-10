@@ -57,7 +57,9 @@ it('o cardápio da loja mostra só os produtos com o sinal, por categoria, sem c
         ->assertOk()
         ->assertSeeInOrder(['Bebidas quentes', 'Café coado 100 ml', '100 ml', 'R$ 3,25', 'Outros', 'Cookie da casa', 'R$ 7,50'])
         ->assertDontSee('Bolo de teste')
-        ->assertDontSee('CMV');
+        ->assertDontSee('CMV')
+        ->assertSee('images/marca/logo.svg')
+        ->assertSee('images/marca/rodape.jpg');
 });
 
 it('o cardápio da loja avisa quando nenhum produto tem o sinal', function () {
@@ -70,4 +72,24 @@ it('o colaborador não abre o cardápio da loja', function () {
     $this->actingAs(User::factory()->create(['perfil' => 'colaborador']));
 
     $this->get(CardapioLoja::getUrl())->assertForbidden();
+});
+
+it('no cardápio da loja as unidades vêm antes das porções, com subtítulo só quando há os dois', function () {
+    $novo = fn (string $nome, string $categoria, bool $porcao) => Produto::create(['nome' => $nome, 'categoria' => $categoria, 'preco_venda' => '5.00', 'cmv_alvo' => '0.30', 'no_cardapio' => true, 'eh_porcao' => $porcao]);
+    $novo('Pão de queijo (porção 10)', 'Salgados', true);
+    $novo('Pão de queijo', 'Salgados', false);
+    $novo('Coxinha', 'Salgados', false);
+    $novo('Brigadeiro', 'Doces', false);
+
+    Livewire::test(CardapioLoja::class)
+        ->assertSeeInOrder(['Doces', 'Brigadeiro', 'Salgados', 'Unidades', 'Coxinha', 'Pão de queijo', 'Porções', 'Pão de queijo (porção 10)'])
+        ->assertDontSeeHtml('<tr class="tipo"><td colspan="3">Unidades</td></tr>'."\n".'                                                <tr>'."\n".'                                                    <td>Brigadeiro</td>');
+
+    expect(substr_count(Livewire::test(CardapioLoja::class)->html(), 'class="tipo"'))->toBe(2);
+});
+
+it('a cópia de Duplicar mantém o É porção', function () {
+    $this->cafe->update(['eh_porcao' => true]);
+
+    expect($this->cafe->duplicar('Café coado 200 ml', false)->eh_porcao)->toBeTrue();
 });
