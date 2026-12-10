@@ -36,6 +36,14 @@ O card **Resumo** acompanha a edição:
 Exemplo: **Café coado (lote)** com 150 g de café a R$ 0,043980/g:
 custo do lote = 150 × 0,04398 = **R$ 6,597**; custo por ml = 6,597 ÷ 2000 = **R$ 0,0032985**.
 
+### Duplicar receita
+
+Para uma variação da receita (ex.: massa de cookie de chocolate e de baunilha), use **Duplicar** na linha da preparação. Dê o nome da cópia e ela abre para editar: troque só o que muda.
+
+- Vão junto: rendimento, descrição, modo de preparo, validade e os **componentes**.
+- Não vão: o uso em outras fichas (os produtos continuam usando a original) e os lotes já feitos.
+- A cópia nasce **ativa**, e as duas receitas ficam independentes.
+
 ## Produtos
 
 **Produtos (fichas) → Criar produto**:

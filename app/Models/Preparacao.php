@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 
 #[Table('preparacoes')]
@@ -67,6 +68,29 @@ class Preparacao extends Model
     public function emUso(): bool
     {
         return $this->usos()->exists();
+    }
+
+    /**
+     * Cópia da receita com outro nome (variação): dados e componentes.
+     * Usos em outras fichas e lotes feitos não vão junto. O custo é recalculado uma vez no fim.
+     */
+    public function duplicar(string $nome): Preparacao
+    {
+        return DB::transaction(function () use ($nome) {
+            $copia = $this->replicate(['custo_lote', 'custo_unitario_base', 'custo_incompleto']);
+            $copia->fill(['nome' => $nome])->save();
+
+            // sem os eventos de cada linha (cada um recalcularia todas as fichas)
+            Model::withoutEvents(function () use ($copia) {
+                foreach ($this->componentes as $componente) {
+                    $componente->replicate()->fill(['dono_id' => $copia->id])->save();
+                }
+            });
+
+            app(CustoFichaService::class)->recalcularFichas();
+
+            return $copia->refresh();
+        });
     }
 
     public function paraDados(): DadosPreparacao
