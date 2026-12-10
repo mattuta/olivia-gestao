@@ -530,6 +530,14 @@ input:checked + .fi-btn:not(.fi-outlined).fi-color:is(label, [aria-pressed]),
         background: #fff;
     }
 
+    /* O papel é estreito: o Filament entra no layout de celular e, com o menu aberto,
+       mostra a camada escura de fechar o menu por cima de tudo (impressão em branco) */
+    .fi-sidebar,
+    .fi-sidebar-close-overlay,
+    .fi-topbar {
+        display: none !important;
+    }
+
     .fi-section:not(.fi-section-not-contained),
     .fi-ta-ctn,
     .fi-wi-stats-overview-stat,
