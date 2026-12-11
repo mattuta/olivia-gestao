@@ -8,6 +8,8 @@ use App\Models\MetodoPreparo;
 use App\Models\Produto;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -107,6 +109,29 @@ it('ficha de venda excluída só tira o preço do livreto', function () {
 
     expect($experiencia->refresh()->produto_id)->toBeNull();
     Livewire::test(LivretoCafes::class)->assertSee('Bourbon')->assertDontSee('R$ 18,00');
+});
+
+it('a foto do método aparece no livreto e o arquivo antigo sai ao trocar ou excluir', function () {
+    Storage::fake(MetodoPreparo::DISCO_FOTOS);
+
+    Livewire::test(ManageMetodosPreparo::class)
+        ->callAction(TestAction::make('edit')->table($this->prensa), ['foto' => UploadedFile::fake()->image('prensa.jpg', 800, 500)])
+        ->assertHasNoFormErrors();
+
+    $primeira = $this->prensa->refresh()->foto;
+    Storage::disk(MetodoPreparo::DISCO_FOTOS)->assertExists($primeira);
+    expect($primeira)->toStartWith('metodos/');
+
+    Livewire::test(LivretoCafes::class)
+        ->assertSeeHtml('uploads/'.$primeira)
+        ->assertSee('Espaço da foto'); // a V60 continua sem foto
+
+    $this->prensa->update(['foto' => UploadedFile::fake()->image('nova.jpg')->store('metodos', MetodoPreparo::DISCO_FOTOS)]);
+    Storage::disk(MetodoPreparo::DISCO_FOTOS)->assertMissing($primeira);
+
+    $segunda = $this->prensa->foto;
+    $this->prensa->delete();
+    Storage::disk(MetodoPreparo::DISCO_FOTOS)->assertMissing($segunda);
 });
 
 it('o colaborador não abre o livreto nem os cadastros', function () {

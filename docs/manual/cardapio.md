@@ -98,6 +98,7 @@ Um livreto para o cliente, em folhas **A5**, com os métodos de preparo e os caf
 **Métodos de café** (menu) cadastra cada método (V60, B75, prensa francesa…):
 
 - **Nome** e **subtítulo** (uma frase curta, ex.: "Coado, limpo e aromático");
+- **Foto** (opcional): sai no alto da página do método, numa faixa deitada (a foto é cortada para caber; prefira fotos na horizontal). Sem foto, a tela mostra um espaço tracejado que não sai na impressão. As fotos ficam em `public/uploads/metodos` e **não entram no backup do banco**: guarde os originais;
 - **Como é feito**: o passo a passo ou a explicação do método;
 - **Características**: moagem, proporção, tempo, água e "na xícara" (o perfil da bebida). As vazias não aparecem;
 - **História**: de onde veio o método;

@@ -8,6 +8,7 @@ use App\Models\MetodoPreparo;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -16,6 +17,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -56,6 +58,13 @@ class MetodoPreparoResource extends Resource
                     ->label('Subtítulo')
                     ->placeholder('ex.: Coado, limpo e aromático')
                     ->maxLength(255),
+                FileUpload::make('foto')
+                    ->disk(MetodoPreparo::DISCO_FOTOS)
+                    ->directory('metodos')
+                    ->image()
+                    ->maxSize(5120)
+                    ->helperText('Aparece no alto da página do método, em faixa (corte deitado). JPG ou PNG, até 5 MB.')
+                    ->columnSpanFull(),
                 Textarea::make('descricao')
                     ->label('Como é feito')
                     ->rows(5)
@@ -88,6 +97,9 @@ class MetodoPreparoResource extends Resource
             ->reorderable('ordem')
             ->description('Arraste para mudar a ordem das páginas no livreto.')
             ->columns([
+                ImageColumn::make('foto')
+                    ->disk(MetodoPreparo::DISCO_FOTOS)
+                    ->imageHeight(40),
                 TextColumn::make('nome')
                     ->searchable()
                     ->description(fn (MetodoPreparo $record) => $record->subtitulo),

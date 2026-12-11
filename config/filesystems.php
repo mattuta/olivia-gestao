@@ -47,6 +47,16 @@ return [
             'report' => false,
         ],
 
+        // fotos do livreto de cafés: direto em public/, sem precisar do storage:link (Windows e Ubuntu)
+        'fotos' => [
+            'driver' => 'local',
+            'root' => public_path('uploads'),
+            'url' => '/uploads',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

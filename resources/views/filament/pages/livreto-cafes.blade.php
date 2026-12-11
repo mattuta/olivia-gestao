@@ -10,7 +10,7 @@
 
         .livreto { display: flex; flex-direction: column; align-items: center; gap: 24px; }
         /* folha A5 (148 × 210 mm); na tela, na mesma proporção */
-        .livreto .pagina { position: relative; width: 148mm; max-width: 100%; min-height: 210mm; box-sizing: border-box; padding: 14mm 12mm 26mm; background: #fff; color: #111; font-size: 12.5px; line-height: 1.5; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+        .livreto .pagina { position: relative; width: 148mm; max-width: 100%; min-height: 210mm; box-sizing: border-box; padding: 14mm 12mm 26mm; background: #fff; color: #111; font-size: 11.5px; line-height: 1.45; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
         .livreto h2 { font-size: 22px; font-weight: 700; margin: 0; color: var(--olv-tinta, #152a52); }
         .livreto h3 { font-size: 15px; font-weight: 700; margin: 0; color: var(--olv-tinta, #152a52); }
         .livreto h4 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--olv-azul, #3c60a9); margin: 14px 0 4px; }
@@ -42,7 +42,12 @@
         .livreto .servido td { padding: 3px 0; border-bottom: 1px solid #eee; }
         .livreto .servido .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; }
 
+        /* foto do método: faixa deitada abaixo do título */
+        .livreto .foto { display: block; width: 100%; height: 45mm; object-fit: cover; border: 2px solid var(--olv-tinta, #152a52); border-radius: 6px; margin-bottom: 4px; }
+        .livreto .foto-vazia { display: flex; align-items: center; justify-content: center; height: 45mm; border: 2px dashed #bbb; border-radius: 6px; color: #888; font-size: 12px; margin-bottom: 4px; }
+
         @media print {
+            .livreto .foto-vazia { display: none; }
             @page { size: A5; margin: 0; }
             .fi-sidebar, .fi-topbar, .fi-header, nav, header, .livreto-mes { display: none !important; }
             .fi-main, .fi-page, .fi-main-ctn { padding: 0 !important; margin: 0 !important; max-width: none !important; }
@@ -133,6 +138,12 @@
                         <div class="subtitulo">{{ $metodo->subtitulo }}</div>
                     @endif
                 </div>
+
+                @if ($metodo->urlFoto() !== null)
+                    <img class="foto" src="{{ $metodo->urlFoto() }}" alt="{{ $metodo->nome }}">
+                @else
+                    <div class="foto-vazia">Espaço da foto: adicione em Métodos de café (não sai na impressão)</div>
+                @endif
 
                 @if (filled($metodo->descricao))
                     <h4>Como é feito</h4>
