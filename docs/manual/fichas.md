@@ -53,7 +53,7 @@ Para uma variação da receita (ex.: massa de cookie de chocolate e de baunilha)
 - **CMV alvo**: o CMV que você aceita para este produto (vem o padrão da configuração; de 5% a 95%). Ele define o preço sugerido.
 - **Rendimento**: quantas vendas saem de tudo o que está na ficha; o custo dos componentes é **dividido** por ele. Use 1, a não ser que a ficha seja de um lote. Ex.: a ficha de 1 assadeira de bolo que dá 12 fatias tem rendimento 12, e o produto vendido é a fatia. Uma porção montada com uma preparação (ex.: "Porção" = 5 pães de queijo) tem rendimento **1**, não 5. Com rendimento diferente de 1, o Resumo avisa quanto custam os componentes e por quanto são divididos.
 - **Ativo**: produto em uso. Inativo não aparece no PDV, nos fechamentos nem nas receitas.
-- **Cardápio**: sinaliza que o produto está no cardápio; na lista de produtos ele aparece com um **livro verde** antes do nome (dá para filtrar por **Cardápio**). É só um sinal: não muda custo, PDV nem fechamentos.
+- **Cardápio**: sinaliza que o produto está no cardápio; na lista de produtos ele aparece com um **livro verde** antes do nome e fica no topo da lista (dá para filtrar por **Cardápio**). É só um sinal: não muda custo, PDV nem fechamentos.
 - **É porção**: ligado, o produto é uma porção (ex.: 10 pães de queijo); desligado, é vendido por unidade. No [cardápio da loja](?capitulo=cardapio#cardapio-da-loja) as unidades vêm antes das porções. A cópia do **Duplicar** mantém a marcação.
 - **Produzido antes de abrir**: entra na [sugestão de produção](?capitulo=dia-a-dia#producao-do-dia).
 - **Validade (dias)** (opcional, também nas preparações): quantos dias dura depois de feito. Preenche a validade ao [registrar a produção](?capitulo=estoque#feito-na-casa) e aparece nas Receitas.

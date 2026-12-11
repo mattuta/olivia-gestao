@@ -19,6 +19,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 
 class ProdutosTable
@@ -26,7 +27,8 @@ class ProdutosTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->defaultSort('nome')
+            // os do cardápio primeiro, depois o resto; cada grupo por nome
+            ->defaultSort(fn (Builder $query) => $query->orderByDesc('no_cardapio')->orderBy('nome'))
             ->columns([
                 TextColumn::make('nome')
                     ->searchable()

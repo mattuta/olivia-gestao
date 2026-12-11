@@ -68,7 +68,7 @@
                                 <table class="itens">
                                     <colgroup><col class="produto"><col class="porcao"><col></colgroup>
                                     <thead>
-                                        <tr><th>Produto</th><th>Porção</th><th class="num">Preço</th></tr>
+                                        <tr><th>Produto</th><th></th><th class="num">Preço</th></tr>
                                     </thead>
                                     @foreach ($grupos as $tipo => $produtos)
                                         <tbody>
