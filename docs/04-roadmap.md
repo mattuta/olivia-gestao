@@ -143,13 +143,14 @@ Use o skill `/implementar-fase N` para começar uma fase.
 - [x] **Marca na embalagem**: insumo com nome genérico; a marca é da embalagem (mesma embalagem pode existir em marcas diferentes); **marca em uso** = a da última compra (em cinza na lista de insumos e na lista de ingredientes); a ficha continua usando o insumo genérico
 - [x] **Cadastro rápido** (só o dono): "+" no insumo da compra, do cupom e da ficha técnica (na ficha, a embalagem é opcional) e "+" na embalagem da compra e do cupom (outra marca ou tamanho), já escolhidos na linha (`CadastroRapido`, `CadastroInsumoService`)
 
-## Fase 17 — Lista de compras com quantidades (próxima)
-Evolução da fase 16, a partir dos coeficientes por unidade que o `ExplosorFicha` já calcula:
-- [ ] Entrada: quantidades a produzir/vender digitadas por produto, **ou** a média de vendas dos fechamentos × N dias
-- [ ] Quantidade necessária de cada insumo (Σ produtos × consumo por unidade), somando o mesmo insumo de várias fichas
-- [ ] Descontar o saldo do estoque (opcional: dá para desligar enquanto o inventário não for confiável)
-- [ ] Converter em embalagens de compra, arredondando para cima ("1.140 g de manteiga → 6 tabletes de 200 g")
-- [ ] Custo estimado da compra (custo vigente) e versão para imprimir/mandar no celular
+## Fase 17 — Lista de compras com quantidades ✅ (concluída em 2026-12-11)
+Evolução da fase 16, a partir dos coeficientes por unidade que o `ExplosorFicha` já calcula (seção 17 de `docs/02`):
+- [x] Entrada: média de vendas dos fechamentos dos últimos 28 dias × N dias (padrão 7), para cima, editável por produto; Refazer pela média e Zerar tudo
+- [x] Quantidade necessária de cada insumo (Σ produtos × consumo por unidade), somando o mesmo insumo de várias fichas (`App\Domain\Compras\ListaCompras`)
+- [x] Descontar o saldo esperado do estoque (desligado por padrão)
+- [x] Converter em embalagens de compra, arredondando para cima, com a sobra
+- [x] Custo estimado (só o dono), Imprimir e Copiar como texto; o colaborador usa sem custos
+- [x] Casos 17.1 e 17.2; manual (insumos e compras, equipe) e "Como usar"
 
 ## Fase 18 — Combos ✅ (concluída em 2026-11-29)
 - [x] Cadastro de combos (só o dono): produtos com quantidade, preço do combo (opcional) e CMV alvo

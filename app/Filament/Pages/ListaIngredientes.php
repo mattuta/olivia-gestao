@@ -62,7 +62,7 @@ class ListaIngredientes extends Page
     }
 
     /** A padrão de compra; sem ela, a primeira ativa com conteúdo informado. */
-    private static function embalagemDeCompra(Insumo $insumo): ?Embalagem
+    public static function embalagemDeCompra(Insumo $insumo): ?Embalagem
     {
         $ativas = $insumo->embalagens->where('ativo', true);
 

@@ -67,7 +67,20 @@ Se um insumo da compra subiu mais que o limite configurado em relação à compr
 - Para cada insumo: a **marca em uso** (em cinza, a da última compra), a **embalagem de compra** (a padrão; sem ela, a primeira com conteúdo informado) e os produtos que o usam.
 - Insumo **inativo** usado numa ficha ativa aparece marcado: reative-o ou troque-o na ficha.
 - Ficha que não pode ser lida (ex.: ciclo entre preparações) aparece como aviso no alto, e os insumos dela ficam fora da lista.
-- Ainda **sem quantidades**: para saber quanto de cada insumo sai por produto, veja as [Receitas](?capitulo=fichas#receitas).
+- Sem quantidades: para saber **quanto** comprar, use a [Lista de compras](#lista-de-compras).
+
+## Lista de compras
+
+**Lista de compras** (no menu, perto de Compras) diz quanto comprar de cada insumo para os próximos dias.
+
+1. **Comprar para quantos dias** (padrão 7). As quantidades de cada produto vêm da **média dos fechamentos** dos últimos 28 dias (vendido + sobras descartadas ou consumidas) × os dias, arredondadas para cima. Ex.: 25 cafés por dia × 7 = 175.
+2. Em **Quanto vai vender**, corrija o que quiser: uma encomenda, um evento, um produto novo sem histórico (começa em 0). **Refazer pela média** volta às quantidades da média; **Zerar tudo** começa do zero (bom para uma encomenda só).
+3. A lista explode cada ficha até os insumos, inclusive o que vai dentro das preparações, e soma o mesmo insumo de várias fichas.
+4. **Descontar o estoque** (desligado por padrão): tira o saldo esperado de hoje ([Estoque](?capitulo=estoque)). Só ligue com inventário recente; saldo negativo conta como zero.
+5. A coluna **Comprar** já vem em embalagens da compra, arredondando para cima: "1.312,5 g de café → **3 × Pacote de 500 g**", com a **sobra** ao lado. Insumo sem embalagem com conteúdo fica na unidade base (cadastre a embalagem no insumo).
+6. **Custo estimado** (só o dono): embalagens × conteúdo × custo vigente. Insumo sem compra registrada aparece como "sem custo" e fica fora do total.
+
+**Imprimir** sai só com a lista. **Copiar como texto** copia a lista do que falta comprar, por categoria, para colar no WhatsApp ou num bloco de notas. Nada é gravado: a lista é refeita a cada vez.
 
 ## Importar cupom fiscal
 

@@ -66,6 +66,10 @@ Siga a quantidade da ficha: é ela que define o custo e o estoque. Se a receita 
 
 **Lista de ingredientes** (no menu) tem todos os insumos que as fichas do cardápio usam, inclusive o que vai dentro das preparações, agrupados por categoria. Para cada um: a embalagem em que se compra e em quais produtos ele entra. Use para conferir o que falta antes de ir às compras.
 
+## Lista de compras
+
+**Lista de compras** (no menu) diz quanto comprar de cada insumo para os próximos dias, já em embalagens ("3 × Pacote de 500 g"), pela média de vendas. Ajuste em **Quanto vai vender** se tiver encomenda ou evento. **Copiar como texto** copia a lista para mandar no WhatsApp; **Imprimir** sai só com a lista.
+
 ## Compras
 
 Toda compra que chega é lançada em **Compras → Criar compra**, com a nota ou o cupom na mão.

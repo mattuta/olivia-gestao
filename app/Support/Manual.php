@@ -14,6 +14,7 @@ use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\EngenhariaCardapio;
 use App\Filament\Pages\Escala;
 use App\Filament\Pages\ImprimirCardapio;
+use App\Filament\Pages\ListaCompras;
 use App\Filament\Pages\ListaIngredientes;
 use App\Filament\Pages\LivretoCafes;
 use App\Filament\Pages\PagamentosEquipe;
@@ -96,6 +97,7 @@ class Manual
         CompraResource::class => ['insumos-e-compras#compras', 'equipe#compras'],
         ImportarCupom::class => ['insumos-e-compras#importar-cupom-fiscal', 'equipe#compras'],
         ListaIngredientes::class => ['insumos-e-compras#lista-de-ingredientes', 'equipe#lista-de-ingredientes'],
+        ListaCompras::class => ['insumos-e-compras#lista-de-compras', 'equipe#lista-de-compras'],
         InventarioResource::class => ['estoque#inventario', 'equipe#inventario'],
         MovimentoEstoqueResource::class => ['estoque#entradas-e-saidas-avulsas', 'equipe#perdas-e-consumo-interno'],
         InsumoResource::class => ['insumos-e-compras#insumos', null],

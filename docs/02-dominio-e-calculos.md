@@ -448,3 +448,19 @@ dias e situacao   = como nas compras (seção 16)
 - Os avisos juntam compras e lotes feitos, pela validade.
 
 Exemplo: bolo com prazo de 3 dias feito em 06/12 → validade **09/12**, vence em 3 dias (com aviso de 3 dias, já avisa).
+
+## 17. Lista de compras (fase 17)
+
+Sobre os coeficientes por unidade do `ExplosorFicha` (seção 10). Nada é gravado.
+```
+quantidade_produto = ⌈ Σ consumido nos fechamentos dos últimos 28 dias ÷ nº de fechamentos × dias ⌉   (editável; sem fechamento → 0)
+consumido          = vendido + sobras com destino descarte ou consumo                                    (como a baixa, seção 10)
+necessário         = Σ quantidade_produto × consumo por unidade                                          (3 casas, HALF_UP)
+a comprar          = max(0, necessário − max(0, saldo esperado))     (estoque desligado: = necessário)
+embalagens         = ⌈ a comprar ÷ conteúdo da embalagem de compra ⌉   (a padrão; sem ela, a primeira ativa com conteúdo)
+sobra              = embalagens × conteúdo − a comprar
+custo              = embalagens × conteúdo × custo vigente            (sem embalagem: a comprar × custo; 2 casas)
+```
+Sem embalagem com conteúdo: compra na unidade base (aviso). Sem custo: "sem custo", fora do total. Ficha que não explode: aviso, fora da lista.
+
+Exemplo: 20 e 30 cafés coados em 2 fechamentos → 25/dia × 7 = **175** → 175 × 7,5 g = **1.312,5 g** de café → **3 Pacotes de 500 g**, sobram 187,5 g, custo 1.500 × 0,04398 = **R$ 65,97**.
