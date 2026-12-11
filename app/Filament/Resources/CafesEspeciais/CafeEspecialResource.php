@@ -81,7 +81,7 @@ class CafeEspecialResource extends Resource
                         TextInput::make('altitude')->placeholder('ex.: 1.100 m')->maxLength(255),
                         TextInput::make('torra')->placeholder('ex.: média')->maxLength(255),
                         TextInput::make('notas')->label('Notas sensoriais')->placeholder('ex.: chocolate, caramelo, frutas amarelas')->maxLength(255),
-                        TextInput::make('pontuacao')->label('Pontuação SCA')->numeric()->minValue(0)->maxValue(100)->step('0.1'),
+                        TextInput::make('pontuacao')->label('Pontuação SCA')->numeric()->minValue(0)->maxValue(100)->step('0.01'),
                     ]),
                 Textarea::make('descricao')
                     ->label('Sobre o café')

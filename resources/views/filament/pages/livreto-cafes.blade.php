@@ -91,7 +91,8 @@
             @forelse ($cafes as $cafe)
                 <div class="cafe">
                     @if ($cafe->pontuacao !== null)
-                        <span class="pontos">{{ Formato::numero($cafe->pontuacao, 1) }} pts</span>
+                        {{-- 87 → 87,0; 84.25 → 84,25 --}}
+                        <span class="pontos">{{ Formato::numero($cafe->pontuacao, max(1, BigDecimal::of($cafe->pontuacao)->strippedOfTrailingZeros()->getScale())) }} pts</span>
                     @endif
                     <h3>{{ $cafe->nome }}</h3>
                     @if (filled($cafe->notas))

@@ -52,7 +52,7 @@ it('cadastra o café do mês com os métodos e a ficha de venda', function () {
     $cafe = CafeEspecial::query()->where('nome', 'Catuaí Amarelo')->firstOrFail();
 
     expect($cafe->mes)->toBe('2026-12')
-        ->and($cafe->pontuacao)->toBe('86.5')
+        ->and($cafe->pontuacao)->toBe('86.50')
         ->and($cafe->experiencias->pluck('metodo_preparo_id')->all())->toBe([$this->v60->id, $this->prensa->id])
         ->and($cafe->experiencias->first()->produto_id)->toBe($this->produto->id);
 });
@@ -85,6 +85,7 @@ it('o livreto mostra a capa, os cafés do mês com preço e uma página por mét
         ->assertSet('mes', '2026-12')
         ->assertSeeInOrder(['Métodos &amp; cafés especiais', 'Dezembro/2026', 'Experiências do mês', 'Bourbon Amarelo', 'mel, laranja', 'Sítio Boa Vista', 'V60', 'R$ 18,00', 'Prensa francesa'], false)
         ->assertSee('87,0 pts')
+        ->assertDontSee('87,00 pts')
         ->assertSeeInOrder(['Coado, limpo e aromático', 'Como é feito', 'Água em espiral', 'Características', 'média-fina', '92 °C', 'História', 'Hario'])
         ->assertDontSee('Café de novembro')
         ->assertDontSee('Aeropress')
@@ -140,4 +141,16 @@ it('o colaborador não abre o livreto nem os cadastros', function () {
     $this->get(LivretoCafes::getUrl())->assertForbidden();
     $this->get(ManageCafesEspeciais::getUrl())->assertForbidden();
     $this->get(ManageMetodosPreparo::getUrl())->assertForbidden();
+});
+
+it('a pontuação guarda 2 casas e o livreto mostra só as que precisa', function () {
+    $cafe = CafeEspecial::query()->create(['mes' => '2026-12', 'nome' => 'Moquinha', 'pontuacao' => '84.25']);
+    CafeEspecial::query()->create(['mes' => '2026-12', 'nome' => 'Arara', 'pontuacao' => '86.5']);
+
+    expect($cafe->refresh()->pontuacao)->toBe('84.25');
+
+    Livewire::test(LivretoCafes::class)
+        ->assertSee('84,25 pts')
+        ->assertSee('86,5 pts')
+        ->assertDontSee('86,50 pts');
 });

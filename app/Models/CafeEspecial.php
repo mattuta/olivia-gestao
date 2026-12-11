@@ -30,7 +30,7 @@ class CafeEspecial extends Model
     protected function casts(): array
     {
         return [
-            'pontuacao' => 'decimal:1',
+            'pontuacao' => 'decimal:2',
             'ordem' => 'integer',
         ];
     }
