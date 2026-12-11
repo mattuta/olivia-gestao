@@ -18,7 +18,7 @@ Arquivos: `servidor/ubuntu/instalar.sh` (instala e configura tudo), `servidor/ub
 
 ## 2. Levar o código
 Escolha um caminho:
-- **GitHub privado (recomendado):** no Windows, crie um repositório privado e faça `git push`. No notebook: `sudo apt install git` e `git clone <url> ~/olivia`. Atualizar depois é só um `git pull` (o `atualizar.sh` já faz).
+- **GitHub privado (recomendado):** no Windows, junte o trabalho na `main` e faça `git push` (o notebook usa a `main`). No notebook: `sudo apt install git` e `git clone <url> ~/olivia`. Atualizar depois é só um `git pull` (o `atualizar.sh` já faz).
 - **Pen drive:** copie a pasta do projeto **sem** `vendor/`, `node_modules/` e `storage/framework/servidor/` para `~/olivia` no notebook.
 
 ## 3. Levar os dados (no Windows, por último)
@@ -27,6 +27,7 @@ Escolha um caminho:
 3. Copie para o notebook:
    - o backup mais novo de `storage/app/backups/` → `~/olivia/database/database.sqlite`;
    - a pasta `storage/app/backups/` inteira (histórico de backups) → `~/olivia/storage/app/backups/`;
+   - a pasta `public/uploads/`, se existir (fotos dos métodos do livreto; fica fora do git e do backup) → `~/olivia/public/uploads/`;
    - o `.env` → `~/olivia/.env` (mantém a mesma `APP_KEY`, usuários e senhas continuam valendo).
 4. No `.env` do notebook, ajuste:
    ```
