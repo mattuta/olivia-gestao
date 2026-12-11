@@ -88,3 +88,38 @@ Não dá para aplicar um rascunho sem nenhum produto com ficha. Tudo fica no [re
 - Produto sem preço aparece com "—".
 - Toda folha impressa sai com o **cabeçalho** (janela e logo da Olívia) e a **faixa da estampa** da marca no pé. A arte original da faixa está em `docs/rodape.png`; a página usa uma tira dela em `public/images/marca/rodape.jpg`.
 - Para a faixa sair colorida, deixe ligado **Gráficos de plano de fundo** nas opções da impressão (no Chrome já vem ligado para esta página).
+
+## Livreto de cafés
+
+Um livreto para o cliente, em folhas **A5**, com os métodos de preparo e os cafés especiais do mês. Só texto e preço: não entra em custo, CMV nem estoque.
+
+### Métodos de café
+
+**Métodos de café** (menu) cadastra cada método (V60, B75, prensa francesa…):
+
+- **Nome** e **subtítulo** (uma frase curta, ex.: "Coado, limpo e aromático");
+- **Como é feito**: o passo a passo ou a explicação do método;
+- **Características**: moagem, proporção, tempo, água e "na xícara" (o perfil da bebida). As vazias não aparecem;
+- **História**: de onde veio o método;
+- **Aparece no livreto**: desligue para tirar o método sem apagar.
+
+Arraste as linhas para mudar a ordem das páginas. Método usado em algum café do mês não pode ser excluído (só desativado).
+
+### Cafés do mês
+
+**Cafés do mês** (menu) cadastra os cafés especiais de cada **mês** (normalmente dois):
+
+- nome, produtor, região, variedade, processo, altitude, torra, **notas sensoriais**, pontuação SCA e um texto **Sobre o café**;
+- **Servido em**: os métodos em que o café pode ser pedido. Em cada um, escolha a **ficha de venda** (opcional) para o livreto mostrar o preço dela; sem ficha, sai sem preço.
+
+Ex.: em dezembro, um natural do Cerrado e um fermentado da Mantiqueira, cada um servido na V60, na B75 e na prensa francesa.
+
+### Imprimir o livreto
+
+**Livreto de cafés** (botão nas duas listas) monta as folhas do mês escolhido:
+
+1. **capa** com a janela, a logo e o mês;
+2. **Experiências do mês**: cada café com notas, ficha, texto e os métodos com preço;
+3. **uma página por método ativo**: como é feito, características e história.
+
+Escolha o mês no alto e use **Imprimir**: o papel é A5 (no Chrome, confira "Tamanho do papel" A5 e ligue **Gráficos de plano de fundo** para a faixa da estampa). Para um livreto dobrado, imprima em A4 com **2 páginas por folha**. Textos longos passam para a folha seguinte: prefira textos curtos.

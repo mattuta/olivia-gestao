@@ -14,6 +14,7 @@ use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\EngenhariaCardapio;
 use App\Filament\Pages\ImprimirCardapio;
 use App\Filament\Pages\ListaIngredientes;
+use App\Filament\Pages\LivretoCafes;
 use App\Filament\Pages\PainelCmv;
 use App\Filament\Pages\PainelMes;
 use App\Filament\Pages\PlanejarCardapio;
@@ -29,6 +30,7 @@ use App\Filament\Pdv\Pages\CaixaPdv;
 use App\Filament\Pdv\Pages\ContaMesaPdv;
 use App\Filament\Pdv\Pages\MesasPdv;
 use App\Filament\Pdv\Pages\VenderPdv;
+use App\Filament\Resources\CafesEspeciais\CafeEspecialResource;
 use App\Filament\Resources\CalendarioExcecoes\CalendarioExcecaoResource;
 use App\Filament\Resources\Combos\ComboResource;
 use App\Filament\Resources\Compras\CompraResource;
@@ -40,6 +42,7 @@ use App\Filament\Resources\Insumos\InsumoResource;
 use App\Filament\Resources\Inventarios\InventarioResource;
 use App\Filament\Resources\MeiosPagamento\MeioPagamentoResource;
 use App\Filament\Resources\Mesas\MesaResource;
+use App\Filament\Resources\MetodosPreparo\MetodoPreparoResource;
 use App\Filament\Resources\MovimentosEstoque\MovimentoEstoqueResource;
 use App\Filament\Resources\PagamentosContas\PagamentoContaResource;
 use App\Filament\Resources\PeriodosVenda\PeriodoVendaResource;
@@ -103,6 +106,9 @@ class Manual
         PlanejarCardapio::class => ['cardapio#planejar-o-proximo-cardapio', null],
         ImprimirCardapio::class => ['cardapio#imprimir', null],
         CardapioLoja::class => ['cardapio#cardapio-da-loja', null],
+        MetodoPreparoResource::class => ['cardapio#metodos-de-cafe', null],
+        CafeEspecialResource::class => ['cardapio#cafes-do-mes', null],
+        LivretoCafes::class => ['cardapio#livreto-de-cafes', null],
         ConfiguracaoFinanceira::class => ['metas#configuracao-financeira', null],
         MeioPagamentoResource::class => ['metas#meios-de-pagamento', null],
         EquipamentoResource::class => ['metas#equipamentos', null],
