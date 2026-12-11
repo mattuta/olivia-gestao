@@ -12,9 +12,11 @@ use App\Filament\Pages\ConfiguracaoFinanceira;
 use App\Filament\Pages\ConfiguracaoPdv;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\EngenhariaCardapio;
+use App\Filament\Pages\Escala;
 use App\Filament\Pages\ImprimirCardapio;
 use App\Filament\Pages\ListaIngredientes;
 use App\Filament\Pages\LivretoCafes;
+use App\Filament\Pages\PagamentosEquipe;
 use App\Filament\Pages\PainelCmv;
 use App\Filament\Pages\PainelMes;
 use App\Filament\Pages\PlanejarCardapio;
@@ -32,6 +34,7 @@ use App\Filament\Pdv\Pages\MesasPdv;
 use App\Filament\Pdv\Pages\VenderPdv;
 use App\Filament\Resources\CafesEspeciais\CafeEspecialResource;
 use App\Filament\Resources\CalendarioExcecoes\CalendarioExcecaoResource;
+use App\Filament\Resources\Colaboradores\ColaboradorResource;
 use App\Filament\Resources\Combos\ComboResource;
 use App\Filament\Resources\Compras\CompraResource;
 use App\Filament\Resources\Compras\Pages\ImportarCupom;
@@ -131,6 +134,9 @@ class Manual
         CaixaPdv::class => ['pdv#caixa', 'equipe#caixa'],
         MesasPdv::class => ['pdv#mesas', 'equipe#mesas'],
         ContaMesaPdv::class => ['pdv#dividir-a-conta', 'equipe#mesas'],
+        ColaboradorResource::class => ['pessoas#colaboradores', null],
+        Escala::class => ['pessoas#escala', 'equipe#escala'],
+        PagamentosEquipe::class => ['pessoas#pagamento-da-equipe', null],
         UsuarioResource::class => ['pessoas#usuarios', null],
         RegistroAtividadeResource::class => ['pessoas#registro-de-acoes', null],
     ];

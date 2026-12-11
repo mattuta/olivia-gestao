@@ -19,6 +19,7 @@ use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -71,6 +72,7 @@ class ConfiguracaoFinanceira extends Page
         Configuracao::LUCRO_DESEJADO_MENSAL,
         Configuracao::TICKET_MEDIO_ESTIMADO,
         Configuracao::INVESTIMENTO_INICIAL,
+        Configuracao::EQUIPE_NAS_METAS,
         Configuracao::VALIDADE_DIAS_AVISO,
     ];
 
@@ -164,6 +166,10 @@ class ConfiguracaoFinanceira extends Page
                             ->numeric()
                             ->prefix('R$')
                             ->minValue(0),
+                        Toggle::make(Configuracao::EQUIPE_NAS_METAS)
+                            ->label('Custo da equipe nas metas')
+                            ->helperText('Soma aos custos fixos o custo previsto de cada colaborador (Equipe), com encargos: mensal pelo valor; diária e hora pela média das últimas 4 semanas da escala. Se a equipe já está numa conta fixa (categoria Pessoas), desative a conta para não contar duas vezes; o pró-labore continua lá.')
+                            ->columnSpanFull(),
                     ]),
                 Section::make('Produção e validade')
                     ->schema([

@@ -35,6 +35,7 @@ class IndicesService
             Equipamento::all()->map->paraDados(),
             $ano,
             $mes,
+            Configuracao::equipeNasMetas() ? app(EquipeService::class)->custosFixosDoMes($ano, $mes) : [],
         );
 
         $meios = MeioPagamento::query()->where('ativo', true)->get()->map->paraDados();

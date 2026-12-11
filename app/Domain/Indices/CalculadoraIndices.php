@@ -22,8 +22,9 @@ final class CalculadoraIndices
      *
      * @param  iterable<DadosContaFixa>  $contas
      * @param  iterable<DadosEquipamento>  $equipamentos
+     * @param  iterable<LinhaCustoFixo>  $outras  já calculadas fora (equipe, fase 21d)
      */
-    public static function custosFixos(iterable $contas, iterable $equipamentos, int $ano, int $mes): ResultadoCustosFixos
+    public static function custosFixos(iterable $contas, iterable $equipamentos, int $ano, int $mes, iterable $outras = []): ResultadoCustosFixos
     {
         $inicioMes = new DateTimeImmutable(sprintf('%04d-%02d-01', $ano, $mes));
         $fimMes = $inicioMes->modify('last day of this month');
@@ -57,6 +58,10 @@ final class CalculadoraIndices
                 $linhas[] = new LinhaCustoFixo($equipamento->nome, 'Depreciação', $valor, 'depreciacao');
                 $depreciacao = $depreciacao->plus($valor);
             }
+        }
+
+        foreach ($outras as $linha) {
+            $linhas[] = $linha;
         }
 
         return new ResultadoCustosFixos(

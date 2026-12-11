@@ -6,6 +6,7 @@ use App\Domain\Indices\CalculadoraIndices;
 use App\Domain\Indices\Calendario;
 use App\Filament\Support\SoDono;
 use App\Models\Configuracao;
+use App\Services\EquipeService;
 use App\Services\IndicesService;
 use App\Support\Formato;
 use BackedEnum;
@@ -86,6 +87,7 @@ class PainelMes extends Page
             'depreciacao' => $indices->custosFixos->depreciacao,
             'investimento' => Configuracao::valor(Configuracao::INVESTIMENTO_INICIAL) ?? '0',
             'tituloMes' => self::nomeMes($data),
+            'contasDuplicadas' => Configuracao::equipeNasMetas() ? app(EquipeService::class)->contasPessoasDuplicadas($data->year, $data->month) : [],
         ];
     }
 

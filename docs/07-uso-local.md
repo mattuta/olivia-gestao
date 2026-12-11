@@ -37,7 +37,7 @@ Por enquanto o sistema roda **num computador da cafeteria**, acessível pelo cel
 O manual de uso fica no próprio sistema: **Sistema → Ajuda** (para o colaborador, em **Dia a dia → Ajuda**, só o manual da equipe). Cada tela tem o link **Como usar**. Os textos estão em `docs/manual/`.
 
 ## Usuários e perfis
-- **Sistema → Usuários**: cadastre cada pessoa com o próprio login. Perfil **dono** vê tudo; **colaborador** só o dia a dia (fechamento de hoje e ontem, produção, receitas, compras, contagem de inventário, perdas), sem custos nem financeiro.
+- **Sistema → Usuários**: cadastre cada pessoa com o próprio login (usuário curto como `ana`, ou e-mail) e, para o balcão, um PIN para trocar de operador no PDV. Perfil **dono** vê tudo; **colaborador** só o dia a dia (fechamento de hoje e ontem, produção, receitas, compras, contagem de inventário, perdas), sem custos nem financeiro.
 - Quem sai da equipe é **desativado** (não entra mais; o histórico fica). Sempre sobra pelo menos um dono ativo.
 - **Sistema → Registro de ações**: quem fez o quê e quando (inclusive entradas no sistema e senha errada).
 

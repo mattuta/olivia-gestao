@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\Login;
 use App\Filament\Pages\Ajuda;
 use App\Models\Configuracao;
 use App\Support\Manual;
@@ -32,7 +33,7 @@ final class IdentidadeOlivia
     public static function aplicar(Panel $panel, string $nome): Panel
     {
         return $panel
-            ->login()
+            ->login(Login::class)
             ->brandName("Olívia — {$nome}")
             // Identidade visual: docs/ID VISUAL OLIVIA CAFÉ PDF.pdf; estilo neo brutalista em public/css/olivia/tema.css (ou Bauhaus/Clean, bauhaus.css/clean.css por cima)
             ->brandLogo(fn (): View => view('filament.partials.marca', ['modulo' => $nome, 'comSeletor' => self::comSeletor()]))

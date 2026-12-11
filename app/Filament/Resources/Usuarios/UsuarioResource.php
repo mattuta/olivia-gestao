@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Usuarios;
 
+use App\Domain\Equipe\Acesso;
 use App\Filament\Resources\Usuarios\Pages\ManageUsuarios;
 use App\Filament\Support\SoDono;
 use App\Models\RegistroAtividade;
@@ -53,11 +54,29 @@ class UsuarioResource extends Resource
                     ->label('Nome')
                     ->required()
                     ->maxLength(255),
+                TextInput::make('usuario')
+                    ->label('Usuário (login)')
+                    ->placeholder('ex.: ana')
+                    ->helperText('Letras sem acento, números, ponto ou hífen (3 a 30). Entra com ele ou com o e-mail.')
+                    ->requiredWithout('email')
+                    ->dehydrateStateUsing(fn (?string $state) => filled($state) ? Acesso::normalizarUsuario($state) : null)
+                    ->rules([fn (?User $record) => function (string $atributo, mixed $valor, Closure $falha) use ($record) {
+                        if (blank($valor)) {
+                            return;
+                        }
+
+                        if (! Acesso::usuarioValido($valor)) {
+                            $falha('Use de 3 a 30 letras sem acento, números, ponto, hífen ou sublinhado.');
+                        } elseif (User::query()->where('usuario', Acesso::normalizarUsuario($valor))->whereKeyNot($record?->getKey())->exists()) {
+                            $falha('Este usuário já existe.');
+                        }
+                    }]),
                 TextInput::make('email')
-                    ->label('E-mail (login)')
+                    ->label('E-mail')
                     ->email()
-                    ->required()
-                    ->unique(ignoreRecord: true),
+                    ->requiredWithout('usuario')
+                    ->unique(ignoreRecord: true)
+                    ->helperText('Opcional se tiver usuário.'),
                 TextInput::make('password')
                     ->label('Senha')
                     ->password()
@@ -66,6 +85,15 @@ class UsuarioResource extends Resource
                     ->required(fn (?User $record) => $record === null)
                     ->dehydrated(fn (?string $state) => filled($state))
                     ->helperText(fn (?User $record) => $record ? 'Em branco = mantém a senha atual.' : null),
+                TextInput::make('pin')
+                    ->label('PIN do PDV')
+                    ->password()
+                    ->revealable()
+                    ->regex(Acesso::FORMATO_PIN)
+                    ->validationMessages(['regex' => 'O PIN tem de 4 a 6 números.'])
+                    ->dehydrated(fn (?string $state) => filled($state))
+                    ->helperText(fn (?User $record) => 'De 4 a 6 números, para trocar de operador no PDV sem sair.'
+                        .($record?->temPin() ? ' Este usuário já tem PIN; em branco = mantém.' : '')),
                 Select::make('perfil')
                     ->options(collect(Perfil::cases())->mapWithKeys(fn (Perfil $perfil) => [$perfil->value => $perfil->rotulo()]))
                     ->default(Perfil::Colaborador->value)
@@ -102,8 +130,16 @@ class UsuarioResource extends Resource
                 TextColumn::make('name')
                     ->label('Nome')
                     ->searchable(),
+                TextColumn::make('usuario')
+                    ->label('Usuário')
+                    ->placeholder('—'),
                 TextColumn::make('email')
-                    ->label('E-mail'),
+                    ->label('E-mail')
+                    ->placeholder('—'),
+                IconColumn::make('pin')
+                    ->label('PIN')
+                    ->state(fn (User $record) => $record->temPin())
+                    ->boolean(),
                 TextColumn::make('perfil')
                     ->badge()
                     ->state(fn (User $record) => $record->perfil->rotulo())

@@ -3,8 +3,11 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pdv\Pages\VenderPdv;
+use App\Livewire\TrocarOperador;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Support\Facades\Blade;
 
 /**
  * Módulo PDV (fase 19): painel à parte da Gestão, com menu no alto para sobrar a tela toda para a venda.
@@ -19,6 +22,8 @@ class PdvPanelProvider extends PanelProvider
             ->path('pdv')
             ->topNavigation()
             ->homeUrl(fn () => VenderPdv::getUrl(panel: 'pdv'))
+            // Trocar operador com PIN (fase 21b), ao lado do menu do usuário
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => auth()->check() ? Blade::render('@livewire($componente)', ['componente' => TrocarOperador::class]) : '')
             ->discoverPages(in: app_path('Filament/Pdv/Pages'), for: 'App\Filament\Pdv\Pages');
     }
 }

@@ -2,7 +2,7 @@ As metas respondem duas perguntas: **quanto preciso vender hoje?** e **estou pag
 
 ## Como a meta é calculada
 
-1. **Custos fixos do mês**: as [contas fixas](?capitulo=contas) vigentes no mês (mensal pelo valor, anual ÷ 12) + a depreciação dos equipamentos. O **pró-labore** entra aqui: sem ele, o "empate" quer dizer trabalhar de graça.
+1. **Custos fixos do mês**: as [contas fixas](?capitulo=contas) vigentes no mês (mensal pelo valor, anual ÷ 12) + a depreciação dos equipamentos + (se ligado) o [custo da equipe](?capitulo=pessoas#custo-da-equipe-nas-metas). O **pró-labore** entra aqui: sem ele, o "empate" quer dizer trabalhar de graça.
 2. **Custos variáveis** (% de cada venda): CMV + taxa média dos meios de pagamento + perdas + outros.
 3. **Margem de contribuição (MC)** = 100% − variáveis: o que sobra de cada R$ 1 vendido para pagar os fixos.
 4. **Ponto de equilíbrio** = custos fixos ÷ MC: o faturamento do mês que paga tudo, com lucro zero.
@@ -27,7 +27,7 @@ Se os custos variáveis passam de 100%, não há margem para pagar os fixos: o s
   - **CMV: usar o CMV geral do período**: escolha um [período de venda](?capitulo=cmv-geral#periodos-de-venda) para usar o CMV pelo mix. Vazio = usa o **CMV informado**.
   - **Perdas / desperdício** e **Outros variáveis** (embalagem para viagem, comissão de app).
   - A taxa média de recebimento vem dos [meios de pagamento](#meios-de-pagamento).
-- **Metas**: **Lucro desejado por mês** (depois do pró-labore), **Ticket médio estimado** (até haver fechamentos) e **Investimento inicial** (para o payback).
+- **Metas**: **Lucro desejado por mês** (depois do pró-labore), **Ticket médio estimado** (até haver fechamentos), **Investimento inicial** (para o payback) e **Custo da equipe nas metas** (veja [Pessoas](?capitulo=pessoas#custo-da-equipe-nas-metas)).
 - **Produção**: margem de segurança da [sugestão de produção](?capitulo=dia-a-dia#producao-do-dia) (padrão 10%).
 - **Fichas técnicas**: taxas de venda nas fichas, CMV alvo padrão de produto novo, política de custo dos insumos e o limite do [alerta de alta](?capitulo=custos).
 

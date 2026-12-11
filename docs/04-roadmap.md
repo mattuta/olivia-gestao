@@ -218,6 +218,34 @@ Pedido do dono (2026-12-06), depois do primeiro dia com o PDV na cafeteria.
 - [x] **Etiqueta** de 58 mm (nome, feito em, validade, quantidade, responsável), sem o rodapé fiscal; só precisa de login
 - [x] Caso 20.2; manual (estoque, equipe, fichas, produção do dia)
 
+## Fase 21 — Equipe
+Pedido do dono (2026-12-11). Equipe mista (diária, hora e mensal), pagamento mensal. Módulo aditivo: só tabelas novas; o custo da equipe só entra nas metas quando ligado.
+
+### 21a — Ficha do colaborador ✅ (concluída em 2026-12-11)
+- [x] Tabelas `colaboradores` (pessoa, com ou sem login) e `colaborador_remuneracoes` (forma, valor, encargos %, vigência)
+- [x] Domínio puro em `app/Domain/Equipe/`: remuneração vigente na data, períodos que se cruzam, CPF (dígitos verificadores)
+- [x] Tela **Equipe → Colaboradores** (só o dono): ficha, acesso ao sistema (liga a um usuário), remuneração; **Novo valor** encerra a atual na véspera
+- [x] Casos 21.1 e 21.2; manual (Pessoas → Colaboradores) e "Como usar"
+
+### 21b — Login mais simples ✅ (concluída em 2026-12-11)
+- [x] Entrar com **usuário ou e-mail** no mesmo campo (`users.usuario`, minúsculas; e-mail opcional, mas um dos dois é obrigatório)
+- [x] **PIN** (4–6 dígitos, guardado com hash) em Usuários e no Perfil; **Trocar operador** no alto do PDV, só num aparelho já logado, 5 tentativas por minuto, PIN errado no registro de ações
+- [x] **Perfil → Minha ficha**: o colaborador vê os próprios dados (só leitura)
+- [x] Caso 21.3; manual (pessoas, equipe, PDV)
+
+### 21c — Escala e pagamento ✅ (concluída em 2026-12-11)
+- [x] Tabelas `escala_turnos`, `colaborador_lancamentos` e `colaborador_pagamentos`; `CalculadoraPagamento` e `Turnos` puros (seção 7 dos índices)
+- [x] Tela **Equipe → Escala**: semana × pessoa, novo turno em vários dias, copiar semana anterior, ponto (trabalhou/faltou/horas reais), **Conferir dia**; custo previsto (só o dono); o colaborador consulta
+- [x] Tela **Equipe → Pagamentos** (só o dono): cálculo do mês, extras e descontos, **Fechar e pagar** (trava o mês da pessoa), **Recibo** A4, **Reabrir**
+- [x] Casos 21.4 a 21.6; manual (pessoas e equipe) e "Como usar"
+
+### 21d — Custo da equipe nas metas ✅ (concluída em 2026-12-11)
+- [x] Chave `equipe_nas_metas` (padrão desligada) em Configuração financeira → Metas
+- [x] `CustoEquipe` puro: mensal (proporcional) + encargos; diária e hora pela média das últimas 4 semanas da escala × dias do mês ÷ 7 + encargos (sem histórico, a escala do mês)
+- [x] Linhas "Equipe: nome" (categoria Equipe) nos custos fixos dos índices: ponto de equilíbrio, metas, projeção e simulador
+- [x] Aviso no Painel do mês de conta fixa de Pessoas (fora o pró-labore) que contaria duas vezes; **Previsto nas metas** ao lado do pago em Pagamentos
+- [x] Caso 21.7; manual (pessoas e metas)
+
 ## Fase final — Manual de uso ✅ (concluída em 2026-11-13)
 - [x] Manual em Markdown em `docs/manual/` (um arquivo por capítulo), mostrado na página **Ajuda** do sistema (`Str::markdown`, sem pacote novo)
 - [x] **Manual da equipe** (o único que o colaborador vê) e manual do dono por tarefa: começar e backup, insumos e compras, fichas, CMV geral, metas, contas, dia a dia, estoque, cardápio, alta de custo, pessoas, perguntas comuns, glossário

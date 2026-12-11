@@ -122,3 +122,36 @@ Agenda do mês (calculada, `AgendaContas`): visão de **caixa**, diferente do po
 
 `pagamentos_contas`: um pagamento por conta e competência ("2026-11"), com data e valor pago. Conta com pagamento não pode ser excluída (encerre a vigência ou desative).
 Vencidas: sem pagamento, do mês da abertura (ou dos últimos 12 meses) até hoje. Alertas no Início: vencidas, e desconto acabando / conta vencendo hoje ou amanhã.
+
+## 7. Equipe (fase 21)
+
+**Remuneração** do colaborador com vigência (uma linha por período, sem sobreposição): `diaria` | `hora` | `mensal`, valor e encargos % (só para as metas, fase 21d). Vale a linha com `inicio ≤ dia ≤ fim` (fim vazio = sem fim).
+
+**Turno** da escala: `horas = fim − início − intervalo` (2 casas, `HALF_UP`); fim ≤ início = passa da meia-noite (+24 h); intervalo ≥ duração é recusado. Ponto: presença `trabalhou` | `faltou` | vazio (a conferir) e horas reais opcionais (vazio = as da escala).
+
+**Pagamento do mês** (competência "Y-m"), pela linha de remuneração vigente em cada dia:
+```
+diária   = nº de dias distintos com turno "trabalhou" × diária          (dois turnos no mesmo dia = 1 diária)
+hora     = Σ horas trabalhadas (reais ?? escala) × valor da hora         (2 casas por linha)
+mensal   = valor                                   se a linha cobre o mês inteiro
+         = valor × dias ÷ dias_do_mês              (2 casas, HALF_UP)
+           dias = de max(1º dia, início da vigência, admissão) até min(último dia, fim da vigência, desligamento)
+total    = Σ linhas + Σ extras − Σ descontos
+```
+Dia trabalhado sem remuneração vigente não entra (aviso). Turno a conferir não entra (aviso) e **bloqueia o fechamento**; total negativo também bloqueia. Encargos não entram no pagamento.
+
+Custo previsto da escala (semana): diária por dia distinto com turno (falta fora) + horas × valor da hora; mensal fica fora (já é do mês).
+
+**Fechar** grava `colaborador_pagamentos` (um por pessoa e competência) com cópia das linhas, lançamentos e totais. Com o mês fechado, turnos e lançamentos daquela pessoa naquele mês não podem ser criados, alterados nem excluídos; **reabrir** apaga o pagamento.
+
+Exemplo (dez/2026, 31 dias): diarista a R$ 120 com 3 dias trabalhados (um com 2 turnos), 1 falta, extra 30 e adiantamento 100 → **290,00**; por hora a 15 até 15/12 e 18 depois, 8 h em 10/12 e 5,5 h em 20/12 → **219,00**; mensal 2.000 com admissão em 10/12 → 22 de 31 dias = **1.419,35**; mensal 1.800 até 14/12 e 2.000 desde 15/12 → 812,90 + 1.096,77 = **1.909,67**.
+
+**Custo da equipe nas metas** (fase 21d; chave `equipe_nas_metas`, desligada por padrão). Ligada, cada colaborador ativo (ou desligado a partir do mês) vira uma linha dos custos fixos (seção 2), categoria "Equipe":
+```
+mensal        = valor do mês (proporcional, como no pagamento) × (1 + encargos)           (2 casas por linha)
+diária / hora = custo_semanal_médio × dias_do_mês ÷ 7, com cada turno × (1 + encargos)
+custo_semanal_médio = custo dos turnos das 4 semanas completas antes da semana de hoje (faltas fora)
+                      ÷ nº dessas semanas em que a pessoa teve turno
+                      (sem nenhuma: a escala do próprio mês, sem média)
+```
+Só entra diária/hora com remuneração vigente em algum dia do mês dentro do vínculo. Conta fixa ativa da categoria Pessoas cujo nome não é pró-labore gera aviso de contagem dupla. Exemplo: mensal 2.000 + 20% → **2.400,00**; diária 120, 3 dias/semana em 2 semanas de referência, dezembro → 720 × 31 ÷ 14 = **1.594,29**.

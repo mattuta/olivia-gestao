@@ -64,6 +64,9 @@ class Configuracao extends Model
     /** Desconto máximo que o colaborador dá numa venda (fração do bruto; cortesia incluída). */
     public const PDV_DESCONTO_MAX_COLABORADOR = 'pdv_desconto_max_colaborador';
 
+    /** Custo previsto da equipe (fase 21d) nos custos fixos das metas: "1" liga. */
+    public const EQUIPE_NAS_METAS = 'equipe_nas_metas';
+
     /** Quantos dias antes da validade o item aparece nos avisos (fase 20). */
     public const VALIDADE_DIAS_AVISO = 'validade_dias_aviso';
 
@@ -103,6 +106,7 @@ class Configuracao extends Model
         self::PDV_DESCONTO_MAX_COLABORADOR => '0.10',
         self::TEMA => self::TEMA_NEO_BRUTALISTA,
         self::VALIDADE_DIAS_AVISO => '3',
+        self::EQUIPE_NAS_METAS => '0',
     ];
 
     public static function valor(string $chave): ?string
@@ -118,6 +122,11 @@ class Configuracao extends Model
     public static function json(string $chave): array
     {
         return json_decode(self::valor($chave) ?? '[]', true) ?: [];
+    }
+
+    public static function equipeNasMetas(): bool
+    {
+        return self::valor(self::EQUIPE_NAS_METAS) === '1';
     }
 
     public static function pdvAtivo(): bool

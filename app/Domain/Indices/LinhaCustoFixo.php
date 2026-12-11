@@ -7,7 +7,7 @@ use Brick\Math\BigDecimal;
 final readonly class LinhaCustoFixo
 {
     /**
-     * @param  string  $origem  'conta' ou 'depreciacao'
+     * @param  string  $origem  'conta', 'depreciacao' ou 'equipe'
      */
     public function __construct(
         public string $nome,

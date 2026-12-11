@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
         // Registro de ações: entrada, saída e tentativa de login que falhou
         Event::listen(Login::class, fn (Login $evento) => RegistroAtividade::registrar('entrou', "{$evento->user->name} entrou no sistema", userId: $evento->user->getKey()));
         Event::listen(Logout::class, fn (Logout $evento) => $evento->user && RegistroAtividade::registrar('saiu', "{$evento->user->name} saiu do sistema", userId: $evento->user->getKey()));
-        Event::listen(Failed::class, fn (Failed $evento) => RegistroAtividade::registrar('falha_login', 'Tentativa de login falhou para “'.($evento->credentials['email'] ?? '?').'”', userId: $evento->user?->getKey()));
+        Event::listen(Failed::class, fn (Failed $evento) => RegistroAtividade::registrar('falha_login', 'Tentativa de login falhou para “'.($evento->credentials['email'] ?? $evento->credentials['usuario'] ?? '?').'”', userId: $evento->user?->getKey()));
 
         // Aliases curtos em componentes.dono_type / item_type (iguais aos de TipoItem)
         Relation::morphMap([

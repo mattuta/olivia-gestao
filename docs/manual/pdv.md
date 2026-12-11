@@ -14,6 +14,15 @@ Com o PDV ligado, aparece ao lado da logo o seletor **GESTÃO | PDV**: um toque 
 
 O endereço do PDV é o mesmo do sistema trocando `/admin` por `/pdv` (ex.: `http://192.168.0.10:8000/pdv`). Vale deixar o tablet do balcão já nele.
 
+## Trocar operador
+
+No alto do PDV, ao lado do menu do usuário, aparece o nome de quem está vendendo. Toque nele, escolha quem vai vender e digite o **PIN** dessa pessoa: o sistema troca o login ali mesmo, sem sair, e volta para **Vender**. As vendas, sangrias e o fechamento do caixa ficam no nome de quem está logado.
+
+- Só aparece com o PDV ligado e com pelo menos outra pessoa **ativa com PIN** (o PIN é cadastrado em [Usuários](?capitulo=pessoas#usuarios) ou pela própria pessoa em **Perfil**).
+- Só funciona num aparelho onde alguém já entrou com senha: o PIN sozinho não abre o sistema.
+- Depois de **5 PINs errados**, espera 1 minuto. Cada PIN errado fica no [registro de ações](?capitulo=pessoas#registro-de-acoes).
+- Troque com o pedido vazio: o pedido que estava sendo montado na tela se perde.
+
 ## Caixa
 
 **PDV → Caixa**. Um caixa aberto por vez; vários aparelhos vendem nele.

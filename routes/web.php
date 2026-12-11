@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\EtiquetaController;
 use App\Http\Controllers\ImpressaoPdvController;
+use App\Http\Controllers\ReciboEquipeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -17,3 +18,6 @@ Route::prefix('imprimir')->name('pdv.imprimir.')->controller(ImpressaoPdvControl
 
 // Etiqueta do que é feito na casa (58 mm); só precisa de login, o PDV pode estar desligado
 Route::get('imprimir/etiqueta/{lote}', EtiquetaController::class)->name('etiqueta');
+
+// Recibo do pagamento da equipe (A4); só o dono
+Route::get('imprimir/recibo-equipe/{pagamento}', ReciboEquipeController::class)->name('equipe.recibo');

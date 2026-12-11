@@ -3,8 +3,8 @@ Este é o manual de quem trabalha no balcão e na cozinha. Ele cobre tudo o que 
 ## Entrar no sistema
 
 1. No computador da cafeteria, abra `http://127.0.0.1:8000/admin`. No celular, use o endereço que o dono passar, parecido com `http://192.168.0.10:8000/admin`. O celular precisa estar no Wi-Fi da cafeteria.
-2. Entre com o seu e-mail e a sua senha. Cada pessoa tem o próprio login: não use o de outra pessoa, porque o sistema registra quem fez cada coisa.
-3. Para trocar a senha, clique no seu nome (canto de cima, à direita) e depois em **Perfil**.
+2. Entre com o seu **usuário** (ou e-mail) e a sua senha. Cada pessoa tem o próprio login: não use o de outra pessoa, porque o sistema registra quem fez cada coisa.
+3. Para trocar a senha ou o **PIN do PDV**, clique no seu nome (canto de cima, à direita) e depois em **Perfil**. Lá também fica **Minha ficha**, com os seus dados.
 
 Se o sistema não abrir, veja se o computador da cafeteria está ligado e com a janela do sistema aberta. Se a senha não entrar, fale com o dono: ele pode cadastrar uma nova.
 
@@ -129,6 +129,8 @@ Quando o dono liga o PDV, aparece ao lado da logo o seletor **GESTÃO | PDV** (n
 5. No **Dinheiro**, preencha **Recebido** com a nota que o cliente deu: o sistema mostra o **troco**.
 6. Toque em **Receber**. O aviso mostra o número da venda e o troco.
 
+**Trocou de turno?** Toque no nome de quem está vendendo (no alto, ao lado do menu), escolha o seu nome e digite o seu **PIN**. As próximas vendas ficam no seu nome. Não use o PIN de outra pessoa.
+
 Desconto: só até o limite que o dono definiu. Cortesia (item de graça) e desconto maior, só o dono. Errou uma venda já recebida? Chame o dono: só ele cancela.
 
 ## Mesas
@@ -160,6 +162,10 @@ Ao fechar o caixa, o fechamento do dia é lançado sozinho com as vendas do PDV.
 ## Imprimir
 
 Depois de receber, o aviso traz **Comprovante** (para o cliente) e **Pedido** (para quem prepara, sem preços). Na mesa, cada **Lançar na mesa** traz **Imprimir pedido**, e o menu **Mesa → Imprimir conta** imprime a conta (dividida, se estiver em partes iguais). A impressão abre sozinha; é só confirmar.
+
+## Escala
+
+**Equipe → Escala** mostra os seus turnos e os da equipe na semana. ✓ é dia trabalhado, ✗ é falta e sem marca ainda falta conferir. Quem monta e confere a escala é o dono: avise se o horário mudou ou se trocou de turno com alguém.
 
 ## O que fica com o dono
 

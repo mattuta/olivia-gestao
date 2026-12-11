@@ -140,6 +140,9 @@
                 </table>
             </div>
         @endif
+        @if ($contasDuplicadas !== [])
+            <p class="olv-acima" style="font-size: 13px; margin-top: 8px;">O custo da equipe está nas metas, e estas contas fixas de Pessoas também: {{ implode(', ', $contasDuplicadas) }}. Se forem da mesma equipe, desative-as em Contas fixas para não contar duas vezes.</p>
+        @endif
         @if ($indices->custosFixos->eventuais->isPositive())
             <p class="olv-nota">Contas eventuais no mês: {{ Formato::moeda($indices->custosFixos->eventuais) }} (fora da meta e do ponto de equilíbrio).</p>
         @endif
