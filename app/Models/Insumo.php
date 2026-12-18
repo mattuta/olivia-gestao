@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use LogicException;
 
-#[Fillable(['nome', 'categoria_insumo_id', 'unidade_base', 'densidade', 'ativo', 'observacoes'])]
+#[Fillable(['nome', 'categoria_insumo_id', 'unidade_base', 'densidade', 'ativo', 'observacoes', 'custo_projetado', 'preco_projetado', 'embalagem_projetada_id'])]
 class Insumo extends Model
 {
     use RegistraAtividade;
@@ -37,8 +37,16 @@ class Insumo extends Model
             'unidade_base' => Unidade::class,
             'densidade' => 'decimal:4',
             'custo_unitario_atual' => 'decimal:6',
+            'custo_projetado' => 'decimal:6',
+            'preco_projetado' => 'decimal:2',
             'ativo' => 'boolean',
         ];
+    }
+
+    /** @return BelongsTo<Embalagem, $this> */
+    public function embalagemProjetada(): BelongsTo
+    {
+        return $this->belongsTo(Embalagem::class, 'embalagem_projetada_id');
     }
 
     /** @return BelongsTo<CategoriaInsumo, $this> */
@@ -88,13 +96,23 @@ class Insumo extends Model
 
     public function paraDadosCusto(): DadosInsumoCusto
     {
-        return new DadosInsumoCusto($this->id, $this->nome, $this->unidade_base, $this->custo_unitario_atual);
+        return new DadosInsumoCusto($this->id, $this->nome, $this->unidade_base, $this->custo_unitario_atual, $this->usaCustoProjetado());
     }
 
-    /** Sem compra registrada: entra nas fichas como R$ 0 com aviso. */
+    /** Sem compra registrada nem custo projetado: entra nas fichas como R$ 0 com aviso. */
     public function custoIncompleto(): bool
     {
         return $this->custo_unitario_atual === null;
+    }
+
+    /** O custo vigente é o projetado: há projeção e nenhuma compra (use withExists('compraItens') em listas). */
+    public function usaCustoProjetado(): bool
+    {
+        if ($this->custo_projetado === null || $this->custo_unitario_atual === null) {
+            return false;
+        }
+
+        return ! ($this->compra_itens_exists ?? $this->compraItens()->exists());
     }
 
     /**

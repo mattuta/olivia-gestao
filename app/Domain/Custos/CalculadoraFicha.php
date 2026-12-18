@@ -73,9 +73,10 @@ final class CalculadoraFicha
 
         $linhas = array_map(fn (DadosComponente $componente) => $calculadora->linha($componente, []), $produto->componentes);
 
-        $semCusto = [];
+        $semCusto = $projetados = [];
         foreach ($linhas as $linha) {
             $semCusto = [...$semCusto, ...$calculadora->semCustoDaLinha($linha)];
+            $projetados = [...$projetados, ...$calculadora->projetadosDaLinha($linha)];
         }
 
         $custoComponentes = BigDecimal::sum('0.000000', ...array_map(fn (LinhaFicha $linha) => $linha->custoLinha, $linhas));
@@ -114,6 +115,7 @@ final class CalculadoraFicha
             },
             incompleto: $semCusto !== [],
             itensSemCusto: array_values(array_unique($semCusto)),
+            itensProjetados: array_values(array_unique($projetados)),
         );
     }
 
@@ -138,9 +140,10 @@ final class CalculadoraFicha
 
         $linhas = array_map(fn (DadosComponente $componente) => $this->linha($componente, [...$pilha, $id]), $preparacao->componentes);
 
-        $semCusto = [];
+        $semCusto = $projetados = [];
         foreach ($linhas as $linha) {
             $semCusto = [...$semCusto, ...$this->semCustoDaLinha($linha)];
+            $projetados = [...$projetados, ...$this->projetadosDaLinha($linha)];
         }
 
         return $this->calculadas[$id] = new ResultadoFicha(
@@ -150,6 +153,7 @@ final class CalculadoraFicha
             linhas: $linhas,
             incompleto: $semCusto !== [],
             itensSemCusto: array_values(array_unique($semCusto)),
+            itensProjetados: array_values(array_unique($projetados)),
         );
     }
 
@@ -179,6 +183,7 @@ final class CalculadoraFicha
                 custoLinha: $qtdBruta->multipliedBy($insumo->custoUnitarioBase ?? 0)
                     ->toScale(CalculadoraCustoInsumo::ESCALA_CUSTO, RoundingMode::HalfUp),
                 incompleto: $insumo->custoUnitarioBase === null,
+                projetado: $insumo->projetado,
             );
         }
 
@@ -193,7 +198,20 @@ final class CalculadoraFicha
             qtdBruta: $qtdBruta,
             custoLinha: $sub->custoDe($qtdBruta),
             incompleto: $sub->incompleto,
+            projetado: $sub->itensProjetados !== [],
         );
+    }
+
+    /** @return list<string> */
+    private function projetadosDaLinha(LinhaFicha $linha): array
+    {
+        if (! $linha->projetado) {
+            return [];
+        }
+
+        return $linha->componente->tipo === TipoItem::Insumo
+            ? [$linha->nomeItem]
+            : $this->calculadas[$linha->componente->itemId]->itensProjetados;
     }
 
     /** @return list<string> */

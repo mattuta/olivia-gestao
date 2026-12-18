@@ -18,7 +18,7 @@ class InsumosTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['categoria', 'embalagens']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['categoria', 'embalagens'])->withExists('compraItens'))
             ->defaultSort('nome')
             ->columns([
                 TextColumn::make('nome')
@@ -44,8 +44,13 @@ class InsumosTable
                     ->state(fn (Insumo $record) => $record->custoIncompleto()
                         ? 'custo incompleto'
                         : Formato::moeda($record->custo_unitario_atual, 6).' / '.$record->unidade_base->value)
-                    ->badge(fn (Insumo $record) => $record->custoIncompleto())
-                    ->color(fn (Insumo $record) => $record->custoIncompleto() ? 'warning' : null),
+                    ->description(fn (Insumo $record) => $record->usaCustoProjetado() ? 'projetado (sem compra)' : null)
+                    ->badge(fn (Insumo $record) => $record->custoIncompleto() || $record->usaCustoProjetado())
+                    ->color(fn (Insumo $record) => match (true) {
+                        $record->custoIncompleto() => 'warning',
+                        $record->usaCustoProjetado() => 'info',
+                        default => null,
+                    }),
                 IconColumn::make('ativo')
                     ->boolean(),
             ])
@@ -53,14 +58,19 @@ class InsumosTable
                 SelectFilter::make('categoria_insumo_id')
                     ->label('Categoria')
                     ->relationship('categoria', 'nome'),
-                TernaryFilter::make('custo_incompleto')
+                SelectFilter::make('custo')
                     ->label('Custo')
-                    ->trueLabel('Só custo incompleto')
-                    ->falseLabel('Só com custo')
-                    ->queries(
-                        true: fn (Builder $query) => $query->whereNull('custo_unitario_atual'),
-                        false: fn (Builder $query) => $query->whereNotNull('custo_unitario_atual'),
-                    ),
+                    ->options([
+                        'incompleto' => 'Só custo incompleto',
+                        'projetado' => 'Só custo projetado',
+                        'compra' => 'Só com compra',
+                    ])
+                    ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
+                        'incompleto' => $query->whereNull('custo_unitario_atual'),
+                        'projetado' => $query->whereNotNull('custo_projetado')->whereNotNull('custo_unitario_atual')->whereDoesntHave('compraItens'),
+                        'compra' => $query->whereHas('compraItens'),
+                        default => $query,
+                    }),
                 TernaryFilter::make('ativo'),
             ])
             ->recordActions([

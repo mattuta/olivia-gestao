@@ -126,9 +126,14 @@ class PreparacaoForm
                     ? ['rotulo' => 'Soma dos componentes', 'valor' => Formato::quantidade($composicao->quantidadeTotal)." {$unidade}"]
                     : null,
             ])),
-            'avisos' => $resultado->incompleto
-                ? ['Custo incompleto: '.implode(', ', $resultado->itensSemCusto).' sem compra registrada (entra como R$ 0).']
-                : [],
+            'avisos' => array_values(array_filter([
+                $resultado->incompleto
+                    ? 'Custo incompleto: '.implode(', ', $resultado->itensSemCusto).' sem compra registrada (entra como R$ 0).'
+                    : null,
+                $resultado->itensProjetados !== []
+                    ? 'Custo projetado: '.implode(', ', $resultado->itensProjetados).' ainda sem compra (entra pelo preço estimado).'
+                    : null,
+            ])),
         ];
     }
 

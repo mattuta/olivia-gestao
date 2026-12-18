@@ -71,8 +71,8 @@
                                 @php($simulado = $linha['simulado'])
                                 <tr>
                                     <td>{{ $linha['produto']->nome }}</td>
-                                    <td class="num">{{ Formato::moeda($atual->custoUnitario, 4) }}</td>
-                                    <td class="num">{{ Formato::moeda($simulado->custoUnitario, 4) }}</td>
+                                    <td class="num">{{ Formato::moeda($atual->custoUnitario) }}</td>
+                                    <td class="num">{{ Formato::moeda($simulado->custoUnitario) }}</td>
                                     <td class="num">{{ $atual->cmvPercentual ? Formato::percentual($atual->cmvPercentual) : '—' }}</td>
                                     <td class="num">{{ $simulado->cmvPercentual ? Formato::percentual($simulado->cmvPercentual) : '—' }}</td>
                                     <td class="num">{{ $simulado->precoSugerido ? Formato::moeda($simulado->precoSugerido) : '—' }}</td>

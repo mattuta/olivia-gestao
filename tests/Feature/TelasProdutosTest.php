@@ -38,7 +38,7 @@ it('mostra o quadro de resultado do café coado (caso 3.1)', function () {
     Livewire::test(EditProduto::class, ['record' => produtoCafe()->getRouteKey()])
         ->assertOk()
         ->assertFormSet(['cmv_alvo' => '25'])
-        ->assertSeeHtmlInOrder(['Custo unitário', 'R$ 0,7759', 'CMV', '23,9%', 'alvo 25,0%', 'Status', 'ok', 'Preço sugerido', 'R$ 3,10', 'Margem de contribuição', 'R$ 2,47', 'Markup', '4,19×'])
+        ->assertSeeHtmlInOrder(['Custo unitário', 'R$ 0,78', 'CMV', '23,9%', 'alvo 25,0%', 'Status', 'ok', 'Preço sugerido', 'R$ 3,10', 'Margem de contribuição', 'R$ 2,47', 'Markup', '4,19×'])
         ->assertSee('Custo incompleto: Palito para café');
 });
 
@@ -64,7 +64,7 @@ it('cria produto com componentes e custo adicional, gravando CMV alvo como fraç
             ],
         ])
         // 0,6597 + 0,2945 + 0,10 = 1,0542 → 21,1% > 20%
-        ->assertSeeHtmlInOrder(['Custo unitário', 'R$ 1,0542', 'Status', 'acima do alvo'])
+        ->assertSeeHtmlInOrder(['Custo unitário', 'R$ 1,05', 'Status', 'acima do alvo'])
         ->call('create')
         ->assertHasNoFormErrors();
 
@@ -91,7 +91,7 @@ it('abre a ficha para impressão', function () {
     Livewire::test(ImprimirProduto::class, ['record' => produtoCafe()->getRouteKey()])
         ->assertOk()
         ->assertSee('Café coado (lote)')
-        ->assertSee('R$ 0,3299')
+        ->assertSee('R$ 0,33')
         ->assertSee('Água + energia')
         ->assertSee('R$ 0,78')
         ->assertSee('23,9%')
@@ -102,7 +102,7 @@ it('mostra a composição do custo no resumo da ficha', function () {
     // 0,32985 ÷ 0,77585 = 42,5% do custo é o café
     Livewire::test(EditProduto::class, ['record' => produtoCafe()->getRouteKey()])
         ->assertSee('Composição do custo')
-        ->assertSeeHtmlInOrder(['Café coado (lote)', 'R$ 0,3299', '42,5%'])
+        ->assertSeeHtmlInOrder(['Café coado (lote)', 'R$ 0,33', '42,5%'])
         ->assertSee('Palito para café')
         ->assertDontSee('Composição em');
 });
@@ -112,5 +112,5 @@ it('avisa no resumo que o rendimento divide o custo dos componentes', function (
     Livewire::test(EditProduto::class, ['record' => produtoCafe()->getRouteKey()])
         ->assertDontSee('são divididos por')
         ->fillForm(['rendimento' => '4'])
-        ->assertSee('Rendimento 4: os componentes (R$ 0,7259 nas linhas) são divididos por 4 — cada venda custa R$ 0,2315.');
+        ->assertSee('Rendimento 4: os componentes (R$ 0,73 nas linhas) são divididos por 4 — cada venda custa R$ 0,23.');
 });

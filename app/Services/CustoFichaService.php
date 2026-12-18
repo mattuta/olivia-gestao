@@ -221,7 +221,8 @@ class CustoFichaService
             ->mapWithKeys(fn (Preparacao $preparacao) => [$preparacao->id => $preparacao->paraDados()])
             ->all();
 
-        $insumos = Insumo::all()
+        // withExists: o custo projetado só vale sem compra
+        $insumos = Insumo::withExists('compraItens')->get()
             ->mapWithKeys(fn (Insumo $insumo) => [$insumo->id => $insumo->paraDadosCusto()])
             ->all();
 

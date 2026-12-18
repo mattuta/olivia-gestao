@@ -124,7 +124,7 @@ class ComboForm
         return [
             'composicao' => CalculadoraComposicao::doCombo($resultado),
             'indicadores' => [
-                ['rotulo' => 'Custo do combo', 'valor' => Formato::moeda($resultado->custo, 4)],
+                ['rotulo' => 'Custo do combo', 'valor' => Formato::moeda($resultado->custo)],
                 ['rotulo' => 'Preço avulso', 'valor' => Formato::moeda($resultado->precoAvulso), 'nota' => 'os produtos vendidos separados'],
                 ['rotulo' => 'CMV', 'valor' => $resultado->cmvPercentual === null ? '—' : Formato::percentual($resultado->cmvPercentual), 'nota' => 'alvo '.Formato::percentual($resultado->cmvAlvo)],
                 ['rotulo' => 'Status', 'valor' => $resultado->status->rotulo(), 'cor' => $resultado->status->cor()],
@@ -202,7 +202,7 @@ class ComboForm
 
         $quantidade = $get('quantidade');
 
-        return 'custo '.Formato::moeda(BigDecimal::of($produto->custo_unitario ?? '0')->multipliedBy($quantidade), 4)
+        return 'custo '.Formato::moeda(BigDecimal::of($produto->custo_unitario ?? '0')->multipliedBy($quantidade))
             .' · avulso '.Formato::moeda(BigDecimal::of($produto->preco_venda ?? '0')->multipliedBy($quantidade))
             .($produto->custo_incompleto ? ' (custo incompleto)' : '');
     }

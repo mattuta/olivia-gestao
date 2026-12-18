@@ -9,6 +9,7 @@ final readonly class ResultadoProduto
     /**
      * @param  list<LinhaFicha>  $linhas
      * @param  list<string>  $itensSemCusto
+     * @param  list<string>  $itensProjetados  insumos com custo projetado (ainda sem compra)
      * @param  ?BigDecimal  $cmvPercentual  fração (0.2387 = 23,87%); null sem preço de venda
      * @param  ?BigDecimal  $precoSugerido  custo ÷ CMV alvo; null sem alvo
      * @param  ?BigDecimal  $markup  preço ÷ custo; null sem custo
@@ -27,5 +28,6 @@ final readonly class ResultadoProduto
         public StatusCmv $status,
         public bool $incompleto,
         public array $itensSemCusto,
+        public array $itensProjetados = [],
     ) {}
 }

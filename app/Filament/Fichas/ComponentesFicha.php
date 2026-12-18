@@ -179,7 +179,7 @@ class ComponentesFicha
             return $linha;
         }
 
-        return Formato::moeda($linha->custoLinha, 4).($linha->incompleto ? ' (sem custo)' : '');
+        return Formato::moeda($linha->custoLinha).($linha->incompleto ? ' (sem custo)' : '').($linha->projetado ? ' (projetado)' : '');
     }
 
     private static function preparacaoAtual(Livewire $livewire): ?Preparacao

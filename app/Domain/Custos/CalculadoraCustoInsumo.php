@@ -64,6 +64,26 @@ final class CalculadoraCustoInsumo
     }
 
     /**
+     * Custo projetado de um insumo ainda não comprado: preço estimado de uma embalagem ÷ conteúdo base.
+     */
+    public static function custoProjetado(BigNumber|int|string $preco, BigNumber|int|string|null $conteudoBase): BigDecimal
+    {
+        return self::calcularItem(1, $conteudoBase, $preco)->custoUnitarioBase;
+    }
+
+    /**
+     * Sem compra, o custo projetado (se houver) entra no lugar do "custo incompleto"; com compra, ele é ignorado.
+     */
+    public static function comProjecao(CustoInsumo $custo, BigNumber|int|string|null $custoProjetado): CustoInsumo
+    {
+        if (! $custo->incompleto || $custoProjetado === null) {
+            return $custo;
+        }
+
+        return new CustoInsumo(BigDecimal::of($custoProjetado), false, true);
+    }
+
+    /**
      * Custo vigente do insumo a partir das compras registradas, segundo a política.
      * Última compra: maior data, desempate pelo maior id; itens da mesma compra são somados.
      *

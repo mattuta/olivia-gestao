@@ -14,6 +14,7 @@ use App\Models\CompraItem;
 use App\Models\Configuracao;
 use App\Models\Embalagem;
 use App\Models\Insumo;
+use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Support\Facades\DB;
 
@@ -100,9 +101,42 @@ class CustoInsumoService
 
     /**
      * Custo do insumo numa data (hoje, sem data) pela política configurada:
-     * última compra até a data, ou média ponderada pelo saldo em estoque (fase 8).
+     * última compra até a data, ou média ponderada pelo saldo em estoque (fase 8). Sem compra, o custo projetado.
      */
     public function custoNaData(Insumo $insumo, ?string $data = null): CustoInsumo
+    {
+        return CalculadoraCustoInsumo::comProjecao($this->custoDasCompras($insumo, $data), $insumo->custo_projetado);
+    }
+
+    /**
+     * Custo projetado de um insumo ainda não comprado: preço estimado de uma embalagem dele (null limpa).
+     * Recalcula o custo vigente e as fichas em cascata.
+     */
+    public function definirCustoProjetado(Insumo $insumo, ?Embalagem $embalagem, ?string $preco): void
+    {
+        if ($preco === null) {
+            $insumo->fill(['custo_projetado' => null, 'preco_projetado' => null, 'embalagem_projetada_id' => null]);
+        } else {
+            if ($embalagem === null) {
+                throw CalculoInvalido::embalagemSemConteudo();
+            }
+
+            if ($embalagem->insumo_id !== $insumo->id) {
+                throw CalculoInvalido::embalagemDeOutroInsumo($embalagem->nome);
+            }
+
+            $insumo->fill([
+                'custo_projetado' => (string) CalculadoraCustoInsumo::custoProjetado($preco, $embalagem->conteudo_base),
+                'preco_projetado' => (string) BigDecimal::of($preco)->toScale(2, RoundingMode::HalfUp),
+                'embalagem_projetada_id' => $embalagem->id,
+            ]);
+        }
+
+        $insumo->save();
+        $this->atualizarCustoInsumo($insumo);
+    }
+
+    private function custoDasCompras(Insumo $insumo, ?string $data): CustoInsumo
     {
         if (Configuracao::politicaCusto() === PoliticaCusto::MediaPonderada) {
             // A baixa teórica não pesa no custo médio; sem ela, a conta é a mesma e mais leve

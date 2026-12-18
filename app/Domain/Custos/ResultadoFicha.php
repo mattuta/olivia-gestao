@@ -14,6 +14,7 @@ final readonly class ResultadoFicha
     /**
      * @param  list<LinhaFicha>  $linhas
      * @param  list<string>  $itensSemCusto  nomes dos insumos sem custo, inclusive dentro de sub-receitas
+     * @param  list<string>  $itensProjetados  nomes dos insumos com custo projetado (ainda sem compra), idem
      */
     public function __construct(
         public BigDecimal $custoLote,
@@ -22,6 +23,7 @@ final readonly class ResultadoFicha
         public array $linhas,
         public bool $incompleto,
         public array $itensSemCusto,
+        public array $itensProjetados = [],
     ) {}
 
     public function custoUnitarioBase(): BigDecimal

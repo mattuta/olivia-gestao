@@ -94,7 +94,13 @@ class InsumoForm
     public static function descricaoCusto(Insumo $insumo): string
     {
         if ($insumo->custoIncompleto()) {
-            return 'Custo atual: incompleto — registre uma compra (com embalagem de conteúdo informado).';
+            return 'Custo atual: incompleto — registre uma compra (com embalagem de conteúdo informado) ou um custo projetado em Atualizar preços.';
+        }
+
+        if ($insumo->usaCustoProjetado()) {
+            return 'Custo atual: projetado (ainda sem compra) — '.Formato::moeda($insumo->preco_projetado)
+                .($insumo->embalagemProjetada ? ' por '.$insumo->embalagemProjetada->rotulo() : '')
+                .' = '.Formato::moeda($insumo->custo_unitario_atual, 6).' / '.$insumo->unidade_base->value.'. A primeira compra substitui.';
         }
 
         return 'Custo atual ('.mb_strtolower(Configuracao::politicaCusto()->rotulo()).'): '.Formato::moeda($insumo->custo_unitario_atual, 6).' / '.$insumo->unidade_base->value;

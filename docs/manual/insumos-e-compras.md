@@ -11,7 +11,7 @@ Insumo é tudo o que se compra: ingredientes, embalagens, descartáveis e produt
 
 Na edição aparece o custo atual por unidade base. Abaixo ficam o gráfico e a tabela do [histórico de custo](?capitulo=custos).
 
-Na lista, o filtro **Custo** mostra os insumos sem custo: eles entram como R$ 0 nas fichas, e as fichas mostram o aviso "custo incompleto".
+Na lista, o filtro **Custo** separa os insumos sem custo (entram como R$ 0 nas fichas, com o aviso "custo incompleto"), os de [custo projetado](#atualizar-precos) e os que já têm compra.
 
 Um insumo usado em ficha, compra, inventário ou movimento não pode ser excluído: desative.
 
@@ -58,6 +58,23 @@ Exemplos:
 | Copo de papel: 1 Caixa (1000 un), R$ 294,50 | 1000 un | R$ 0,294500/un |
 
 Se um insumo da compra subiu mais que o limite configurado em relação à compra anterior, aparece um aviso ao salvar, com os produtos que passaram do CMV alvo. Veja [Alta de custo](?capitulo=custos).
+
+## Atualizar preços
+
+**Atualizar preços** (só o dono) é a lista de todos os insumos ativos, por categoria, para lançar o preço logo depois de comprar, sem montar a compra item a item.
+
+- No alto: **Data da compra** (hoje), **Fornecedor** (opcional), a busca pelo nome, a **Categoria** e **Só os ainda não comprados**.
+- Em cada linha: o **Último preço** (por embalagem, com a data), a **Embalagem** (vem a padrão de compra; dá para trocar), o **Preço da embalagem** (o da etiqueta) e a **Qtd.** de embalagens (vazio = 1).
+- **Registrar**: as linhas com preço viram **uma compra** (observação "Lançada em Atualizar preços"), e as vazias são ignoradas. É uma compra como as outras: o custo dos insumos e das fichas é refeito em cascata, o histórico e o aviso de alta de custo funcionam, e a quantidade entra no estoque. Se usa o estoque, ponha a quantidade certa.
+
+### Custo projetado
+
+Insumo que já está nas fichas mas **ainda não foi comprado** (produto novo, teste de receita) pode ter um **custo projetado**: o preço estimado de uma embalagem.
+
+- Na linha do insumo sem compra, o preço digitado vira projeção (a quantidade não aparece). Ex.: Fermento seco, Pacote 500 g, R\$ 21,43 → R\$ 0,04286/g.
+- As fichas passam a usar esse custo, com o aviso **"Custo projetado: …"** no resumo e "(projetado)" na linha, em vez de "custo incompleto".
+- Comprou de verdade? Marque **Comprei** na linha: o preço vira compra. Depois da **primeira compra**, a projeção deixa de valer (fica a compra).
+- Para tirar a projeção, apague o preço e clique em **Registrar**.
 
 ## Lista de ingredientes
 

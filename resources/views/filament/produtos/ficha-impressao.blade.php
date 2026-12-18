@@ -55,6 +55,7 @@
                             <td>
                                 {{ $linha->nomeItem }}
                                 @if ($linha->incompleto) <em>(sem custo)</em> @endif
+                                @if ($linha->projetado) <em>(projetado)</em> @endif
                                 @unless (\Brick\Math\BigDecimal::of($linha->componente->fatorCorrecao)->isEqualTo(1))
                                     <small>FC {{ Formato::quantidade($linha->componente->fatorCorrecao) }}</small>
                                 @endunless
@@ -65,7 +66,7 @@
                                     {{ Formato::moeda($linha->custoLinha->dividedBy($linha->qtdBruta, 6, \Brick\Math\RoundingMode::HalfUp), 6) }} / {{ $unidades[$i] }}
                                 @endif
                             </td>
-                            <td class="num">{{ Formato::moeda($linha->custoLinha, 4) }}</td>
+                            <td class="num">{{ Formato::moeda($linha->custoLinha) }}</td>
                         </tr>
                     @endforeach
                     @foreach ($produto->custosAdicionais as $adicional)
@@ -73,7 +74,7 @@
                             <td>{{ $adicional->descricao }} @unless ($adicional->entra_no_cmv) <em>(fora do CMV)</em> @endunless</td>
                             <td class="num">—</td>
                             <td class="num">—</td>
-                            <td class="num">{{ Formato::moeda($adicional->valor, 4) }}</td>
+                            <td class="num">{{ Formato::moeda($adicional->valor) }}</td>
                         </tr>
                     @endforeach
                     <tr class="total">
@@ -99,6 +100,9 @@
 
             @if ($resultado->incompleto)
                 <div class="aviso">Custo incompleto: {{ implode(', ', $resultado->itensSemCusto) }} sem compra registrada (entra como R$ 0).</div>
+            @endif
+            @if ($resultado->itensProjetados !== [])
+                <div class="aviso">Custo projetado: {{ implode(', ', $resultado->itensProjetados) }} ainda sem compra (entra pelo preço estimado).</div>
             @endif
         @endif
 

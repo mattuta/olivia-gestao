@@ -4,9 +4,11 @@ namespace App\Support;
 
 use App\Filament\Pages\Acompanhamento;
 use App\Filament\Pages\Aparencia;
+use App\Filament\Pages\AtualizarPrecos;
 use App\Filament\Pages\Backups;
 use App\Filament\Pages\CardapioLoja;
 use App\Filament\Pages\CmvReal;
+use App\Filament\Pages\CompararMaquininhas;
 use App\Filament\Pages\ComparativoDias;
 use App\Filament\Pages\ConfiguracaoFinanceira;
 use App\Filament\Pages\ConfiguracaoPdv;
@@ -44,6 +46,7 @@ use App\Filament\Resources\Equipamentos\EquipamentoResource;
 use App\Filament\Resources\FechamentosDiarios\FechamentoDiarioResource;
 use App\Filament\Resources\Insumos\InsumoResource;
 use App\Filament\Resources\Inventarios\InventarioResource;
+use App\Filament\Resources\Maquininhas\MaquininhaResource;
 use App\Filament\Resources\MeiosPagamento\MeioPagamentoResource;
 use App\Filament\Resources\Mesas\MesaResource;
 use App\Filament\Resources\MetodosPreparo\MetodoPreparoResource;
@@ -95,6 +98,7 @@ class Manual
         Receitas::class => ['fichas#receitas', 'equipe#receitas'],
         Acompanhamento::class => ['dia-a-dia#acompanhamento-do-mes', null],
         CompraResource::class => ['insumos-e-compras#compras', 'equipe#compras'],
+        AtualizarPrecos::class => ['insumos-e-compras#atualizar-precos', null],
         ImportarCupom::class => ['insumos-e-compras#importar-cupom-fiscal', 'equipe#compras'],
         ListaIngredientes::class => ['insumos-e-compras#lista-de-ingredientes', 'equipe#lista-de-ingredientes'],
         ListaCompras::class => ['insumos-e-compras#lista-de-compras', 'equipe#lista-de-compras'],
@@ -116,6 +120,8 @@ class Manual
         LivretoCafes::class => ['cardapio#livreto-de-cafes', null],
         ConfiguracaoFinanceira::class => ['metas#configuracao-financeira', null],
         MeioPagamentoResource::class => ['metas#meios-de-pagamento', null],
+        MaquininhaResource::class => ['metas#comparar-maquininhas', null],
+        CompararMaquininhas::class => ['metas#comparar-maquininhas', null],
         EquipamentoResource::class => ['metas#equipamentos', null],
         CalendarioExcecaoResource::class => ['metas#feriados-e-excecoes', null],
         PainelMes::class => ['metas#painel-do-mes', null],

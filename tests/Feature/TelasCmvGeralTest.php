@@ -100,8 +100,8 @@ it('simula +100% no café sem gravar', function () {
         ->set('periodo', (string) $periodo->id)
         ->assertOk()
         ->assertSee('Café coado 100 ml')
-        ->assertSee('R$ 0,7759')
-        ->assertSee('R$ 1,1057')
+        ->assertSee('R$ 0,78')
+        ->assertSee('R$ 1,11')
         ->assertSee('acima do alvo')
         ->assertDontSee('Produto teste')
         ->assertSee('32,3%'); // 185,57 ÷ 575

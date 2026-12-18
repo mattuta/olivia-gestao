@@ -57,7 +57,7 @@
                     <li>
                         <i style="background: {{ $cor($i) }};"></i>
                         {{ $fatia->nome }}
-                        <b>{{ $tipo === 'custo' ? Formato::moeda($fatia->custo, 4) : $qtd($fatia) }}</b>
+                        <b>{{ $tipo === 'custo' ? Formato::moeda($fatia->custo) : $qtd($fatia) }}</b>
                         <em>{{ Formato::percentual($fracao) }}</em>
                         @if ($tipo === 'custo' && $fatia->incompleto)
                             <em class="olv-resumo-aviso">sem custo</em>
