@@ -2,20 +2,22 @@
 # Instala a Olívia num VPS Ubuntu (1 GB), com domínio e HTTPS. Antes: servidor/vps/preparar.sh (como root).
 # Roteiro completo: docs/09-servidor-vps.md
 # Uso (na pasta do projeto, com o usuário do sistema, não root):
-#   bash servidor/vps/instalar.sh olivia.ofotograma.uk seu@email.com
+#   bash servidor/vps/instalar.sh olivia.ofotograma.uk [seu@email.com]   (e-mail opcional: aviso do certificado)
 set -euo pipefail
 
 if [ "$(id -u)" -eq 0 ]; then
     echo "Rode com o usuário do sistema (o script pede a senha do sudo quando precisa)." >&2
     exit 1
 fi
-if [ $# -lt 2 ]; then
-    echo "Uso: bash servidor/vps/instalar.sh <domínio> <e-mail para o certificado>" >&2
+if [ $# -lt 1 ]; then
+    echo "Uso: bash servidor/vps/instalar.sh <domínio> [e-mail para o certificado]" >&2
     exit 1
 fi
 
 DOMINIO="$1"
-EMAIL="$2"
+EMAIL="${2:-}"
+# sem e-mail, o certificado sai igual (só não chega o aviso de vencimento; a renovação é automática)
+if [ -n "$EMAIL" ]; then CONTATO=(-m "$EMAIL"); else CONTATO=(--register-unsafely-without-email); fi
 PASTA="$(cd "$(dirname "$0")/../.." && pwd)"
 USUARIO="$(id -un)"
 PHP_VERSAO="8.4"
@@ -97,13 +99,13 @@ echo "==> HTTPS (certificado grátis Let's Encrypt, renova sozinho)"
 IP_VPS="$(curl -s4 https://api.ipify.org || true)"
 IP_DNS="$(getent ahostsv4 "$DOMINIO" | awk 'NR==1 {print $1}' || true)"
 if [ -n "$IP_VPS" ] && [ "$IP_VPS" = "$IP_DNS" ]; then
-    sudo certbot --nginx -d "$DOMINIO" --non-interactive --agree-tos -m "$EMAIL" --redirect
+    sudo certbot --nginx -d "$DOMINIO" --non-interactive --agree-tos "${CONTATO[@]}" --redirect
     echo
     echo "Pronto: https://${DOMINIO}/admin  (PDV: https://${DOMINIO}/pdv)"
 else
     echo "!! ${DOMINIO} ainda não aponta para este VPS (DNS: ${IP_DNS:-nenhum}; VPS: ${IP_VPS:-?})."
     echo "!! Ajuste o DNS (docs/09-servidor-vps.md, passo 4), espere alguns minutos e rode:"
-    echo "   sudo certbot --nginx -d ${DOMINIO} --non-interactive --agree-tos -m ${EMAIL} --redirect"
+    echo "   sudo certbot --nginx -d ${DOMINIO} --non-interactive --agree-tos ${CONTATO[*]} --redirect"
     echo "   (como root, se o sudo sem senha já tiver saído)"
 fi
 

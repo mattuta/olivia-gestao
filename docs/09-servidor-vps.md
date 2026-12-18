@@ -71,7 +71,7 @@ No VPS:
 cd ~/olivia
 bash servidor/vps/instalar.sh olivia.ofotograma.uk seu@email.com
 ```
-O e-mail é só para o aviso do certificado. Pede a senha do `sudo`. Faz: pacotes (Nginx, PHP 8.4, Composer, SQLite, certbot), pool do PHP com 4 processos, site do Nginx só para o domínio (pelo IP não abre), `.env`, dependências, migrations, caches, cron do agendador e o HTTPS.
+O e-mail é opcional, só para o aviso de vencimento do certificado (a renovação é automática). Pede a senha do `sudo`. Faz: pacotes (Nginx, PHP 8.4, Composer, SQLite, certbot), pool do PHP com 4 processos, site do Nginx só para o domínio (pelo IP não abre), `.env`, dependências, migrations, caches, cron do agendador e o HTTPS.
 
 Se o domínio ainda não apontar para o VPS, o script avisa e mostra o comando do certificado para rodar depois. Até ter HTTPS o login não funciona (o cookie é só para `https://`).
 
