@@ -38,6 +38,7 @@ class ProdutosTable
                     ->iconColor('success')
                     ->tooltip(fn (Produto $record) => $record->no_cardapio ? 'No cardápio' : null),
                 TextColumn::make('categoria')
+                    ->description(fn (Produto $record) => $record->subcategoria)
                     ->sortable()
                     ->placeholder('—'),
                 TextColumn::make('preco_venda')

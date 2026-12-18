@@ -4,6 +4,9 @@
 @endphp
 
 <x-filament-panels::page>
+@if ($formato === 'a5')
+    @include('filament.pages.cardapio-loja-a5')
+@else
     <style>
         .cardapio { font-size: 14px; color: #111; background: #fff; padding: 24px 24px 0; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
         .cardapio h2 { font-size: 20px; font-weight: 700; margin: 0 0 4px; }
@@ -72,8 +75,8 @@
                                     </thead>
                                     @foreach ($grupos as $tipo => $produtos)
                                         <tbody>
-                                            {{-- subtítulo só quando a categoria tem unidades e porções --}}
-                                            @if ($grupos->count() > 1)
+                                            {{-- subtítulo só quando a categoria tem mais de um grupo (subcategorias, ou unidades e porções) --}}
+                                            @if ($grupos->count() > 1 && $tipo !== '')
                                                 <tr class="tipo"><td colspan="3">{{ $tipo }}</td></tr>
                                             @endif
                                             @foreach ($produtos as $produto)
@@ -95,4 +98,5 @@
 
         <div class="rodape"></div>
     </div>
+@endif
 </x-filament-panels::page>

@@ -85,9 +85,20 @@ Não dá para aplicar um rascunho sem nenhum produto com ficha. Tudo fica no [re
 - Entram os produtos com o sinal **Cardápio** ligado na ficha (os do livro verde na lista).
 - As seções são as **categorias** dos produtos, em ordem alfabética; produto sem categoria vai para **Outros**, no fim.
 - Dentro de cada categoria, as **unidades** vêm antes das **porções** (ex.: Pão de queijo, depois Pão de queijo porção 10), cada grupo por nome. Quem decide é o **É porção** na ficha; quando a categoria tem os dois, aparecem os subtítulos **Unidades** e **Porções**.
+- **Subcategoria** (campo opcional na ficha, ao lado da categoria): quando algum produto da categoria tem subcategoria, a categoria passa a ter um **subtítulo por subcategoria** (ex.: Pães → Pães de queijo, Roscas), em ordem alfabética, no lugar de Unidades/Porções. Os produtos sem subcategoria vêm primeiro, sem subtítulo.
 - Produto sem preço aparece com "—".
 - Toda folha impressa sai com o **cabeçalho** (janela e logo da Olívia) e a **faixa da estampa** da marca no pé. A arte original da faixa está em `docs/rodape.png`; a página usa uma tira dela em `public/images/marca/rodape.jpg`.
 - Para a faixa sair colorida, deixe ligado **Gráficos de plano de fundo** nas opções da impressão (no Chrome já vem ligado para esta página).
+
+### Versão A5 com abas
+
+O botão **Versão A5 com abas** troca para folhas **A5**, uma por categoria, como um caderno de abas:
+
+- Na borda direita de cada folha ficam as **abas** com o nome de todas as categorias; a da folha sai em azul e mais saliente. Nome comprido quebra em duas linhas na aba.
+- Categoria com mais de 18 linhas continua na folha seguinte, com "(continuação)".
+- Cada folha tem a logo no alto e a faixa da estampa no pé.
+- Na impressão: papel **A5**, margens **nenhuma**, escala 100% e **Gráficos de plano de fundo** ligado. Impressora que não imprime até a borda corta uns milímetros das abas.
+- **Versão A4 (lista)** volta para a lista contínua.
 
 ## Livreto de cafés
 
