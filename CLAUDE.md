@@ -14,6 +14,7 @@ Idioma: interface, nomes de domínio e mensagens em **português do Brasil**. C�
 - `docs/06-indices-e-projecoes.md` — ponto de equilíbrio, metas diárias, contas fixas, fechamento do dia (fases 5–7)
 - `docs/07-uso-local.md` — rodar na cafeteria, backup, começar com dados reais
 - `docs/08-servidor-ubuntu.md` — servidor no notebook com Ubuntu (Nginx + PHP-FPM; scripts em `servidor/ubuntu/`)
+- `docs/09-servidor-vps.md` — servidor num VPS de 1 GB com domínio e HTTPS (scripts em `servidor/vps/`; atualizar com o `servidor/ubuntu/atualizar.sh`)
 - `docs/manual/` — manual de uso (página Ajuda). Ao criar ou mudar uma tela, atualizar o capítulo e o "Como usar" em `App\Support\Manual::TELAS`
 - `docs/dados-iniciais/` — dados reais da planilha atual (usar nos seeders)
 
