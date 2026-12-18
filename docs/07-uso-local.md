@@ -53,5 +53,13 @@ O manual de uso fica no próprio sistema: **Sistema → Ajuda** (para o colabora
 
 O cenário de exemplo (`CenarioExemploSeeder`) continua existindo para os testes e para demonstração: `php artisan db:seed --class=CenarioExemploSeeder`.
 
+## Acesso pelo domínio (Cloudflare Tunnel)
+`https://olivia.ofotograma.uk/admin` abre o sistema de qualquer lugar (notebook na cafeteria, celular no 4G), sem abrir porta no roteador.
+- O `cloudflared` (em `C:\Program Files (x86)\cloudflared\`) leva o domínio até `http://127.0.0.1:8000`. Configuração em `%USERPROFILE%\.cloudflared\config.yml` (túnel `ba3d37d2…`, também com `mtic.ofotograma.uk`); o DNS foi criado com `cloudflared tunnel route dns <túnel> olivia.ofotograma.uk`.
+- O `iniciar-olivia.bat` liga o túnel numa janela minimizada quando acha o `cloudflared` e o `config.yml`. O computador com o sistema precisa ficar ligado e com o `.bat` aberto.
+- O sistema confia no proxy local (`trustProxies` em `bootstrap/app.php`) para gerar os links em https.
+- Fica aberto na internet: só a tela de login protege. Senhas fortes; para uma segunda barreira, ative o **Cloudflare Access** (Zero Trust → Access → Applications, com código por e-mail só para os e-mails da equipe).
+- Não ligue o túnel com o `composer run dev` rodando na porta 8000: no desenvolvimento o `APP_DEBUG` fica ligado e mostra detalhes de erro.
+
 ## Publicar online (futuro)
 Quando decidir: VPS com PHP 8.4, HTTPS, `APP_DEBUG=false`, `php artisan optimize`, cron com `php artisan schedule:run` a cada minuto e backup copiado para fora do servidor.

@@ -33,12 +33,22 @@ rem Não usar "optimize": o cache de componentes do Filament fica em bootstrap\c
 rem Agendador em outra janela (minimizada): faz o backup diário enquanto o sistema estiver ligado
 start "Olívia — agendador (backup diário)" /min "%PHP%" artisan schedule:work
 
+rem Cloudflare Tunnel (acesso pelo domínio, de fora da rede); usa %USERPROFILE%\.cloudflared\config.yml
+set "CLOUDFLARED=C:\Program Files (x86)\cloudflared\cloudflared.exe"
+set "TUNEL="
+if exist "%CLOUDFLARED%" if exist "%USERPROFILE%\.cloudflared\config.yml" set "TUNEL=1"
+if defined TUNEL (
+    taskkill /IM cloudflared.exe /F >nul 2>&1
+    start "Olívia — túnel (olivia.ofotograma.uk)" /min "%CLOUDFLARED%" tunnel run
+)
+
 echo.
+if defined TUNEL echo Pela internet:     https://olivia.ofotograma.uk/admin
 echo Neste computador:  http://127.0.0.1:8000/admin
 echo No celular (mesmo Wi-Fi):
 for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4"') do for /f "tokens=*" %%b in ("%%a") do echo                     http://%%b:8000/admin
 echo.
-echo Para desligar: feche esta janela e a do agendador.
+echo Para desligar: feche esta janela, a do agendador e a do túnel.
 echo.
 
 rem Apache (várias requisições ao mesmo tempo); sem ele ou com erro na configuração, volta ao "artisan serve"
