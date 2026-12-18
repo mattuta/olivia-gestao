@@ -33,10 +33,16 @@ echo 'vm.swappiness=10' > /etc/sysctl.d/99-olivia.conf
 sysctl -p /etc/sysctl.d/99-olivia.conf
 
 echo "==> Usuário ${USUARIO} (roda o sistema; root só para administrar)"
+# Sem senha: entra só pela chave SSH (a mesma do root)
 if ! id "$USUARIO" >/dev/null 2>&1; then
-    adduser --gecos "" "$USUARIO"
+    adduser --disabled-password --gecos "" "$USUARIO"
 fi
-usermod -aG sudo "$USUARIO"
+# sudo sem senha só durante a instalação (o instalar.sh apaga no fim); depois, só recarregar o PHP (atualizar.sh)
+echo "${USUARIO} ALL=(root) NOPASSWD: ALL" > /etc/sudoers.d/olivia-instalacao
+echo "${USUARIO} ALL=(root) NOPASSWD: /usr/bin/systemctl reload php8.4-fpm" > /etc/sudoers.d/olivia
+chmod 440 /etc/sudoers.d/olivia-instalacao /etc/sudoers.d/olivia
+visudo -cf /etc/sudoers.d/olivia-instalacao
+visudo -cf /etc/sudoers.d/olivia
 # Mesma chave SSH do root, se houver
 if [ -f /root/.ssh/authorized_keys ]; then
     install -d -m 700 -o "$USUARIO" -g "$USUARIO" "/home/${USUARIO}/.ssh"

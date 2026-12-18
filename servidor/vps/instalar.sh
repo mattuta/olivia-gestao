@@ -104,4 +104,8 @@ else
     echo "!! ${DOMINIO} ainda não aponta para este VPS (DNS: ${IP_DNS:-nenhum}; VPS: ${IP_VPS:-?})."
     echo "!! Ajuste o DNS (docs/09-servidor-vps.md, passo 4), espere alguns minutos e rode:"
     echo "   sudo certbot --nginx -d ${DOMINIO} --non-interactive --agree-tos -m ${EMAIL} --redirect"
+    echo "   (como root, se o sudo sem senha já tiver saído)"
 fi
+
+# Fim da instalação: o sudo sem senha volta a ser só o reload do PHP (preparar.sh)
+sudo rm -f /etc/sudoers.d/olivia-instalacao

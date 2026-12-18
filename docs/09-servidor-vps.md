@@ -28,7 +28,7 @@ Já dentro do VPS:
 ```bash
 bash preparar.sh
 ```
-Pede uma senha para o usuário `olivia` (é a senha do `sudo`; guarde). Depois saia (`exit`) e entre sempre como `olivia`:
+O usuário `olivia` não tem senha: entra com a mesma chave SSH do root. O `sudo` dele fica sem senha só durante a instalação (o `instalar.sh` tira no fim); depois, só o recarregar do PHP do `atualizar.sh`. Para administrar (pacotes, certificado), entre como root. Saia (`exit`) e entre como `olivia`:
 ```powershell
 ssh olivia@IP_DO_VPS
 ```
