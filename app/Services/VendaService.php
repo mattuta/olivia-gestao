@@ -17,19 +17,23 @@ use App\Models\Produto;
 use App\Models\Venda;
 use App\Support\Formato;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Ponte da venda do PDV com o banco. Os preços vêm sempre do cadastro (nunca da tela);
+ * Ponte da venda do PDV com o banco. Os preços vêm sempre do cadastro (nunca da tela), menos o do item avulso;
  * as contas ficam em `App\Domain\Vendas\CalculadoraVenda`.
  *
- * Item do carrinho: ['tipo' => 'produto'|'combo', 'id' => int, 'quantidade' => string, 'desconto' => string, 'observacao' => ?string].
+ * Item do carrinho: ['tipo' => 'produto'|'combo'|'avulso', 'id' => int, 'quantidade' => string, 'desconto' => string, 'observacao' => ?string].
+ * O avulso tem 'id' 0 e traz 'descricao' e 'preco' digitados na hora.
  */
 class VendaService
 {
     public const PRODUTO = 'produto';
 
     public const COMBO = 'combo';
+
+    public const AVULSO = 'avulso';
 
     /**
      * Carrinho calculado com os preços vigentes (prévia da tela e base do registro).
@@ -92,10 +96,12 @@ class VendaService
         foreach ($linhas as $indice => $linha) {
             $item = $carrinho[$indice];
             $ehCombo = $item['tipo'] === self::COMBO;
+            $ehAvulso = $item['tipo'] === self::AVULSO;
 
             $venda->itens()->create([
-                'produto_id' => $ehCombo ? null : $item['id'],
+                'produto_id' => $ehCombo || $ehAvulso ? null : $item['id'],
                 'combo_id' => $ehCombo ? $item['id'] : null,
+                'descricao' => $ehAvulso ? $linha->item->nome : null,
                 'quantidade' => $linha->item->quantidade,
                 'preco_unitario' => $linha->item->precoUnitario,
                 'desconto' => (string) BigDecimal::of($linha->item->desconto)->toScale(2),
@@ -201,6 +207,10 @@ class VendaService
             ->get()->keyBy('id');
 
         return array_map(function (array $item) use ($produtos, $combos) {
+            if ($item['tipo'] === self::AVULSO) {
+                return self::itemAvulso($item);
+            }
+
             $cadastro = $item['tipo'] === self::COMBO ? $combos->get($item['id']) : $produtos->get($item['id']);
 
             if ($cadastro === null || ! $cadastro->ativo || ! BigDecimal::of($cadastro->preco_venda ?? '0')->isPositive()) {
@@ -220,9 +230,32 @@ class VendaService
         }, array_values($carrinho));
     }
 
-    /** Cópia do custo na hora da venda (null = custo incompleto). */
+    /** Item avulso: descrição e preço digitados; sem ficha. */
+    private static function itemAvulso(array $item): DadosItemVenda
+    {
+        $descricao = trim(preg_replace('/\s+/', ' ', (string) ($item['descricao'] ?? '')));
+        $preco = $item['preco'] ?? null;
+
+        if ($descricao === '' || mb_strlen($descricao) > 60 || ! is_numeric($preco) || ! BigDecimal::of($preco)->isPositive()) {
+            throw VendaInvalida::avulsoInvalido();
+        }
+
+        return new DadosItemVenda(
+            nome: $descricao,
+            quantidade: (string) $item['quantidade'],
+            precoUnitario: (string) BigDecimal::of($preco)->toScale(2, RoundingMode::HalfUp),
+            desconto: blank($item['desconto'] ?? null) ? '0' : (string) $item['desconto'],
+            avulso: true,
+        );
+    }
+
+    /** Cópia do custo na hora da venda (null = custo incompleto; o avulso não tem ficha). */
     private function custoUnitario(array $item): ?string
     {
+        if ($item['tipo'] === self::AVULSO) {
+            return null;
+        }
+
         if ($item['tipo'] === self::COMBO) {
             $combo = Combo::with('itens.produto')->find($item['id'])->calcular();
 

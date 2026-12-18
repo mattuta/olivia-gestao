@@ -8,7 +8,9 @@ use App\Models\Caixa;
 use App\Models\CaixaMovimento;
 use App\Models\Configuracao;
 use App\Models\MeioPagamento;
+use App\Support\Formato;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -78,6 +80,46 @@ class CaixaService
             'user_fechamento_id' => auth()->id(),
             'dinheiro_contado' => $dinheiroContado,
             'observacoes' => $observacoes ?? $caixa->observacoes,
+        ]);
+
+        return $caixa;
+    }
+
+    /**
+     * Corrige o dinheiro contado de um caixa já fechado (só o dono, com justificativa).
+     * Muda só a conferência da gaveta; vendas e fechamento do dia ficam como estão.
+     * A justificativa vai para as observações do caixa, e a mudança fica no registro de ações.
+     */
+    public function corrigirContagem(Caixa $caixa, string $dinheiroContado, string $justificativa): Caixa
+    {
+        if (! auth()->user()?->ehDono()) {
+            throw VendaInvalida::correcaoSoDono();
+        }
+
+        if ($caixa->estaAberto()) {
+            throw VendaInvalida::correcaoCaixaAberto();
+        }
+
+        if (blank($justificativa)) {
+            throw VendaInvalida::correcaoSemJustificativa();
+        }
+
+        if (BigDecimal::of($dinheiroContado)->isNegative()) {
+            throw VendaInvalida::valorCaixaNegativo();
+        }
+
+        $nota = sprintf(
+            'Contagem corrigida de %s para %s em %s por %s: %s',
+            Formato::moeda($caixa->dinheiro_contado),
+            Formato::moeda($dinheiroContado),
+            now()->format('d/m/Y H:i'),
+            auth()->user()->name,
+            trim($justificativa),
+        );
+
+        $caixa->update([
+            'dinheiro_contado' => (string) BigDecimal::of($dinheiroContado)->toScale(2, RoundingMode::HalfUp),
+            'observacoes' => filled($caixa->observacoes) ? $caixa->observacoes."\n".$nota : $nota,
         ]);
 
         return $caixa;

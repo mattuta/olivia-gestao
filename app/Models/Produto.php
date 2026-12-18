@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Domain\Custos\DadosItemCombo;
 use App\Domain\Custos\DadosProduto;
 use App\Domain\Custos\StatusCmv;
+use App\Domain\Vendas\SetorPreparo;
 use App\Models\Concerns\RegistraAtividade;
 use App\Services\CustoFichaService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,7 +18,7 @@ use LogicException;
 /**
  * Ficha de venda (item do cardápio).
  */
-#[Fillable(['nome', 'categoria', 'porcao_descricao', 'rendimento', 'preco_venda', 'cmv_alvo', 'modo_preparo', 'foto', 'ativo', 'no_cardapio', 'eh_porcao', 'producao_antecipada', 'validade_dias'])]
+#[Fillable(['nome', 'categoria', 'subcategoria', 'setor_preparo', 'porcao_descricao', 'rendimento', 'preco_venda', 'cmv_alvo', 'modo_preparo', 'foto', 'ativo', 'no_cardapio', 'eh_porcao', 'producao_antecipada', 'validade_dias'])]
 class Produto extends Model
 {
     use RegistraAtividade;
@@ -56,6 +57,7 @@ class Produto extends Model
             'custo_incompleto' => 'boolean',
             'ativo' => 'boolean',
             'no_cardapio' => 'boolean',
+            'setor_preparo' => SetorPreparo::class,
             'eh_porcao' => 'boolean',
             'producao_antecipada' => 'boolean',
         ];

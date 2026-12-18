@@ -11,7 +11,9 @@
         * { box-sizing: border-box; }
         html, body { margin: 0; padding: 0; background: #fff; color: #000; }
         /* área útil de ~48 mm, igual na tela e no papel, para a medida da altura valer */
-        #impresso { width: 48mm; margin: 0 auto; padding: 2mm 0 6mm; font: 11px/1.3 'Courier New', ui-monospace, monospace; }
+        .folha { width: 48mm; margin: 0 auto; padding: 2mm 0 6mm; font: 11px/1.3 'Courier New', ui-monospace, monospace; }
+        /* várias folhas (comandas): uma página cada, para a impressora cortar entre elas */
+        .folha + .folha { break-before: page; }
         .centro { text-align: center; }
         .marca { font-size: 15px; font-weight: 700; letter-spacing: .15em; }
         .sub { font-size: 10px; }
@@ -25,7 +27,7 @@
         .forte { font-weight: 700; }
         .acoes { margin: 8px 0; display: flex; gap: 6px; justify-content: center; font: 13px system-ui, sans-serif; }
         .acoes button { font: inherit; padding: 6px 10px; }
-        @media screen { #impresso { outline: 1px solid #ddd; outline-offset: 3mm; margin-top: 6mm; } }
+        @media screen { .folha { outline: 1px solid #ddd; outline-offset: 3mm; margin-top: 6mm; } .folha + .folha { margin-top: 12mm; } }
         @media print { .acoes { display: none; } }
     </style>
 </head>
@@ -35,30 +37,36 @@
         <button type="button" onclick="window.close()">Fechar</button>
     </div>
 
-    <main id="impresso">
-        <div class="centro">
-            <div class="marca">OLÍVIA</div>
-            <div class="sub">café ateliê</div>
-        </div>
-        <hr>
+    @hasSection('folhas')
+        @yield('folhas')
+    @else
+        <main id="impresso" class="folha">
+            @include('pdv.impressao.cabecalho')
 
-        @yield('conteudo')
+            @yield('conteudo')
 
-        @sectionMissing('sem-rodape')
-            <hr>
-            <div class="centro sub">NÃO É DOCUMENTO FISCAL</div>
-        @endif
-    </main>
+            @sectionMissing('sem-rodape')
+                @include('pdv.impressao.rodape')
+            @endif
+        </main>
+    @endif
 
     <script>
-        // página do tamanho exato do impresso: 58 mm × altura do conteúdo (uma página, sem papel em branco)
+        // cada folha numa página do tamanho exato: 58 mm × altura do conteúdo (sem papel em branco)
         function olvAjustarPagina() {
-            const altura = Math.ceil(document.getElementById('impresso').getBoundingClientRect().height * 25.4 / 96) + 2;
-            document.getElementById('olv-pagina').textContent = '@page { size: 58mm ' + altura + 'mm; margin: 0; }';
+            const regras = [];
+            document.querySelectorAll('.folha').forEach((folha, i) => {
+                const altura = Math.ceil(folha.getBoundingClientRect().height * 25.4 / 96) + 2;
+                folha.style.page = 'folha' + i;
+                regras.push('@page folha' + i + ' { size: 58mm ' + altura + 'mm; margin: 0; }');
+                if (i === 0) regras.unshift('@page { size: 58mm ' + altura + 'mm; margin: 0; }');
+            });
+            document.getElementById('olv-pagina').textContent = regras.join('
+');
         }
         window.addEventListener('load', () => {
             olvAjustarPagina();
-            @if ($auto)
+            @if ($auto && ! $__env->hasSection('sem-impressao'))
                 setTimeout(() => window.print(), 150);
             @endif
         });

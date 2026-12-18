@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Vendas\SetorPreparo;
 use App\Filament\Pages\CardapioLoja;
 use App\Filament\Resources\Produtos\Pages\EditProduto;
 use App\Filament\Resources\Produtos\Pages\ListProdutos;
@@ -92,4 +93,75 @@ it('a cópia de Duplicar mantém o É porção', function () {
     $this->cafe->update(['eh_porcao' => true]);
 
     expect($this->cafe->duplicar('Café coado 200 ml', false)->eh_porcao)->toBeTrue();
+});
+
+it('o cardápio da loja em A5 tem uma folha por categoria, com as abas de todas e a da folha destacada', function () {
+    $novo = fn (string $nome, string $categoria) => Produto::create(['nome' => $nome, 'categoria' => $categoria, 'preco_venda' => '5.00', 'cmv_alvo' => '0.30', 'no_cardapio' => true]);
+    $novo('Brigadeiro', 'Doces');
+    $novo('Coxinha', 'Salgados');
+    foreach (range(1, CardapioLoja::LINHAS_A5 + 2) as $i) {
+        $novo(sprintf('Café %02d', $i), 'Cafés');
+    }
+
+    $tela = Livewire::test(CardapioLoja::class, ['formato' => 'a5'])
+        ->assertOk()
+        ->assertSee('Uma folha A5 por categoria')
+        ->assertSeeInOrder(['Cafés', 'Café 01', 'Café 18', 'Cafés', '(continuação)', 'Café 19', 'Doces', 'Brigadeiro', 'Salgados', 'Coxinha']);
+
+    $html = $tela->html();
+    expect(substr_count($html, 'class="pagina"'))->toBe(4)
+        // 3 abas em cada uma das 4 folhas: 2 normais e a da folha, ativa
+        ->and(substr_count($html, 'class="aba"'))->toBe(8)
+        ->and(substr_count($html, 'class="aba ativa"'))->toBe(4)
+        ->and($html)->toContain('size: A5');
+
+    Livewire::test(CardapioLoja::class)->assertDontSee('size: A5')->callAction('formato')->assertSet('formato', 'a5');
+});
+
+it('no cardápio da loja a categoria com subcategorias ganha um subtítulo por subcategoria', function () {
+    $novo = fn (string $nome, ?string $sub, bool $porcao = false) => Produto::create(['nome' => $nome, 'categoria' => 'Pães', 'subcategoria' => $sub, 'preco_venda' => '5.00', 'cmv_alvo' => '0.30', 'no_cardapio' => true, 'eh_porcao' => $porcao]);
+    $novo('Rosca de canela', 'Roscas');
+    $novo('Pão de queijo (porção 10)', 'Pães de queijo', true);
+    $novo('Pão de queijo', 'Pães de queijo');
+    $novo('Pão na chapa', null);
+
+    Livewire::test(CardapioLoja::class)
+        ->assertSeeInOrder(['Pães', 'Pão na chapa', 'Pães de queijo', 'Pão de queijo', 'Pão de queijo (porção 10)', 'Roscas', 'Rosca de canela'])
+        ->assertDontSee('Unidades');
+
+    expect(substr_count(Livewire::test(CardapioLoja::class)->html(), 'class="tipo"'))->toBe(2);
+
+    Livewire::test(CardapioLoja::class, ['formato' => 'a5'])
+        ->assertSeeInOrder(['Pão na chapa', 'Pães de queijo', 'Pão de queijo', 'Roscas', 'Rosca de canela']);
+});
+
+it('no A5 a folha que continua um grupo repete o subtítulo dele', function () {
+    $novo = fn (string $nome, string $sub) => Produto::create(['nome' => $nome, 'categoria' => 'Cafés', 'subcategoria' => $sub, 'preco_venda' => '5.00', 'cmv_alvo' => '0.30', 'no_cardapio' => true]);
+    foreach (range(1, 6) as $i) {
+        $novo("Clássico {$i}", 'Clássicos');
+    }
+    foreach (range(1, 12) as $i) {
+        $novo(sprintf('Método %02d', $i), 'Métodos');
+    }
+
+    // 1 + 6 + 1 + 10 = 18 na primeira folha; a segunda repete "Métodos" e traz os 2 que faltam
+    $paginas = CardapioLoja::paginasA5(collect(['Cafés' => Produto::query()->where('categoria', 'Cafés')->orderBy('nome')->get()->groupBy('subcategoria')]));
+
+    expect($paginas)->toHaveCount(2)
+        ->and($paginas[0]['linhas'])->toHaveCount(18)
+        ->and($paginas[1]['linhas'][0]['tipo'])->toBe('Métodos')
+        ->and($paginas[1]['linhas'][1]['produto']->nome)->toBe('Método 11')
+        ->and($paginas[1]['continua'])->toBeTrue();
+});
+
+it('o setor de preparo nasce cozinha e é salvo pela ficha', function () {
+    expect($this->cafe->refresh()->setor_preparo)->toBe(SetorPreparo::Cozinha);
+
+    Livewire::test(EditProduto::class, ['record' => $this->cafe->getRouteKey()])
+        ->fillForm(['setor_preparo' => 'barista'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($this->cafe->refresh()->setor_preparo)->toBe(SetorPreparo::Barista)
+        ->and($this->cafe->duplicar('Café coado 200 ml', false)->setor_preparo)->toBe(SetorPreparo::Barista);
 });

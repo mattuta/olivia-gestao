@@ -6,6 +6,7 @@ use App\Domain\Custos\CalculadoraComposicao;
 use App\Domain\Custos\DadosCustoAdicional;
 use App\Domain\Custos\DadosProduto;
 use App\Domain\Custos\ResultadoProduto;
+use App\Domain\Vendas\SetorPreparo;
 use App\Filament\Fichas\ComponentesFicha;
 use App\Filament\Fichas\ResumoFicha;
 use App\Models\Configuracao;
@@ -16,6 +17,7 @@ use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Closure;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -43,6 +45,17 @@ class ProdutoForm
                         TextInput::make('categoria')
                             ->datalist(fn () => Produto::query()->whereNotNull('categoria')->distinct()->orderBy('categoria')->pluck('categoria')->all())
                             ->placeholder('Bebidas quentes, Salgados, Doces…'),
+                        TextInput::make('subcategoria')
+                            ->datalist(fn () => Produto::query()->whereNotNull('subcategoria')->distinct()->orderBy('subcategoria')->pluck('subcategoria')->all())
+                            ->placeholder('Opcional: Pães de queijo, Roscas…')
+                            ->helperText('No Cardápio da loja vira subtítulo dentro da categoria.'),
+                        Select::make('setor_preparo')
+                            ->label('Preparo')
+                            ->options(SetorPreparo::opcoes())
+                            ->default(SetorPreparo::Cozinha->value)
+                            ->selectablePlaceholder(false)
+                            ->required()
+                            ->helperText('No PDV, a comanda que recebe este produto. Nenhum = sai pronto, sem comanda.'),
                         TextInput::make('porcao_descricao')
                             ->label('Porção')
                             ->placeholder('100 ml, 1 fatia…'),
@@ -155,7 +168,7 @@ class ProdutoForm
         return [
             'composicao' => CalculadoraComposicao::doProduto($resultado, $candidata->rendimento, $candidata->custosAdicionais),
             'indicadores' => [
-                ['rotulo' => 'Custo unitário', 'valor' => Formato::moeda($resultado->custoUnitario, 4)],
+                ['rotulo' => 'Custo unitário', 'valor' => Formato::moeda($resultado->custoUnitario)],
                 ['rotulo' => 'CMV', 'valor' => $resultado->cmvPercentual === null ? '—' : Formato::percentual($resultado->cmvPercentual), 'nota' => 'alvo '.Formato::percentual($resultado->cmvAlvo)],
                 ['rotulo' => 'Status', 'valor' => $resultado->status->rotulo(), 'cor' => $resultado->status->cor()],
                 ['rotulo' => 'Preço sugerido', 'valor' => $resultado->precoSugerido === null ? '—' : Formato::moeda($resultado->precoSugerido)],
@@ -166,11 +179,14 @@ class ProdutoForm
                 $resultado->incompleto
                     ? 'Custo incompleto: '.implode(', ', $resultado->itensSemCusto).' sem compra registrada (entra como R$ 0).'
                     : null,
+                $resultado->itensProjetados !== []
+                    ? 'Custo projetado: '.implode(', ', $resultado->itensProjetados).' ainda sem compra (entra pelo preço estimado).'
+                    : null,
                 // O custo das linhas é do lote inteiro; sem este aviso o preço sugerido parece menor que o custo
                 BigDecimal::of($candidata->rendimento)->isEqualTo(1)
                     ? null
-                    : 'Rendimento '.Formato::quantidade($candidata->rendimento).': os componentes ('.Formato::moeda($resultado->custoComponentes, 4)
-                        .' nas linhas) são divididos por '.Formato::quantidade($candidata->rendimento).' — cada venda custa '.Formato::moeda($resultado->custoUnitario, 4)
+                    : 'Rendimento '.Formato::quantidade($candidata->rendimento).': os componentes ('.Formato::moeda($resultado->custoComponentes)
+                        .' nas linhas) são divididos por '.Formato::quantidade($candidata->rendimento).' — cada venda custa '.Formato::moeda($resultado->custoUnitario)
                         .'. Se a ficha já é uma porção, use rendimento 1.',
             ])),
         ];

@@ -111,7 +111,7 @@
             <div class="olv-rolagem">
                 <table class="olv-tabela">
                     <thead>
-                        <tr><th>Aberto</th><th>Fechado</th><th class="num">Esperado</th><th class="num">Contado</th><th>Diferença</th><th>Quem fechou</th></tr>
+                        <tr><th>Aberto</th><th>Fechado</th><th class="num">Esperado</th><th class="num">Contado</th><th>Diferença</th><th>Quem fechou</th><th></th></tr>
                     </thead>
                     <tbody>
                         @foreach ($anteriores as $anterior)
@@ -123,7 +123,11 @@
                                 <td class="num">{{ Formato::moeda($c->contado) }}</td>
                                 <td @class(['olv-acima' => $c->diferenca->isNegative(), 'olv-ok' => $c->diferenca->isZero()])>{{ CaixaPdv::textoDiferenca($c->diferenca) }}</td>
                                 <td>{{ $anterior->fechadoPor?->name ?? '—' }}</td>
+                                <td>{{ ($this->corrigirContagemAction)(['caixa' => $anterior->id]) }}</td>
                             </tr>
+                            @if (str_contains((string) $anterior->observacoes, 'Contagem corrigida'))
+                                <tr><td colspan="7" class="olv-nota" style="white-space: pre-line;">{{ $anterior->observacoes }}</td></tr>
+                            @endif
                         @endforeach
                     </tbody>
                 </table>

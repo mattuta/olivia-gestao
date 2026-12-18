@@ -48,7 +48,7 @@ it('cria o combo com os produtos e grava o CMV alvo como fração', function () 
                 ['produto_id' => $this->cafe->id, 'quantidade' => '1'],
             ],
         ])
-        ->assertSeeHtmlInOrder(['Custo do combo', 'R$ 2,3759', 'Preço avulso', 'R$ 11,25', 'CMV', '23,8%', 'Preço sugerido', 'R$ 7,92', 'Desconto', '11,1%', 'Desconto máximo', '29,6%', 'Margem de contribuição', 'R$ 7,62', 'Margem avulsa', 'R$ 8,87', 'o combo dá R$ 1,25 a menos'])
+        ->assertSeeHtmlInOrder(['Custo do combo', 'R$ 2,38', 'Preço avulso', 'R$ 11,25', 'CMV', '23,8%', 'Preço sugerido', 'R$ 7,92', 'Desconto', '11,1%', 'Desconto máximo', '29,6%', 'Margem de contribuição', 'R$ 7,62', 'Margem avulsa', 'R$ 8,87', 'o combo dá R$ 1,25 a menos'])
         ->assertSee('Custo incompleto: Café coado 100 ml')
         ->call('create')
         ->assertHasNoFormErrors();

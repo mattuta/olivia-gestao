@@ -49,6 +49,7 @@ Para uma variação da receita (ex.: massa de cookie de chocolate e de baunilha)
 **Produtos (fichas) → Criar produto**:
 
 - **Nome**, **Categoria** (Bebidas quentes, Salgados, Doces…) e **Porção** (100 ml, 1 fatia…).
+- **Preparo**: para qual comanda o produto vai no PDV, **Cozinha** (padrão) ou **Barista**; **Nenhum** quando sai pronto (água fechada, por exemplo). Veja [Imprimir no PDV](?capitulo=pdv#imprimir-58-mm).
 - **Preço de venda**.
 - **CMV alvo**: o CMV que você aceita para este produto (vem o padrão da configuração; de 5% a 95%). Ele define o preço sugerido.
 - **Rendimento**: quantas vendas saem de tudo o que está na ficha; o custo dos componentes é **dividido** por ele. Use 1, a não ser que a ficha seja de um lote. Ex.: a ficha de 1 assadeira de bolo que dá 12 fatias tem rendimento 12, e o produto vendido é a fatia. Uma porção montada com uma preparação (ex.: "Porção" = 5 pães de queijo) tem rendimento **1**, não 5. Com rendimento diferente de 1, o Resumo avisa quanto custam os componentes e por quanto são divididos.

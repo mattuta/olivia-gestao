@@ -35,6 +35,10 @@ final class ConsolidadorDia
             }
 
             foreach ($venda->itens as $item) {
+                if ($item->avulso) {
+                    continue;
+                }
+
                 $porProduto = $item->ehCombo() ? $item->composicao : [$item->produtoId => '1'];
 
                 foreach ($porProduto as $produto => $quantidade) {

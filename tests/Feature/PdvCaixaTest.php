@@ -10,10 +10,12 @@ use App\Models\Caixa;
 use App\Models\CaixaMovimento;
 use App\Models\Configuracao;
 use App\Models\MeioPagamento;
+use App\Models\RegistroAtividade;
 use App\Models\User;
 use App\Models\Venda;
 use App\Services\CaixaService;
 use App\Support\Perfil;
+use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -170,4 +172,45 @@ it('o PDV é outro módulo: seletor Gestão | PDV ao lado da logo só com ele li
 
     // o colaborador também alterna entre os dois
     $this->actingAs($this->colaborador)->get(VenderPdv::getUrl(panel: 'pdv'))->assertOk();
+});
+
+it('o dono corrige a contagem de um caixa fechado, com justificativa, sem mexer no fechamento do dia', function () {
+    ligarPdv($this);
+    $this->actingAs($this->dono);
+    $caixas = app(CaixaService::class);
+    $caixa = $caixas->abrir('50.00');
+    $caixas->fechar($caixa, '20.00');
+
+    Livewire::test(CaixaPdv::class)
+        ->assertSee('falta de R$ 30,00')
+        ->callAction(TestAction::make('corrigirContagem')->arguments(['caixa' => $caixa->id]), data: ['dinheiro_contado' => '70', 'justificativa' => ''])
+        ->assertHasActionErrors(['justificativa' => 'required']);
+
+    Livewire::test(CaixaPdv::class)
+        ->callAction(TestAction::make('corrigirContagem')->arguments(['caixa' => $caixa->id]), data: ['dinheiro_contado' => '50', 'justificativa' => 'o fundo de troco ficou de fora'])
+        ->assertHasNoActionErrors()
+        ->assertNotified('Contagem corrigida')
+        ->assertSee('confere')
+        ->assertSee('Contagem corrigida de R$ 20,00 para R$ 50,00');
+
+    expect($caixa->refresh()->dinheiro_contado)->toBe('50.00')
+        ->and($caixa->observacoes)->toContain('o fundo de troco ficou de fora')
+        ->and(RegistroAtividade::query()->where('modelo', 'Caixa')->where('acao', 'alterou')->where('modelo_id', $caixa->id)->exists())->toBeTrue();
+});
+
+it('só o dono corrige a contagem, e só de caixa fechado', function () {
+    ligarPdv($this);
+    $this->actingAs($this->dono);
+    $caixas = app(CaixaService::class);
+    $aberto = $caixas->abrir('50.00');
+
+    expect(fn () => $caixas->corrigirContagem($aberto, '50', 'teste'))->toThrow(VendaInvalida::class, 'ainda está aberto');
+
+    $caixas->fechar($aberto, '20.00');
+    expect(fn () => $caixas->corrigirContagem($aberto, '50', '  '))->toThrow(VendaInvalida::class, 'justificativa');
+
+    $this->actingAs($this->colaborador);
+    expect(fn () => $caixas->corrigirContagem($aberto, '50', 'teste'))->toThrow(VendaInvalida::class, 'Só o dono');
+
+    Livewire::test(CaixaPdv::class)->assertActionHidden(TestAction::make('corrigirContagem')->arguments(['caixa' => $aberto->id]));
 });

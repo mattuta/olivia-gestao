@@ -188,6 +188,10 @@ it('pela tela: abre a mesa no mapa, lança, divide por itens e em partes iguais 
         ->call('lancar')
         ->assertSee('R$ 17,50');
 
+    // as comandas do segundo lançamento saem sozinhas, só com o suco
+    $suco = $conta->itens()->where('produto_id', $this->suco->id)->sole();
+    expect(json_encode($tela->effects['xjs'] ?? []))->toContain('olv-comandas')->toContain('itens='.$suco->id);
+
     $cafes = $conta->itens()->where('produto_id', $this->cafe->id)->sole();
 
     // por itens: os cafés no Pix

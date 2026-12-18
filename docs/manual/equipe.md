@@ -129,9 +129,10 @@ Quando o dono liga o PDV, aparece ao lado da logo o seletor **GESTÃO | PDV** (n
 1. Se o caixa estiver fechado, vá em **Caixa → Abrir caixa** primeiro (veja abaixo).
 2. Em **Vender**, toque nos produtos. Toque de novo para somar; use **−** e **+** no pedido.
 3. Toque no nome do item para escrever uma **observação** ("sem açúcar", "para viagem") ou tirar o item.
-4. Toque no meio de pagamento (**Pix**, **Débito**, **Crédito**, **Dinheiro**…). Se o cliente pagar com dois meios, toque no segundo e corrija os valores.
+   - Algo que não está na tela? **+ Item avulso**: escreva o que é e o preço.
+4. Toque no meio de pagamento (**Pix**, **Débito**, **Crédito**, **Dinheiro**…). Se o cliente pagar com dois meios (ex.: dinheiro + débito), toque em **Dividir pagamento**, digite o valor do dinheiro e toque em **Resto** no Débito.
 5. No **Dinheiro**, preencha **Recebido** com a nota que o cliente deu: o sistema mostra o **troco**.
-6. Toque em **Receber**. O aviso mostra o número da venda e o troco.
+6. Toque em **Receber**. O aviso mostra o número da venda e o troco, e as **comandas** da cozinha e do barista saem sozinhas na impressora (confirme a impressão se o navegador pedir).
 
 **Trocou de turno?** Toque no nome de quem está vendendo (no alto, ao lado do menu), escolha o seu nome e digite o seu **PIN**. As próximas vendas ficam no seu nome. Não use o PIN de outra pessoa.
 

@@ -5,6 +5,7 @@ namespace App\Filament\Pdv\Pages;
 use App\Domain\Estoque\AvisoValidade;
 use App\Domain\Vendas\CalculadoraVenda;
 use App\Domain\Vendas\VendaInvalida;
+use App\Filament\Pdv\Concerns\ImprimeComandas;
 use App\Filament\Pdv\Concerns\MontaPedido;
 use App\Filament\Pdv\Concerns\RecebePagamentos;
 use App\Filament\Support\SoComPdv;
@@ -27,6 +28,7 @@ use Illuminate\Contracts\Support\Htmlable;
  */
 class VenderPdv extends Page
 {
+    use ImprimeComandas;
     use MontaPedido;
     use RecebePagamentos;
     use SoComPdv;
@@ -76,7 +78,7 @@ class VenderPdv extends Page
 
     public function limpar(): void
     {
-        $this->reset(['carrinho', 'descontoVenda', 'tipoDescontoVenda', 'pagamentos', 'linhaAberta']);
+        $this->reset(['carrinho', 'descontoVenda', 'tipoDescontoVenda', 'pagamentos', 'dividir', 'linhaAberta', 'avulsoAberto', 'avulsoDescricao', 'avulsoPreco']);
     }
 
     public function receber(VendaService $vendas): void
@@ -108,10 +110,11 @@ class VenderPdv extends Page
             ->persistent(fn () => $troco->isPositive())
             ->actions([
                 Action::make('comprovante')->label('Comprovante')->icon(Heroicon::OutlinedPrinter)->url(route('pdv.imprimir.comprovante', ['venda' => $venda, 'auto' => 1]), shouldOpenInNewTab: true),
-                Action::make('pedido')->label('Pedido')->icon(Heroicon::OutlinedPrinter)->url(route('pdv.imprimir.pedido', ['venda' => $venda, 'auto' => 1]), shouldOpenInNewTab: true),
+                Action::make('pedido')->label('Comandas de novo')->icon(Heroicon::OutlinedPrinter)->url(route('pdv.imprimir.pedido', ['venda' => $venda, 'auto' => 1]), shouldOpenInNewTab: true),
             ])
             ->send();
 
+        $this->imprimirComandas($venda);
         $this->limpar();
     }
 

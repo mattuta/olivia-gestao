@@ -69,6 +69,11 @@ final class VendaInvalida extends DomainException
         return new self('Já existe um caixa aberto. Feche-o antes de abrir outro.');
     }
 
+    public static function avulsoInvalido(): self
+    {
+        return new self('Item avulso precisa de descrição (até 60 letras) e preço maior que zero.');
+    }
+
     public static function itemIndisponivel(): self
     {
         return new self('Um item do carrinho não está mais à venda (inativo ou sem preço). Tire-o e tente de novo.');
@@ -147,6 +152,21 @@ final class VendaInvalida extends DomainException
     public static function caixaFechado(): self
     {
         return new self('Este caixa já foi fechado.');
+    }
+
+    public static function correcaoSoDono(): self
+    {
+        return new self('Só o dono pode corrigir a contagem de um caixa fechado.');
+    }
+
+    public static function correcaoCaixaAberto(): self
+    {
+        return new self('Este caixa ainda está aberto: a contagem é feita ao fechar.');
+    }
+
+    public static function correcaoSemJustificativa(): self
+    {
+        return new self('Informe a justificativa da correção.');
     }
 
     public static function vendaEmAberto(): self

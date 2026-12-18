@@ -8,11 +8,28 @@ use Brick\Math\BigDecimal;
 
 /**
  * Bloco de recebimento (balcão e mesa): tocar no meio preenche o que falta; dinheiro com recebido e troco.
+ * Dividir pagamento abre todos os meios com o valor vazio, para digitar quanto vai em cada um.
  */
 trait RecebePagamentos
 {
     /** @var array<int, array{valor: string, recebido: string}> meio_pagamento_id => valores digitados */
     public array $pagamentos = [];
+
+    /** Pagamento dividido: todos os meios abertos, valores digitados. */
+    public bool $dividir = false;
+
+    /** Liga/desliga o pagamento dividido (recomeça os valores). */
+    public function alternarDividir(): void
+    {
+        $this->dividir = ! $this->dividir;
+        $this->pagamentos = [];
+
+        if ($this->dividir) {
+            foreach (MeioPagamento::query()->where('ativo', true)->orderBy('nome')->pluck('id') as $meio) {
+                $this->pagamentos[$meio] = ['valor' => '', 'recebido' => ''];
+            }
+        }
+    }
 
     /** Quanto deve ser recebido agora (total da venda ou a parte da conta); null = nada a receber. */
     abstract protected function valorAReceber(): ?BigDecimal;
@@ -49,6 +66,7 @@ trait RecebePagamentos
     protected function limparPagamentos(): void
     {
         $this->pagamentos = [];
+        $this->dividir = false;
     }
 
     /** @return list<array{meio_pagamento_id: int, valor: string, valor_recebido: ?string}> */

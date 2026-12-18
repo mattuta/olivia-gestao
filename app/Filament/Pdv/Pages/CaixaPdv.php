@@ -140,6 +140,47 @@ class CaixaPdv extends Page
             });
     }
 
+    /** Corrigir o dinheiro contado de um caixa já fechado: só o dono, com justificativa. */
+    public function corrigirContagemAction(): Action
+    {
+        return Action::make('corrigirContagem')
+            ->label('Corrigir contagem')
+            ->icon(Heroicon::OutlinedPencilSquare)
+            ->size('sm')
+            ->link()
+            ->visible(fn () => auth()->user()->ehDono())
+            ->modalHeading(fn (array $arguments) => 'Corrigir a contagem do caixa de '.Caixa::find($arguments['caixa'] ?? null)?->aberto_em->format('d/m/Y H:i'))
+            ->modalDescription('Muda só a conferência da gaveta: vendas e fechamento do dia ficam como estão. A correção fica nas observações do caixa e no registro de ações.')
+            ->fillForm(fn (array $arguments) => ['dinheiro_contado' => (string) Caixa::find($arguments['caixa'] ?? null)?->dinheiro_contado])
+            ->schema(fn (array $arguments) => [
+                TextInput::make('dinheiro_contado')
+                    ->label('Dinheiro contado na gaveta')
+                    ->prefix('R$')
+                    ->numeric()
+                    ->required()
+                    ->rules(['gte:0'])
+                    ->live(debounce: 400),
+                Text::make(fn (Get $get) => $this->previaCorrecao((int) ($arguments['caixa'] ?? 0), $get('dinheiro_contado'))),
+                Textarea::make('justificativa')
+                    ->label('Justificativa')
+                    ->placeholder('ex.: o fundo de troco ficou de fora da contagem')
+                    ->required()
+                    ->maxLength(255),
+            ])
+            ->modalSubmitActionLabel('Corrigir')
+            ->action(function (array $data, array $arguments, Action $action, CaixaService $caixas) {
+                $caixa = null;
+                $this->executar($action, function () use (&$caixa, $caixas, $data, $arguments) {
+                    $caixa = $caixas->corrigirContagem(Caixa::findOrFail($arguments['caixa']), (string) $data['dinheiro_contado'], (string) $data['justificativa']);
+                });
+
+                Notification::make()->success()
+                    ->title('Contagem corrigida')
+                    ->body('Diferença: '.self::textoDiferenca($caixa->conferencia()->diferenca).'.')
+                    ->send();
+            });
+    }
+
     /** Cancelar venda do caixa aberto: só o dono, com motivo. */
     public function cancelarAction(): Action
     {
@@ -206,6 +247,21 @@ class CaixaPdv extends Page
     private function previaFechamento(mixed $contado): string
     {
         $caixa = Caixa::aberto();
+
+        if ($caixa === null) {
+            return '';
+        }
+
+        $valido = is_numeric($contado) && BigDecimal::of((string) $contado)->isGreaterThanOrEqualTo(0);
+        $conferencia = $caixa->conferencia($valido ? (string) $contado : null);
+
+        return 'Esperado na gaveta: '.Formato::moeda($conferencia->esperado)
+            .($conferencia->diferenca !== null ? ' · Diferença: '.self::textoDiferenca($conferencia->diferenca) : '');
+    }
+
+    private function previaCorrecao(int $caixaId, mixed $contado): string
+    {
+        $caixa = Caixa::find($caixaId);
 
         if ($caixa === null) {
             return '';

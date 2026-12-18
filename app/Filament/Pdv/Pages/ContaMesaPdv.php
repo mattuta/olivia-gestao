@@ -6,6 +6,7 @@ use App\Domain\Vendas\CalculadoraVenda;
 use App\Domain\Vendas\DivisaoConta;
 use App\Domain\Vendas\StatusVenda;
 use App\Domain\Vendas\VendaInvalida;
+use App\Filament\Pdv\Concerns\ImprimeComandas;
 use App\Filament\Pdv\Concerns\MontaPedido;
 use App\Filament\Pdv\Concerns\RecebePagamentos;
 use App\Filament\Support\SoComPdv;
@@ -32,6 +33,7 @@ use Livewire\Attributes\Url;
  */
 class ContaMesaPdv extends Page
 {
+    use ImprimeComandas;
     use MontaPedido;
     use RecebePagamentos;
     use SoComPdv;
@@ -96,16 +98,18 @@ class ContaMesaPdv extends Page
             $this->reset(['carrinho', 'linhaAberta']);
             $this->limparPagamentos();
 
-            // o pedido para o preparo leva só o que acabou de ser lançado
-            $novos = $conta->itens()->where('id', '>', $ultimo)->pluck('id')->join(',');
+            // as comandas levam só o que acabou de ser lançado
+            $novos = $conta->itens()->where('id', '>', $ultimo)->pluck('id')->all();
 
             Notification::make()->success()
                 ->title('Lançado na mesa '.$conta->mesa)
                 ->actions([
-                    Action::make('pedido')->label('Imprimir pedido')->icon(Heroicon::OutlinedPrinter)
-                        ->url(route('pdv.imprimir.pedido', ['venda' => $conta, 'itens' => $novos, 'auto' => 1]), shouldOpenInNewTab: true),
+                    Action::make('pedido')->label('Imprimir comandas de novo')->icon(Heroicon::OutlinedPrinter)
+                        ->url(route('pdv.imprimir.pedido', ['venda' => $conta, 'itens' => implode(',', $novos), 'auto' => 1]), shouldOpenInNewTab: true),
                 ])
                 ->send();
+
+            $this->imprimirComandas($conta, $novos);
         });
     }
 

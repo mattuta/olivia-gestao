@@ -242,3 +242,17 @@ Leite integral (Caixa = 1 l); hoje = 06/12/2026; aviso de 3 dias.
 |---|---|---|
 | 17.1 | Conta da lista | café coado (7,5 g de café + 1 copo) × 140, pão de queijo (20 g de polvilho + 10 g de manteiga) × 84, outro produto com 4 g de manteiga × 75: café **1.050 g → 3 Pacotes de 500 g** (sobra 450, **R$ 65,97**), copo **140 → 1 Caixa de 1000** (R$ 294,50), polvilho **1.680 g → 2 Pacotes de 1 kg** (R$ 12,18), manteiga **1.140 g → 6 Tabletes de 200 g** (sem custo); com estoque de 800 g de café → compra 250 g = 1 pacote; saldo negativo conta como 0; estoque que cobre → 0 embalagens; sem embalagem → unidade base, custo pela quantidade |
 | 17.2 | Pela média | 250 cafés em 20 fechamentos × 7 dias = 87,5 → **88**; sem fechamento → 0. Fechamentos de 20 e 30 cafés (e um fora dos 28 dias) → **175** para 7 dias → **1.312,5 g** de café → **3 × Pacote de 500 g**, sobra 187,5 g, **R$ 65,97**; 14 dias → 350; com estoque (compra 1.500 + entrada 1.500 − baixa 2.625) **375 g** → 1 pacote para 100 cafés; colaborador não vê custo |
+
+### 23.1–23.2 Comparar maquininhas
+
+| Caso | Cenário | Esperado |
+|---|---|---|
+| 23.1 | Custo do mês | débito 6.000, crédito 3.000, Pix 1.000 (dinheiro 5.000 fora). Sem mensalidade 1,37/3,15/0% + máquina 238,80 em 12 meses → **196,60** (taxas 176,70 + fixo 19,90; efetiva 1,97%; economiza **82,10**/mês da atual); com mensalidade 0,99/2,49/0,5% + 69,90 → **209,00**, vira acima de **R$ 13.297,87**; atual 1,99/4,98/0,99% → **278,70**, mais barata só abaixo de **R$ 1.950,98**. Sem volume → sem taxa efetiva nem virada; volume negativo e preço sem meses → recusados |
+| 23.2 | Volumes e aplicar | 2 fechamentos com débito 200 + 100 e crédito 100, mês com 25 dias abertos → débito **3.750,00**, crédito **1.250,00** (dinheiro fora); sem fechamento → meta × participação; **Usar estas taxas** → Débito 0,99%, Crédito 2,49%, Pix 0,5%, Dinheiro sem mudar, e a maquininha vira a atual (a antiga deixa de ser); colaborador não acessa |
+
+### 22.1–22.2 Atualizar preços e custo projetado
+
+| Caso | Cenário | Esperado |
+|---|---|---|
+| 22.1 | Custo projetado | Fermento seco sem compra, Pacote 500 g projetado a **R$ 21,43** → **0,042860/g**; ficha com 14 g → linha **R$ 0,60** "(projetado)" e aviso "Custo projetado: Fermento seco"; sub-receita com o fermento → o produto que a usa também avisa; projeção com custo de compra existente → ignorada (vale a compra); sem compra e sem projeção → incompleto; apagar a projeção → incompleto de novo |
+| 22.2 | Atualizar preços | café (Pacote 500 g) a 30,00 × 2 e copo sem quantidade (1 Caixa) a 300,00 → **uma compra** com 2 itens: café 60,00 (1.000 g → **0,060000/g**, alerta de alta), copo **0,300000/un**; linhas vazias ignoradas; preço negativo ou quantidade 0 → erro na linha, nada gravado; insumo sem compra: preço → projeção (sem compra); com "Comprei" → item de compra; colaborador não acessa |

@@ -12,6 +12,9 @@ use App\Models\Produto;
 use App\Models\User;
 use App\Models\Venda;
 use App\Services\CaixaService;
+use App\Services\FechamentoPdvService;
+use App\Services\MesaService;
+use App\Services\RelatorioPdvService;
 use App\Services\VendaService;
 use App\Support\Perfil;
 use Filament\Actions\Testing\TestAction;
@@ -268,4 +271,104 @@ it('toque repetido no Receber depois da venda não grava outra', function () {
         ->call('receber');
 
     expect(Venda::count())->toBe(1);
+});
+
+it('vende item avulso: descrição e preço digitados, sem custo e fora das vendas por produto', function () {
+    Livewire::test(VenderPdv::class)
+        ->call('adicionar', 'produto', $this->cafe->id)
+        ->set('avulsoAberto', true)
+        ->set('avulsoDescricao', '  Água   sem gás ')
+        ->set('avulsoPreco', '4,50')
+        ->call('adicionarAvulso')
+        ->assertSet('avulsoAberto', false)
+        ->assertSet('carrinho.1.descricao', 'Água sem gás')
+        ->assertSee(['Água sem gás', 'Avulso', 'Receber R$ 7,75'])
+        ->call('pagarCom', $this->pix->id)
+        ->call('receber')
+        ->assertSet('carrinho', []);
+
+    $avulso = Venda::with('itens')->sole()->itens->firstWhere('produto_id', null);
+
+    expect($avulso->only(['combo_id', 'descricao', 'preco_unitario', 'valor', 'custo_unitario']))
+        ->toBe(['combo_id' => null, 'descricao' => 'Água sem gás', 'preco_unitario' => '4.50', 'valor' => '4.50', 'custo_unitario' => null])
+        ->and($avulso->nome())->toBe('Água sem gás')
+        ->and(Venda::sole()->total)->toBe('7.75');
+
+    app(CaixaService::class)->fechar($this->caixa, '100.00');
+    $dia = app(FechamentoPdvService::class)->consolidar('2026-12-02');
+
+    expect((string) $dia->faturamento)->toBe('7.75')
+        ->and(array_map('strval', $dia->vendas))->toBe([$this->cafe->id => '1.000']);
+
+    $cmv = app(RelatorioPdvService::class)->cmvPraticado('2026-12-02', '2026-12-02');
+    expect($cmv->semCusto)->toBe(['Itens avulsos (sem ficha)']);
+});
+
+it('item avulso sem descrição ou sem preço não entra no pedido', function () {
+    Livewire::test(VenderPdv::class)
+        ->set('avulsoDescricao', 'Encomenda')
+        ->set('avulsoPreco', '0')
+        ->call('adicionarAvulso')
+        ->assertNotified()
+        ->assertSet('carrinho', [])
+        ->set('avulsoDescricao', '')
+        ->set('avulsoPreco', '5')
+        ->call('adicionarAvulso')
+        ->assertSet('carrinho', []);
+
+    expect(fn () => app(VendaService::class)->calcular([['tipo' => 'avulso', 'id' => 0, 'quantidade' => '1', 'desconto' => '', 'observacao' => '', 'descricao' => 'X', 'preco' => '-1']]))
+        ->toThrow(VendaInvalida::class);
+});
+
+it('item avulso na conta da mesa', function () {
+    $conta = app(MesaService::class)->abrir($this->caixa, '7');
+    app(MesaService::class)->lancar($conta, [['tipo' => 'avulso', 'id' => 0, 'quantidade' => '2', 'desconto' => '', 'observacao' => '', 'descricao' => 'Vela de aniversário', 'preco' => '1.50']]);
+
+    expect($conta->refresh()->total)->toBe('3.00')
+        ->and($conta->itens->sole()->nome())->toBe('Vela de aniversário');
+});
+
+it('dividir pagamento abre os meios vazios e combina dinheiro + outro meio', function () {
+    Livewire::test(VenderPdv::class)
+        ->call('adicionar', 'produto', $this->pao->id)
+        ->call('adicionar', 'produto', $this->pao->id)
+        ->call('adicionar', 'produto', $this->cafe->id)
+        ->call('alternarDividir')
+        ->assertSet('dividir', true)
+        ->assertSet("pagamentos.{$this->credito->id}.valor", '')
+        ->assertSee('Um meio só')
+        ->set("pagamentos.{$this->dinheiro->id}.valor", '5')
+        ->set("pagamentos.{$this->dinheiro->id}.recebido", '10')
+        ->assertSee('Falta R$ 6,25')
+        ->call('pagarCom', $this->credito->id)
+        ->assertSet("pagamentos.{$this->credito->id}.valor", '6.25')
+        ->assertSee('R$ 5,00')
+        ->call('receber')
+        ->assertSet('carrinho', [])
+        ->assertSet('dividir', false);
+
+    $pagamentos = Venda::with('pagamentos')->sole()->pagamentos->sortBy('meio_pagamento_id')->values();
+
+    expect($pagamentos->map->only(['meio_pagamento_id', 'valor', 'valor_recebido'])->all())->toBe([
+        ['meio_pagamento_id' => $this->dinheiro->id, 'valor' => '5.00', 'valor_recebido' => '10.00'],
+        ['meio_pagamento_id' => $this->credito->id, 'valor' => '6.25', 'valor_recebido' => null],
+    ]);
+});
+
+it('mudar o pedido desliga o pagamento dividido', function () {
+    Livewire::test(VenderPdv::class)
+        ->call('adicionar', 'produto', $this->cafe->id)
+        ->call('alternarDividir')
+        ->call('adicionar', 'produto', $this->pao->id)
+        ->assertSet('dividir', false)
+        ->assertSet('pagamentos', []);
+});
+
+it('ao receber, abre a impressão das comandas sozinha', function () {
+    Livewire::test(VenderPdv::class)
+        ->call('adicionar', 'produto', $this->cafe->id)
+        ->call('pagarCom', $this->pix->id)
+        ->call('receber')
+        ->assertSet('carrinho', [])
+        ->tap(fn ($tela) => expect(json_encode($tela->effects['xjs'] ?? []))->toContain('olv-comandas')->toContain('auto=1'));
 });

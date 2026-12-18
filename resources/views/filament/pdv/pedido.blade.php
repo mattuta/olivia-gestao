@@ -8,7 +8,8 @@
     <div class="olv-pdv-linha" wire:key="linha-{{ $indice }}">
         <div class="olv-pdv-linha-topo">
             <div class="olv-pdv-linha-nome" wire:click="abrirLinha({{ $indice }})" title="Observação e desconto">
-                {{ $catalogo['nomes'][$item['tipo'].':'.$item['id']] ?? 'Item indisponível' }}
+                {{ $item['tipo'] === 'avulso' ? $item['descricao'] : ($catalogo['nomes'][$item['tipo'].':'.$item['id']] ?? 'Item indisponível') }}
+                @if ($item['tipo'] === 'avulso')<small>Avulso</small>@endif
                 @if ($item['observacao'] !== '')<small>{{ $item['observacao'] }}</small>@endif
                 @if ($linha && $linha->liquido->isZero())<small>Cortesia</small>
                 @elseif ($linha && $linha->liquido->isLessThan($linha->bruto))<small>Desconto {{ Formato::moeda($linha->bruto->minus($linha->liquido)) }}</small>@endif

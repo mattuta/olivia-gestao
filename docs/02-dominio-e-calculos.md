@@ -65,6 +65,15 @@ Exemplos (planilha atual, já corrigida):
 - Polvilho doce: 4 Pacotes (1 kg), R$ 24,36 → 4000 g → **R$ 0,006090/g**
 - Palito: R$ 17,40 por pacote — **sem custo até informar quantos palitos vêm no pacote**
 
+**Custo projetado** (insumo nas fichas e ainda não comprado): preço estimado de uma embalagem do insumo.
+```
+custo_projetado = preco_projetado ÷ conteudo_base(embalagem)          (6 casas, HALF_UP)
+custo_vigente   = custo das compras (pela política); sem compra até a data → custo_projetado; sem os dois → incompleto
+```
+Com custo projetado, a ficha calcula normalmente e avisa **"custo projetado"** (não "custo incompleto"), listando os insumos, inclusive dentro de sub-receitas. A primeira compra substitui a projeção. Ex.: Fermento seco, Pacote 500 g a R$ 21,43 → **R$ 0,042860/g**; 14 g na ficha = R$ 0,60.
+
+**Atualizar preços**: lista de todos os insumos ativos; as linhas com preço (por embalagem) e quantidade (vazio = 1) viram **uma compra** com `preco_total = preço × quantidade`, pela regra desta seção. Linha de insumo sem compra, sem marcar "Comprei", grava o custo projetado.
+
 **Política de custo do insumo** (configuração global):
 - `ultima_compra` (padrão no MVP): custo da compra mais recente.
 - `media_ponderada` (fase 8): média ponderada pelo saldo em estoque (seção 9). Trocar a política recalcula todos os insumos e fichas.
@@ -306,6 +315,8 @@ Desconto em % vira R$ com 2 casas, `HALF_UP`. O **desconto da venda é rateado**
 
 **Cortesia** = item com desconto de 100% (valor 0): conta como vendido (baixa o estoque), não fatura.
 
+**Item avulso**: sem produto nem combo, com descrição (até 60 caracteres) e preço > 0 digitados na hora (o único preço que vem da tela). Entra nas contas acima como qualquer item (desconto, rateio, cortesia), com custo `null` (sem ficha). Fatura e entra nos pagamentos do fechamento do dia, mas **não** nas vendas por produto (não baixa estoque); no CMV praticado, os avulsos ficam numa linha só, sem custo, com aviso.
+
 O item guarda cópia do **custo unitário** na hora da venda (cache do produto; no combo, `custo_combo` da seção 14), para a fase 19b comparar o CMV praticado sem depender de custos futuros. Item de combo guarda também a **composição** do combo naquele momento (produto e quantidade), usada na consolidação.
 
 ### 15.2 Pagamento
@@ -313,7 +324,7 @@ O item guarda cópia do **custo unitário** na hora da venda (cache do produto; 
 Σ valor_pagamento = total                                       (exato; senão não fecha a venda)
 troco             = valor_recebido − valor_pagamento            (só no meio "dinheiro")
 ```
-O meio "dinheiro" é escolhido na configuração (`pdv_meio_dinheiro_id`); só ele aceita `valor_recebido` > valor. Pode dividir em vários meios. Venda com total 0 (só cortesia) não tem pagamento.
+O meio "dinheiro" é escolhido na configuração (`pdv_meio_dinheiro_id`); só ele aceita `valor_recebido` > valor. Pode dividir em vários meios (na tela, **Dividir pagamento** abre todos os meios vazios; **Resto** põe `total − Σ outros` naquele meio). Venda com total 0 (só cortesia) não tem pagamento.
 
 ### 15.3 Cancelamento e permissões
 Venda cancelada (com motivo) não entra em nada. O colaborador vende, abre e fecha o caixa, lança sangria e suprimento; **desconto acima de `pdv_desconto_max_colaborador`** (padrão 0,10 do bruto da venda; cortesia incluída) e **cancelar venda já paga** são só do dono.
@@ -325,6 +336,8 @@ dinheiro_esperado = fundo_troco + Σ pagamentos em dinheiro (valor, já sem o tr
 diferenca         = dinheiro_contado − dinheiro_esperado        (> 0 sobra; < 0 falta)
 ```
 Não fecha caixa com venda em aberto.
+
+**Corrigir contagem** de caixa já fechado: só o dono, com justificativa obrigatória; troca só o `dinheiro_contado` (a diferença é recalculada). Vendas e fechamento do dia não mudam. A nota (antes, depois, data, quem, justificativa) é acrescentada às observações do caixa.
 
 ### 15.5 Gerar o fechamento do dia
 O dia do caixa é a data de **abertura**. Ao fechar o caixa, consolida todas as vendas **pagas** dos caixas fechados daquele dia:
@@ -411,7 +424,7 @@ media_por_dia = faturamento da hora ÷ dias do período com venda (2 casas)
 
 Pelo navegador, para impressora térmica de **58 mm** (área útil ~48 mm; `@page` 58 mm, sem margens), sem pacote nem driver no sistema. Todos dizem "não é documento fiscal".
 - **Comprovante**: itens a preço de tabela, observações, cortesias, subtotal/descontos se houver, total, pagamentos, recebido e troco do dinheiro.
-- **Pedido** (preparo): BALCÃO ou MESA em destaque, itens com o combo aberto nos produtos e observações, **sem preços**. Na mesa, só os itens do lançamento.
+- **Comandas** (preparo): uma folha (página) por setor do produto (`setor_preparo`: cozinha, barista; nenhum = sai pronto, sem comanda), na ordem cozinha → barista, com BALCÃO ou MESA em destaque, itens e observações, **sem preços**. Combo é aberto nos produtos (quantidade × quantidade na composição gravada), cada um no seu setor, com o nome do combo e a observação. Item avulso não sai. Na mesa, só os itens do lançamento. Saem sozinhas ao receber (balcão) e ao lançar (mesa); sem nada a preparar, não abrem a impressão.
 - **Conta da mesa**: itens, desconto, total, já pago, falta e, opcionalmente, as partes iguais (15.6).
 Com `?auto=1` o diálogo de impressão abre sozinho. Exige login e o PDV ligado.
 

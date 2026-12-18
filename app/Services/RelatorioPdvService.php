@@ -22,8 +22,13 @@ class RelatorioPdvService
         $itens = $this->vendasPagas($inicio, $fim)
             ->flatMap(fn (Venda $venda) => $venda->itens)
             ->map(fn (VendaItem $item) => new DadosItemPraticado(
-                chave: $item->combo_id ? "combo:{$item->combo_id}" : "produto:{$item->produto_id}",
-                nome: $item->nome(),
+                // avulsos numa linha só: sem ficha, entram sem custo (com o aviso)
+                chave: match (true) {
+                    $item->ehAvulso() => 'avulso',
+                    $item->combo_id !== null => "combo:{$item->combo_id}",
+                    default => "produto:{$item->produto_id}",
+                },
+                nome: $item->ehAvulso() ? 'Itens avulsos (sem ficha)' : $item->nome(),
                 quantidade: (string) $item->quantidade,
                 precoUnitario: (string) $item->preco_unitario,
                 valor: (string) $item->valor,

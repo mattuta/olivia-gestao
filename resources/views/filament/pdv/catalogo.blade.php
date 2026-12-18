@@ -10,7 +10,23 @@
         @foreach ($catalogo['categorias'] as $nomeCategoria)
             <button type="button" class="olv-pdv-chip" wire:click="$set('categoria', @js($nomeCategoria))" aria-pressed="{{ $categoria === $nomeCategoria ? 'true' : 'false' }}">{{ $nomeCategoria }}</button>
         @endforeach
+        <button type="button" class="olv-pdv-chip" wire:click="$toggle('avulsoAberto')" aria-pressed="{{ $avulsoAberto ? 'true' : 'false' }}">+ Item avulso</button>
     </div>
+
+    @if ($avulsoAberto)
+        {{-- algo sem ficha (ex.: água da geladeira, encomenda): só descrição e preço, sem custo nem baixa de estoque --}}
+        <form class="olv-pdv-pagamento olv-pdv-avulso" wire:submit="adicionarAvulso">
+            <div>
+                <label for="avulso-descricao">Descrição</label>
+                <input id="avulso-descricao" type="text" maxlength="60" placeholder="ex.: Água sem gás" wire:model="avulsoDescricao" autofocus>
+            </div>
+            <div>
+                <label for="avulso-preco">Preço (R$)</label>
+                <input id="avulso-preco" type="text" inputmode="decimal" placeholder="0,00" wire:model="avulsoPreco">
+            </div>
+            <button type="submit" class="olv-pdv-mini">Adicionar</button>
+        </form>
+    @endif
 
     @if ($catalogo['itens'] === [])
         <p class="olv-nota">Nenhum produto ativo com preço{{ $busca !== '' ? ' com esse nome' : '' }}.</p>

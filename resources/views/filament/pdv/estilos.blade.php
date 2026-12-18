@@ -34,6 +34,8 @@
     .olv-pdv-pagamento { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: end; margin-top: 6px; }
     .olv-pdv-pagamento input { width: 100%; border: 1px solid var(--olv-tinta); border-radius: 4px; padding: 6px; font-variant-numeric: tabular-nums; }
     .olv-pdv-pagamento label { font-size: 12px; display: block; }
+    .olv-pdv-avulso { grid-template-columns: 2fr 1fr auto; margin: 0 0 10px; }
+    .olv-pdv-dividir { margin: 4px 0 0; }
     .olv-pdv-receber { width: 100%; margin-top: 12px; border: var(--olv-borda); border-radius: var(--olv-raio); background: var(--olv-amarelo); box-shadow: var(--olv-sombra); font-size: 18px; font-weight: 800; padding: 12px; }
     .olv-pdv-receber:disabled { opacity: .45; box-shadow: none; cursor: not-allowed; }
     .olv-pdv-aviso { margin-top: 8px; color: #b91c1c; font-size: 13px; font-weight: 600; }

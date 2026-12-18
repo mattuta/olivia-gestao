@@ -8,6 +8,8 @@ use App\Models\Combo;
 use App\Models\Produto;
 use App\Services\VendaService;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Filament\Notifications\Notification;
 
 /**
  * Grade de produtos e combos e o pedido montado na tela (balcão e mesa).
@@ -15,8 +17,15 @@ use Brick\Math\BigDecimal;
  */
 trait MontaPedido
 {
-    /** @var list<array{tipo: string, id: int, quantidade: string, desconto: string, observacao: string}> */
+    /** @var list<array{tipo: string, id: int, quantidade: string, desconto: string, observacao: string, descricao?: string, preco?: string}> */
     public array $carrinho = [];
+
+    /** Formulário do item avulso (descrição e preço digitados, sem ficha) aberto. */
+    public bool $avulsoAberto = false;
+
+    public string $avulsoDescricao = '';
+
+    public string $avulsoPreco = '';
 
     public ?string $categoria = null;
 
@@ -50,6 +59,26 @@ trait MontaPedido
         }
 
         $this->carrinho[] = ['tipo' => $tipo, 'id' => $id, 'quantidade' => '1', 'desconto' => '', 'observacao' => ''];
+        $this->pedidoMudou();
+    }
+
+    /** Item avulso: algo sem ficha, com descrição e preço digitados. Não baixa estoque nem tem custo. */
+    public function adicionarAvulso(): void
+    {
+        $descricao = trim(preg_replace('/\s+/', ' ', $this->avulsoDescricao));
+        $preco = str_replace(',', '.', trim($this->avulsoPreco));
+
+        if ($descricao === '' || mb_strlen($descricao) > 60 || ! is_numeric($preco) || ! BigDecimal::of($preco)->isPositive()) {
+            Notification::make()->danger()->title(VendaInvalida::avulsoInvalido()->getMessage())->send();
+
+            return;
+        }
+
+        $this->carrinho[] = [
+            'tipo' => VendaService::AVULSO, 'id' => 0, 'quantidade' => '1', 'desconto' => '', 'observacao' => '',
+            'descricao' => $descricao, 'preco' => (string) BigDecimal::of($preco)->toScale(2, RoundingMode::HalfUp),
+        ];
+        $this->reset(['avulsoAberto', 'avulsoDescricao', 'avulsoPreco']);
         $this->pedidoMudou();
     }
 

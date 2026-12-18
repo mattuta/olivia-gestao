@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Vendas\SetorPreparo;
 use App\Filament\Pages\RelatorioPdv;
 use App\Filament\Pdv\Pages\CaixaPdv;
 use App\Filament\Pdv\Pages\VenderPdv;
@@ -78,13 +79,36 @@ it('imprime o comprovante em 58 mm, com troco e o aviso de não fiscal', functio
         ->assertSeeInOrder(['COMPROVANTE Nº 1', '02/12/2026 08:10', '1x Café coado 100 ml', 'R$ 3,25', 'sem açúcar', '2x Pão de queijo', 'R$ 8,00', 'TOTAL', 'R$ 11,25', 'Dinheiro', 'R$ 11,25', 'Recebido', 'R$ 20,00', 'Troco', 'R$ 8,75', 'Atendido por Ana', 'NÃO É DOCUMENTO FISCAL']);
 });
 
-it('imprime o pedido para o preparo sem preços, com o combo aberto', function () {
-    $this->actingAs($this->colaborador)
+it('imprime as comandas de preparo sem preços, uma por setor, com o combo aberto em cada setor', function () {
+    $this->cafe->update(['setor_preparo' => SetorPreparo::Barista]);
+
+    $html = $this->actingAs($this->colaborador)
         ->get(route('pdv.imprimir.pedido', ['venda' => $this->doCombo]))
         ->assertOk()
-        ->assertSeeInOrder(['BALCÃO', 'Pedido nº 3', '1x Café com pão de queijo', '2x Pão de queijo', '1x Café coado 100 ml'])
+        ->assertSeeInOrder(['COZINHA', 'BALCÃO', 'Pedido nº 3', '2x Pão de queijo', 'combo Café com pão de queijo', 'BARISTA', 'BALCÃO', '1x Café coado 100 ml', 'combo Café com pão de queijo'])
         ->assertDontSee('R$')
+        ->assertDontSee('setTimeout(() => window.print()', false)
+        ->getContent();
+
+    // duas folhas: a impressora corta entre elas
+    expect(substr_count($html, '<main class="folha">'))->toBe(2);
+});
+
+it('produto que sai pronto e item avulso não vão para comanda; sem nada a preparar, não imprime', function () {
+    $this->cafe->update(['setor_preparo' => SetorPreparo::Nenhum]);
+    ['venda' => $venda] = app(VendaService::class)->registrar($this->caixa, [
+        ['tipo' => 'produto', 'id' => $this->cafe->id, 'quantidade' => '1', 'desconto' => '', 'observacao' => ''],
+        ['tipo' => 'avulso', 'id' => 0, 'quantidade' => '1', 'desconto' => '', 'observacao' => '', 'descricao' => 'Água', 'preco' => '4.00'],
+    ], '0', [['meio_pagamento_id' => $this->pix->id, 'valor' => '7.25']]);
+
+    $this->get(route('pdv.imprimir.pedido', ['venda' => $venda, 'auto' => 1]))
+        ->assertOk()
+        ->assertSee('Nada para a cozinha nem para o barista')
+        ->assertDontSee('COZINHA')
         ->assertDontSee('setTimeout(() => window.print()', false);
+
+    $this->get(route('pdv.imprimir.pedido', ['venda' => $this->doCombo, 'auto' => 1]))
+        ->assertSee('setTimeout(() => window.print()', false);
 });
 
 it('imprime a conta da mesa, só o último lançamento no pedido e a conta dividida', function () {

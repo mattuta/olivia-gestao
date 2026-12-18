@@ -9,10 +9,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Item vendido: um produto ou um combo, com cópia do preço, do custo e (no combo) da composição na hora da venda.
+ * Item vendido: um produto, um combo ou um avulso (descrição digitada), com cópia do preço, do custo e (no combo) da composição na hora da venda.
  */
 #[Table('venda_itens')]
-#[Fillable(['venda_id', 'produto_id', 'combo_id', 'quantidade', 'preco_unitario', 'desconto', 'desconto_rateado', 'valor', 'custo_unitario', 'composicao', 'observacao', 'ordem', 'pago_em'])]
+#[Fillable(['venda_id', 'produto_id', 'combo_id', 'descricao', 'quantidade', 'preco_unitario', 'desconto', 'desconto_rateado', 'valor', 'custo_unitario', 'composicao', 'observacao', 'ordem', 'pago_em'])]
 class VendaItem extends Model
 {
     protected function casts(): array
@@ -49,7 +49,13 @@ class VendaItem extends Model
 
     public function nome(): string
     {
-        return $this->produto?->nome ?? $this->combo?->nome ?? '';
+        return $this->produto?->nome ?? $this->combo?->nome ?? $this->descricao ?? '';
+    }
+
+    /** Item avulso: sem produto nem combo, só descrição e preço. */
+    public function ehAvulso(): bool
+    {
+        return $this->produto_id === null && $this->combo_id === null;
     }
 
     public function paraDados(): DadosItemVenda
@@ -67,6 +73,7 @@ class VendaItem extends Model
             desconto: (string) $this->desconto,
             produtoId: $this->produto_id,
             composicao: $composicao,
+            avulso: $this->ehAvulso(),
         );
     }
 }

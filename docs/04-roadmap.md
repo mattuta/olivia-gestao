@@ -247,6 +247,24 @@ Pedido do dono (2026-12-11). Equipe mista (diária, hora e mensal), pagamento me
 - [x] Aviso no Painel do mês de conta fixa de Pessoas (fora o pró-labore) que contaria duas vezes; **Previsto nas metas** ao lado do pago em Pagamentos
 - [x] Caso 21.7; manual (pessoas e metas)
 
+## Atualizar preços e custo projetado ✅ (concluída em 2026-12-13)
+- [x] Tela **Atualizar preços** (só o dono): todos os insumos ativos por categoria, com o último preço; preço por embalagem + quantidade → uma compra só (cascata, histórico, alerta de alta e estoque como na compra digitada)
+- [x] **Custo projetado** para insumo ainda não comprado (`insumos.custo_projetado`): entra nas fichas no lugar do "custo incompleto", com aviso "custo projetado"; a primeira compra substitui
+- [x] Filtro de custo na lista de insumos (incompleto, projetado, com compra); casos 22.1–22.2; manual (insumos e compras)
+
+## Comparar maquininhas ✅ (concluída em 2026-12-13)
+- [x] Cadastro de maquininhas (empresa, plano, taxas de débito, crédito, parcelado e Pix, mensalidade, máquina diluída, prazo, data da consulta, atual)
+- [x] Modalidade em cada meio de pagamento; volume do mês pelos fechamentos (ou pela meta), editável
+- [x] Tela **Comparar maquininhas**: custo do mês, taxa efetiva, economia contra a atual, ponto de virada; **Usar estas taxas** nos meios de pagamento
+- [x] `ComparadorMaquininhas` puro; casos 23.1–23.2; manual (metas)
+
+## PDV: item avulso e dividir pagamento ✅ (concluída em 2026-12-15)
+- [x] **+ Item avulso** no balcão e na mesa: descrição e preço digitados, sem custo; fatura, mas não entra nas vendas por produto; no CMV praticado, numa linha só com aviso
+- [x] **Dividir pagamento**: todos os meios com valor vazio, **Resto** põe o que falta (ex.: dinheiro + débito)
+- [x] **Corrigir contagem** de caixa fechado (só o dono, justificativa obrigatória, nas observações e no registro de ações)
+- [x] **Comandas** separadas para cozinha e barista (campo Preparo no produto), na mesma impressora com corte entre elas, automáticas ao receber e ao lançar na mesa
+- [x] Testes em `PdvVendaTest`, `PdvCaixaTest`, `PdvMesasTest`, `PdvRelatorioImpressaoTest` e `ComandasTest`; manual (PDV, fichas, equipe)
+
 ## Fase final — Manual de uso ✅ (concluída em 2026-11-13)
 - [x] Manual em Markdown em `docs/manual/` (um arquivo por capítulo), mostrado na página **Ajuda** do sistema (`Str::markdown`, sem pacote novo)
 - [x] **Manual da equipe** (o único que o colaborador vê) e manual do dono por tarefa: começar e backup, insumos e compras, fichas, CMV geral, metas, contas, dia a dia, estoque, cardápio, alta de custo, pessoas, perguntas comuns, glossário
