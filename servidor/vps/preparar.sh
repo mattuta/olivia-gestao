@@ -49,6 +49,18 @@ if [ -f /root/.ssh/authorized_keys ]; then
     install -m 600 -o "$USUARIO" -g "$USUARIO" /root/.ssh/authorized_keys "/home/${USUARIO}/.ssh/authorized_keys"
 fi
 
+echo "==> SSH só com chave (sem senha; root só com chave)"
+# Só com chave cadastrada, para ninguém ficar trancado para fora. O 10- vem antes do 50-cloud-init (que liga a senha):
+# no sshd vale o primeiro valor lido.
+if [ -s /root/.ssh/authorized_keys ]; then
+    printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\nX11Forwarding no\nMaxAuthTries 3\n' \
+        > /etc/ssh/sshd_config.d/10-olivia.conf
+    sshd -t
+    systemctl reload ssh
+else
+    echo "!! Sem chave SSH no root: a senha do SSH continua ligada (cadastre a chave e rode de novo)."
+fi
+
 echo "==> Atualizações de segurança automáticas"
 printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > /etc/apt/apt.conf.d/20auto-upgrades
 

@@ -87,6 +87,10 @@ if [ ! -f database/database.sqlite ]; then
     exit 1
 fi
 chmod -R u+rwX storage bootstrap/cache database
+# Banco, backups, logs e .env só do usuário do sistema (o Nginx só lê public/)
+chmod -R o-rwx storage bootstrap/cache database
+chmod 600 .env
+chmod g-w,o-w "$PASTA"
 
 echo "==> Atualizando (dependências, migrations, caches)"
 COMPOSER_MEMORY_LIMIT=-1 bash servidor/ubuntu/atualizar.sh

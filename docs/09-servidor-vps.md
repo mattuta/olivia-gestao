@@ -94,7 +94,20 @@ Faz backup, `git pull`, dependências, migrations, caches e recarrega o PHP.
 ## 9. Backup fora do VPS
 Os backups ficam em `~/olivia/storage/app/backups/` (os 30 últimos), **no mesmo servidor do banco**. Toda semana: **Sistema → Backups → Baixar** o mais novo no PC. Se o VPS ou a conta tiverem problema, o backup baixado é o banco.
 
-## 10. Problemas comuns
+## 10. Segurança
+O que já vem configurado:
+- **SSH só com chave**: senha desligada, root só com chave, 3 tentativas por conexão; fail2ban bloqueia quem erra várias vezes. Perder a chave do PC (`~/.ssh/olivia_vps`) = entrar pelo console do painel da Locaweb.
+- **Firewall**: só 22, 80 e 443. Atualizações de segurança do Ubuntu automáticas.
+- **Site**: só pelo domínio (pelo IP a conexão é recusada), HTTPS com TLS 1.2+, HSTS, sem abrir dentro de outro site, sem versão do Nginx/PHP nos cabeçalhos; `.env`, `.git`, banco, logs e backups fora do alcance (só `public/` é servido); PHP não roda dentro de `uploads/`.
+- **Permissões**: banco, backups, logs e `.env` só do usuário `olivia`.
+- **Sistema**: login com limite de tentativas (Filament), PIN com limite por sessão e por operador, impressões e downloads só com login, cookies `secure`/`httponly`, `APP_DEBUG=false`.
+
+Rotina:
+- **Dependências**: no PC, `composer audit` de vez em quando (e `composer update` + testes quando houver alerta), depois o `atualizar.sh`.
+- **Senhas**: fortes e diferentes para o sistema, GitHub, Cloudflare, Locaweb e e-mail; **verificação em duas etapas** nesses quatro. Quem sai da equipe: desativar o usuário no mesmo dia.
+- **Registro de ações** (Sistema): falhas de login e de PIN aparecem lá.
+
+## 11. Problemas comuns
 | Sintoma | O que ver |
 |---|---|
 | Não entra (volta para o login) | Sem HTTPS ainda: rode o comando do certbot (passo 6) |
