@@ -155,3 +155,27 @@ custo_semanal_médio = custo dos turnos das 4 semanas completas antes da semana 
                       (sem nenhuma: a escala do próprio mês, sem média)
 ```
 Só entra diária/hora com remuneração vigente em algum dia do mês dentro do vínculo. Conta fixa ativa da categoria Pessoas cujo nome não é pró-labore gera aviso de contagem dupla. Exemplo: mensal 2.000 + 20% → **2.400,00**; diária 120, 3 dias/semana em 2 semanas de referência, dezembro → 720 × 31 ÷ 14 = **1.594,29**.
+
+## 8. Comparar maquininhas
+
+Cada **maquininha** (empresa + plano) tem taxas por modalidade (débito, crédito à vista, crédito parcelado como média, Pix na maquininha; frações), mensalidade e preço da máquina diluído em N meses. Cada meio de pagamento tem uma **modalidade** (as quatro acima ou *fora da maquininha*: dinheiro, Pix na chave).
+
+Volume do mês por modalidade (editável, nada é gravado):
+```
+com fechamentos nos últimos 90 dias: volume = Σ recebido pelos meios da modalidade ÷ nº de fechamentos × dias abertos do mês   (2 casas)
+sem fechamentos:                     volume = meta do mês × Σ participação estimada dos meios ativos da modalidade
+```
+Por maquininha:
+```
+custo_taxas   = Σ volume_modalidade × taxa_modalidade            (6 casas por modalidade, HALF_UP)
+custo_fixo    = mensalidade + preço_máquina ÷ meses               (preço > 0 exige meses ≥ 1)
+custo_mes     = custo_taxas + custo_fixo
+taxa_efetiva  = custo_mes ÷ Σ volumes                             (10 casas; sem volume → indefinida)
+diferenca     = custo_mes − custo_mes da atual                    (negativa = economia; × 12 por ano)
+virada        = (fixo − fixo_melhor) ÷ (variavel_melhor − variavel),  variavel = custo_taxas ÷ Σ volumes
+```
+Ordem: custo do mês, depois nome. A **virada** é o volume mensal (mesma divisão entre as modalidades) em que a maquininha empata com a mais barata: fica mais barata **acima** dele se a parte variável for menor, **abaixo** se for maior; virada ≤ 0 ou variáveis iguais → nunca empata. Volume negativo é recusado.
+
+**Usar estas taxas**: copia a taxa de cada modalidade para os meios de pagamento ativos daquela modalidade (os de fora não mudam) e marca a maquininha como a atual (só uma). A taxa média das metas passa a usar essas taxas.
+
+Exemplo: débito 6.000, crédito 3.000, Pix 1.000 → "Sem mensalidade" (1,37% / 3,15% / 0%, máquina 238,80 em 12 meses) = 176,70 + 19,90 = **196,60** (1,97%); "Com mensalidade" (0,99% / 2,49% / 0,5%, 69,90/mês) = 139,10 + 69,90 = **209,00**, compensa acima de **R$ 13.297,87**/mês; a atual (1,99% / 4,98% / 0,99%) = **278,70** → a primeira economiza 82,10/mês (985,20/ano).

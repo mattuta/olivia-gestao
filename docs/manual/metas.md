@@ -45,6 +45,27 @@ A taxa média é a média das taxas, pesada pela participação. Ex.: Pix 50% a 
 
 **Depois de abrir**, a coluna **Real (90 dias)** mostra quanto cada meio recebeu nos [fechamentos do dia](?capitulo=dia-a-dia#fechamento-do-dia) dos últimos 90 dias. O botão **Usar participação real** mostra a troca (estimada → real e a taxa média antes e depois) e, ao confirmar, grava a real no lugar da estimada. Nada muda sozinho: use de vez em quando (ex.: todo mês). Meios inativos ficam de fora da conta.
 
+**Modalidade**: por onde o dinheiro entra (débito, crédito à vista, crédito parcelado, Pix na maquininha, ou fora da maquininha: dinheiro, Pix direto na chave). Serve para [comparar maquininhas](#comparar-maquininhas).
+
+## Comparar maquininhas
+
+**Financeiro → Maquininhas**: cadastre cada empresa e plano que quer comparar (InfinitePay, Stone, SumUp…) com as taxas que ela divulga hoje:
+
+- **Taxas**: débito, crédito à vista, crédito parcelado (uma média; cafeteria quase não parcela) e Pix na maquininha (0% se for grátis).
+- **Custos fixos**: mensalidade ou aluguel, e o preço da máquina, dividido em quantos meses pretende usá-la (ex.: 12).
+- **Prazo para receber** (na hora, D+1, D+30) e a **data da consulta**: taxa muda com frequência; confira de vez em quando.
+- **É a que uso hoje**: marque a sua atual; as outras mostram quanto economizariam.
+
+**Financeiro → Comparar maquininhas**: no alto, quanto passa por mês em cada modalidade. Vem da média dos [fechamentos do dia](?capitulo=dia-a-dia#fechamento-do-dia) dos últimos 90 dias × os dias abertos do mês; sem fechamentos, da meta do mês × a participação de cada meio. Dinheiro e Pix na chave ficam de fora. Mude os valores para simular ("e se o crédito dobrar?"); nada é gravado.
+
+A tabela vem da mais barata para a mais cara:
+- **Custo no mês** = taxas + mensalidade + máquina diluída; **taxa efetiva** = esse custo ÷ o que passou na maquininha.
+- **Contra a atual**: quanto economiza (ou gasta a mais) por mês e por ano.
+- **Quando vira**: a partir de que movimento mensal ela passaria a ser a mais barata. Ex.: plano com mensalidade e taxas menores só compensa acima de certo faturamento.
+- **Usar estas taxas**: copia as taxas para os meios de pagamento (cada um pela modalidade) e marca a maquininha como a atual. A taxa média das metas muda junto.
+
+O prazo para receber não entra na conta: receber na hora costuma custar mais; decida se vale.
+
 ## Equipamentos
 
 **Financeiro → Equipamentos**: máquina de espresso, moedor, geladeira…

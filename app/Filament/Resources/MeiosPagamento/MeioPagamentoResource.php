@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\MeiosPagamento;
 
 use App\Domain\Indices\CalculadoraIndices;
+use App\Domain\Indices\ModalidadePagamento;
 use App\Filament\Resources\MeiosPagamento\Pages\ManageMeiosPagamento;
 use App\Filament\Support\CampoPercentual;
 use App\Filament\Support\SoDono;
@@ -13,6 +14,7 @@ use BackedEnum;
 use Brick\Math\BigDecimal;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -54,6 +56,11 @@ class MeioPagamentoResource extends Resource
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
+                Select::make('modalidade')
+                    ->options(collect(ModalidadePagamento::cases())->mapWithKeys(fn (ModalidadePagamento $m) => [$m->value => $m->rotulo()]))
+                    ->required(fn (string $operation) => $operation === 'edit')
+                    ->placeholder('Pelo nome')
+                    ->helperText('Para o comparador de maquininhas saber quanto passa em cada modalidade. Vazio: pelo nome (débito, crédito, Pix; senão, fora da maquininha).'),
                 CampoPercentual::make('taxa_percentual')
                     ->label('Taxa')
                     ->required()
@@ -79,6 +86,8 @@ class MeioPagamentoResource extends Resource
                 TextColumn::make('nome')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('modalidade')
+                    ->state(fn (MeioPagamento $record) => $record->modalidade?->rotulo()),
                 TextColumn::make('taxa_percentual')
                     ->label('Taxa')
                     ->sortable()
