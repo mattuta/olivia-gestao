@@ -230,7 +230,7 @@ Pedido do dono (2026-12-11). Equipe mista (diária, hora e mensal), pagamento me
 
 ### 21b — Login mais simples ✅ (concluída em 2026-12-11)
 - [x] Entrar com **usuário ou e-mail** no mesmo campo (`users.usuario`, minúsculas; e-mail opcional, mas um dos dois é obrigatório)
-- [x] **PIN** (4–6 dígitos, guardado com hash) em Usuários e no Perfil; **Trocar operador** no alto do PDV, só num aparelho já logado, 5 tentativas por minuto, PIN errado no registro de ações
+- [x] **PIN** (4–6 dígitos, guardado com hash) em Usuários e no Perfil; **Trocar operador** no alto do PDV, só num aparelho já logado, 5 tentativas por minuto na sessão e 10 a cada 15 minutos por operador (sessão nova não dá mais chances), PIN errado no registro de ações
 - [x] **Perfil → Minha ficha**: o colaborador vê os próprios dados (só leitura)
 - [x] Caso 21.3; manual (pessoas, equipe, PDV)
 

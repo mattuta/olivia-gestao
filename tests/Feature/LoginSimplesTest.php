@@ -112,6 +112,26 @@ it('troca de operador no PDV com PIN; PIN errado fica no registro e bloqueia dep
     expect(fn () => $servico->trocar($this->ana->id, '1234'))->toThrow(LogicException::class, 'Muitas tentativas');
 });
 
+it('abrir sessões novas não dá mais chances contra o PIN de alguém: 10 erros bloqueiam o operador por 15 minutos', function () {
+    Configuracao::definir(Configuracao::PDV_ATIVO, '1');
+    $this->actingAs($this->dono);
+    $servico = app(TrocaOperadorService::class);
+
+    foreach (range(1, 10) as $tentativa) {
+        if ($tentativa % 5 === 1) {
+            session()->invalidate(); // sessão nova: o limite da sessão recomeça
+        }
+        rescue(fn () => $servico->trocar($this->ana->id, '0000'), report: false);
+    }
+
+    session()->invalidate();
+    expect(fn () => $servico->trocar($this->ana->id, '1234'))->toThrow(LogicException::class, 'Muitas tentativas');
+
+    $this->travel(16)->minutes();
+    $servico->trocar($this->ana->id, '1234');
+    expect(auth()->user()->is($this->ana))->toBeTrue();
+});
+
 it('o botão de trocar operador aparece só com o PDV ligado e alguém com PIN', function () {
     $this->actingAs($this->dono);
 
